@@ -1,0 +1,151 @@
+name: sports-update
+
+# 5분마다 ESPN에서 경기·순위·소식을 받아 data/를 갱신하고 GitHub Pages에 배포한다.
+#
+# 예전에는 배포가 하루 몇 번씩 "Found 0 artifact(s)"로 빨갛게 실패했다. 원인은 업로드
+# 실패가 아니라 타이밍이다. upload-pages-artifact는 아티팩트를 정상적으로 올리고
+# "successfully finalized"(아티팩트 ID까지)를 찍는데, 0.2초 뒤 deploy-pages가 런의
+# 아티팩트 목록을 조회하면 그 목록 API가 아직 비어 있어 0개로 보인다(간헐적, 약 10%).
+# deploy-pages는 0개면 재시도 없이 즉시 실패한다. 그래서 아래처럼 고쳤다.
+#   1) 업로드 뒤 목록에 나타날 때까지 최대 90초 기다린다 (지연 흡수)
+#   2) 그래도 배포가 실패하면 한 번 더 시도한다
+#   3) 끝내 안 되면 빨간 실패 대신 경고만 남기고 건너뛴다 — 사이트는 직전 배포본을
+#      계속 서빙하고 다음 5분 실행이 다시 배포하므로 실제로 멈추지 않는다
+#   4) 런을 다시 실행(rerun)하면 1일 보관 중인 예전 아티팩트가 남아 "Multiple artifacts
+#      named github-pages"로 실패하므로, 업로드 전에 같은 런의 예전 아티팩트를 지운다
+#   5) 배포본에서 사이트가 쓰지 않는 screenshots/(32MB)·scripts/·setup/을 뺀다
+#      (업로드 37MB -> 약 5MB)
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write  # data/ 커밋·푸시
+  pages: write     # Pages 배포
+  id-token: write  # Pages OIDC
+  actions: write   # 같은 런에 남은 아티팩트 정리
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  ARTIFACT: github-pages
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: 스포츠 데이터 수집 (ESPN)
+        run: python3 scripts/fetch_sports.py
+      - name: data/ 커밋
+        run: bash scripts/commit_data.sh
+
+  deploy:
+    needs: update
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Pages 준비 (꺼져 있으면 자동 활성화)
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: 배포본 만들기 (사이트가 쓰지 않는 폴더 제외)
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site
+          tar -cf - \
+            --exclude=./.git \
+            --exclude=./.github \
+            --exclude=./_site \
+            --exclude=./screenshots \
+            --exclude=./scripts \
+            --exclude=./setup \
+            --exclude=./README.md \
+            . | tar -xf - -C _site
+          test -f _site/index.html
+          test -f _site/sw.js
+          echo "배포본 크기: $(du -sh _site | cut -f1)"
+
+      - name: 같은 런에 남은 예전 아티팩트 정리
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # rerun 하면 이전 시도의 아티팩트가 1일 보관으로 남아 2개가 된다.
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" \
+            --jq ".artifacts[] | select(.name==\"${ARTIFACT}\") | .id" 2>/dev/null |
+          while read -r id; do
+            [ -n "${id}" ] || continue
+            echo "예전 아티팩트 삭제: ${id}"
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${id}" || true
+          done
+          echo "남은 아티팩트: $(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" --jq '.artifacts | length' 2>/dev/null || echo '?')개"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: 아티팩트 목록 반영 대기
+        id: artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # 업로드는 끝났는데 목록 API가 잠깐 0개로 보이는 때가 있다. 나타날 때까지 기다린다.
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" \
+                  --jq "[.artifacts[] | select(.name==\"${ARTIFACT}\")] | length" 2>/dev/null || echo 0)
+            if [ "${n:-0}" -ge 1 ]; then
+              echo "아티팩트 확인 (${i}회차, ${n}개)"
+              echo "ready=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          echo "::warning::github-pages 아티팩트가 목록에 나타나지 않아 이번 실행의 배포를 건너뜁니다. 사이트는 직전 배포본을 계속 서빙하고, 다음 실행에서 다시 배포합니다."
+
+      - name: 배포
+        id: deploy
+        if: steps.artifact.outputs.ready == 'true'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: 배포 재시도
+        id: deploy_retry
+        if: steps.artifact.outputs.ready == 'true' && steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: 배포 결과 정리
+        if: always()
+        run: |
+          deployed="no"
+          if [ "${{ steps.deploy.outcome }}" = "success" ] || [ "${{ steps.deploy_retry.outcome }}" = "success" ]; then
+            deployed="yes"
+          fi
+          if [ "${deployed}" != "yes" ]; then
+            echo "::warning::이번 실행에서는 Pages 배포를 마치지 못했습니다. 사이트는 직전 배포본을 계속 서빙하고, 다음 실행에서 다시 배포합니다."
+          fi
+          {
+            echo "### Pages 배포"
+            echo "- 아티팩트 확인: ${{ steps.artifact.outputs.ready }}"
+            echo "- 첫 배포: ${{ steps.deploy.outcome }}"
+            echo "- 재시도: ${{ steps.deploy_retry.outcome }}"
+            echo "- 이번 실행 배포: ${deployed}"
+          } >> "$GITHUB_STEP_SUMMARY"
