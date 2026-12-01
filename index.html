@@ -6311,9 +6311,10 @@ function tacRefillForPreset(){
 /* ── 열기 · 이벤트 ────────────────────────────────────────── */
 /* 앱으로 돌아왔을 때 — 루틴 앱에서 공부를 마쳤으면 그 자리에서 열어 준다 */
 function tacRefreshLock(){
-  const wasLocked = tacLockInfo().locked;
+  const el = $("#tacLock");
+  const wasLocked = !!el && !el.classList.contains("hide");   // 화면에 잠금이 떠 있었나
   tacPaintLock();
-  if (wasLocked && !tacLockInfo().locked){
+  if (wasLocked && el && el.classList.contains("hide")){
     toast("🔓 오늘의 공부를 마쳤어요 — 작전판이 열렸어요");
   }
   tacRenderAll();
