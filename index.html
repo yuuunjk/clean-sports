@@ -1622,6 +1622,7 @@ function normInterval(v){
    (뒤에서 선언하면 state 초기화 때 TDZ 오류가 나 캐시가 늘 비어 있다). */
 const PIN_KEY = "sports.parentPin";        // 시트에서 받은 부모 비밀번호 캐시
 const SHEET_KEY = "cleanSports.sheetId.v1";  // 이 기기에만 저장하는 구글 시트 ID (코드에는 담지 않는다)
+const NIGHT_KEY = "sports.nightUnlock";   // 이번 밤에만 유효한 해제 표시 (새로고침해도 그 밤은 열린 채로)
 
 const state = {
   tab: "today",
@@ -4455,7 +4456,6 @@ const NIGHT_FROM_KEY = "sports.nightFrom";   // 잠금 시작 (기본 21:00)
 const NIGHT_TO_KEY = "sports.nightTo";       // 잠금 끝 (기본 08:00)
 const NIGHT_DEFAULT_FROM = "21:00";
 const NIGHT_DEFAULT_TO = "08:00";
-const NIGHT_KEY = "sports.nightUnlock";   // 이번 밤에만 유효한 해제 표시
 const SHEET_TAB = "오늘의 공부 리스트";
 
 /* ── 🔑 시트 ID 는 기기별 설정 ──
