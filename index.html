@@ -905,7 +905,7 @@
     table.sm-tbl tbody th{font-size:14.5px; max-width:104px; padding-left:6px;}
   }
 
-  /* ══ 🧠 작전판 ══════════════════════════════════════════════
+  /* ══ 📋 감독실 ══════════════════════════════════════════════
      시안(mockup-tactics.html)의 모양을 앱 글자 크기에 맞춰 옮겼다.
      · 조작 줄: 종목 · 우리 팀 · 초기화 · 포메이션
      · 왼쪽: 경기장(축구) / 반코트(농구) / 다이아몬드(야구) + 타순 + 선수 고르기
@@ -1081,7 +1081,7 @@
   .tac-note{margin:11px 0 0; padding-top:9px; border-top:1px dashed var(--line);
     font-size:11.5px; font-weight:700; color:#8298b8; line-height:1.45;}
 
-  /* ── 잠금 화면 (오늘의 공부를 마치면 열림 · 부모 비밀번호) ── */
+  /* ── 잠금 화면 (오늘의 공부를 마치면 열림 · 부모 비밀번호 · 밤 8시 55분에 닫힘) ── */
   .tac-lock{display:flex; flex-direction:column; align-items:center; text-align:center;
     padding:26px 20px 24px; margin-top:6px;}
   .tac-lock .lk-ico{font-size:44px; line-height:1; margin-bottom:6px;}
@@ -1096,11 +1096,22 @@
   .tac-lock .lk-chips .c{background:#f1f5fc; border:2px solid #dde7f6; color:#4a5a7a;
     border-radius:999px; padding:3px 10px; font-size:13px; font-weight:800;}
   .tac-lock .lk-chips .more{color:#8298b8; font-size:13px; font-weight:800; padding:3px 2px;}
-  .tac-lock .lk-sub{margin:14px 0 0; font-size:13.5px; font-weight:700; color:#8298b8; line-height:1.55;}
   .tac-lock .lk-pin{margin-top:16px; background:#fff8e3; border:2px solid #f4e2b0; color:#7d5200;
     border-radius:999px; padding:0 20px; min-height:50px; font-size:16px; font-weight:900;}
   .tac-lock .lk-pin:active{transform:scale(.97);}
-  .tac-lock .lk-foot{margin:12px 0 0; font-size:12.5px; font-weight:700; color:#9cb0cd;}
+
+  /* ── 📋 감독실 닫힘 3분 전 알림 (밤 8시 52분) ── */
+  .tacwarn{position:fixed; inset:0; z-index:320; display:none; padding:14px; overflow-y:auto;
+    background:rgba(15,32,64,.55); backdrop-filter:blur(3px);}
+  .tacwarn.show{display:flex; align-items:center; justify-content:center;}
+  .tacwarn .tw-card{background:#fff; border-radius:26px; width:min(94vw,392px); padding:24px 22px 18px;
+    box-shadow:0 24px 60px rgba(10,30,70,.28); text-align:center;}
+  .tacwarn .tw-ico{font-size:40px; line-height:1; margin-bottom:6px;}
+  .tacwarn h3{margin:6px 0 8px; font-size:20.5px; font-weight:900; letter-spacing:-.5px; line-height:1.42; word-break:keep-all;}
+  .tacwarn p{margin:0 0 18px; font-size:15.5px; font-weight:800; color:#8298b8; line-height:1.5; word-break:keep-all;}
+  .tacwarn .tw-ok{width:100%; background:#fff8e3; border:2px solid #f4e2b0; color:#7d5200;
+    border-radius:999px; min-height:52px; font-size:17px; font-weight:900;}
+  .tacwarn .tw-ok:active{transform:scale(.97);}
 
   @media (max-width:1080px){
     .tac-grid{grid-template-columns:minmax(0,1fr);}
@@ -1198,7 +1209,7 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
       <button class="tab" data-tab="standings"><span class="te">🏆</span>순위</button>
       <button class="tab" data-tab="news"><span class="te">📰</span>주요 소식</button>
       <button class="tab" data-tab="player"><span class="te">🔍</span>선수 검색</button>
-      <button class="tab" data-tab="tactics"><span class="te">🧠</span>작전판</button>
+      <button class="tab" data-tab="tactics"><span class="te">📋</span>감독실</button>
     </nav>
     <div class="banner" id="banner"></div>
   </header>
@@ -1269,24 +1280,22 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
       </div>
     </section>
 
-    <!-- 🧠 작전판 -->
+    <!-- 📋 감독실 -->
     <section id="tab-tactics" class="hide">
-      <!-- 잠금 화면 — 오늘의 공부를 마치면 열리고, 부모 비밀번호로도 열 수 있다 -->
+      <!-- 잠금 화면 — 오늘의 공부를 마치면 열리고(밤 8시 55분까지), 부모 비밀번호로도 열 수 있다 -->
       <div class="card tac-lock hide" id="tacLock">
-        <div class="lk-ico" aria-hidden="true">🔒</div>
-        <h2 id="tacLockTitle">작전판은 아직 잠겨 있어요</h2>
-        <p class="lk-main" id="tacLockMain">오늘의 공부를 마치면 작전판이 열려요</p>
+        <div class="lk-ico" id="tacLockIco" aria-hidden="true">⏳</div>
+        <h2 id="tacLockTitle">지금은 오늘의 공부를 마무리하는 시간이에요</h2>
+        <p class="lk-main" id="tacLockMain">남은 할 일 0개</p>
         <div class="lk-prog" id="tacLockProg">
           <div class="lk-bar"><i id="tacLockBar" style="width:0%"></i></div>
           <span class="lk-cnt" id="tacLockCnt">오늘의 공부 0 / 0 완료</span>
         </div>
         <div class="lk-chips" id="tacLockChips"></div>
-        <p class="lk-sub" id="tacLockSub">루틴 앱에서 오늘의 공부를 다 체크하면 저절로 열려요.</p>
         <button class="lk-pin" id="tacUnlockBtn" type="button">🔑 부모님 확인</button>
-        <p class="lk-foot">루틴 앱과 같은 부모 비밀번호를 써요</p>
       </div>
 
-      <!-- 작전판 본문 -->
+      <!-- 감독실 본문 -->
       <div id="tacMain">
         <!-- 조작 줄 -->
         <section class="card tac-controlbar">
@@ -1308,7 +1317,7 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
         </section>
 
         <div class="tac-grid">
-          <!-- 작전판 -->
+          <!-- 감독실 작전판 -->
           <section class="card tac-board">
             <div class="tac-bhead">
               <h2 id="tacBoardTitle">⚽ 축구 · 4-3-3</h2>
@@ -1335,7 +1344,7 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
               <div class="tac-search" id="tacSearchBox">
                 <span class="ic" aria-hidden="true">🔍</span>
                 <input id="tacQuery" type="search" placeholder="선수 이름 (손흥민, 야말…)"
-                       autocomplete="off" enterkeyhint="search" aria-label="작전판 선수 검색">
+                       autocomplete="off" enterkeyhint="search" aria-label="감독실 선수 검색">
                 <button class="clr" id="tacClear" type="button" aria-label="검색어 지우기">✕</button>
               </div>
               <div class="tac-filters" id="tacFilters"></div>
@@ -1544,6 +1553,16 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
 </div>
 
 <div class="toast" id="sportsToast" role="status" aria-live="polite"></div>
+
+<!-- 📋 감독실 — 밤 8시 55분에 문을 닫기 3분 전 알림 -->
+<div class="tacwarn" id="tacWarnModal" aria-hidden="true">
+  <div class="tw-card" role="dialog" aria-modal="true" aria-labelledby="tacWarnTitle">
+    <div class="tw-ico" aria-hidden="true">⏳</div>
+    <h3 id="tacWarnTitle">3분 뒤(8시 55분)에는 감독실 문이 닫혀요</h3>
+    <p>지금 짜 둔 팀을 마무리해 볼까요?</p>
+    <button class="tw-ok" id="tacWarnOk" type="button">확인</button>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -4827,7 +4846,7 @@ function openPin(purpose){
       : pinPurpose === "power"
         ? "사용 ON/OFF 는 부모님만 바꿀 수 있어요<br>비밀번호 4자리를 눌러 주세요"
         : pinPurpose === "tactics"
-          ? "작전판은 부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요"
+          ? "감독실은 부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요"
           : "부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요";
   const field = $("#pinField");
   if (field) field.classList.remove("bad");
@@ -4923,10 +4942,10 @@ async function submitPin(){
     }
     if (pinPurpose === "tactics"){
       closePin();
-      tacOpenByParent();               // 오늘 하루 작전판을 열어 둔다
+      tacOpenByParent();               // 오늘 하루 감독실을 열어 둔다
       tacPaintLock();
       tacRenderAll();
-      toast("🔓 작전판을 열었어요 — 오늘 하루 열려 있어요");
+      toast("🔓 감독실을 열었어요 — 오늘 하루 열려 있어요");
       return;
     }
     unlockNight();
@@ -5055,7 +5074,7 @@ function restoreSports(file){
 }
 
 /* =========================================================
-   🧠 작전판 — 자리에 선수를 놓고 바로 분석
+   📋 감독실 — 자리에 선수를 놓고 바로 분석
    · 화면 모양과 자리(슬롯) 값은 사용자가 고른 시안(mockup-tactics.html) 그대로.
    · 선수는 앱의 data/players-index.json(3,000여 명)에서 검색해 넣고,
      명단에 없는 선수(은퇴한 레전드 등)는 '직접 입력'으로 넣는다.
@@ -5422,6 +5441,12 @@ function tacTodayKeyU(){
   const d = new Date();
   return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
 }
+/* '스스로 했어요'는 루틴 앱의 별도 칩이라 공부 완료 조건이 아니다.
+   시트 목록에 같은 이름의 줄이 들어 있어도 감독실의 필수 항목·남은 개수·칩에서는 뺀다. */
+function tacIsSelfItem(t){
+  const s = String(t || "").replace(/[✓✔✅☑️]/g, "").replace(/\s+/g, "");
+  return s === "스스로했어요";
+}
 function tacRoutineState(){
   try {
     const raw = localStorage.getItem(TAC_STUDY_KEY);
@@ -5463,6 +5488,7 @@ function tacStudy(){
   const left = [];
   plan.forEach((t, i) => {
     if (!t || !String(t).trim()) return;
+    if (tacIsSelfItem(t)) return;               // '스스로 했어요'는 공부 완료 조건이 아니다
     total++;
     if (doneArr[i] === true) done++;
     else left.push(String(t).trim());
@@ -5480,9 +5506,17 @@ function tacOpenByParent(){
 function tacLockInfo(){
   if (tacParentOpenedToday()) return {locked:false, reason:"parent", sp:tacStudy()};
   const sp = tacStudy();
+  /* 밤 8시 55분이 지나면 공부를 다 했어도 문을 닫는다 (자정이 지나면 새 날로 다시 센다).
+     부모님이 비밀번호로 열어 둔 날은 위에서 이미 열림으로 처리된다. */
+  if (tacClosedByTime()) return {locked:true, reason:"night", sp};
   if (sp.state === "done" || sp.state === "empty" || sp.state === "rest")
     return {locked:false, reason:"study", sp};
   return {locked:true, reason:"study", sp};
+}
+function tacClosedByTime(){
+  const n = new Date();
+  const h = n.getHours(), m = n.getMinutes();
+  return h > 20 || (h === 20 && m >= 55);
 }
 function tacPaintLock(){
   const info = tacLockInfo();
@@ -5492,20 +5526,28 @@ function tacPaintLock(){
   main.classList.toggle("hide", !!info.locked);
   if (!info.locked) return;
   const sp = info.sp || {};
-  const title = $("#tacLockTitle"), mainTxt = $("#tacLockMain"), sub = $("#tacLockSub");
+  const ico = $("#tacLockIco"), title = $("#tacLockTitle"), mainTxt = $("#tacLockMain");
   const prog = $("#tacLockProg"), bar = $("#tacLockBar"), cnt = $("#tacLockCnt"), chips = $("#tacLockChips");
-  if (sp.state === "unknown"){
-    if (title) title.textContent = "작전판은 아직 잠겨 있어요";
-    if (mainTxt) mainTxt.textContent = "오늘의 공부 기록을 찾지 못했어요";
+  if (info.reason === "night"){
+    if (ico) ico.textContent = "🌙";
+    if (title) title.textContent = "밤 8시 55분 이후에는 감독실이 닫혀요";
+    if (mainTxt) mainTxt.textContent = "오늘은 여기까지, 내일 다시 만나요";
     if (prog) prog.classList.add("hide");
     if (chips) chips.innerHTML = "";
-    if (sub) sub.textContent = "루틴 앱에서 오늘의 공부를 체크하면 작전판이 열려요. 부모님은 비밀번호로 바로 열 수 있어요.";
+    return;
+  }
+  if (ico) ico.textContent = "⏳";
+  if (sp.state === "unknown"){
+    if (title) title.textContent = "오늘의 공부 기록을 찾지 못했어요";
+    if (mainTxt) mainTxt.textContent = "";
+    if (prog) prog.classList.add("hide");
+    if (chips) chips.innerHTML = "";
     return;
   }
   const remain = Math.max(0, (sp.total || 0) - (sp.done || 0));
   if (prog) prog.classList.remove("hide");
-  if (title) title.textContent = "작전판은 아직 잠겨 있어요";
-  if (mainTxt) mainTxt.textContent = remain > 0 ? `오늘의 공부 ${remain}개만 더 하면 열려요!` : "오늘의 공부를 마치면 작전판이 열려요";
+  if (title) title.textContent = "지금은 오늘의 공부를 마무리하는 시간이에요";
+  if (mainTxt) mainTxt.textContent = `남은 할 일 ${remain}개`;
   if (bar) bar.style.width = (sp.total ? Math.round(sp.done / sp.total * 100) : 0) + "%";
   if (cnt) cnt.textContent = `오늘의 공부 ${sp.done || 0} / ${sp.total || 0} 완료`;
   if (chips){
@@ -5513,7 +5555,6 @@ function tacPaintLock(){
     const more = (sp.left || []).length > 4 ? `<span class="more">외 ${sp.left.length - 4}개</span>` : "";
     chips.innerHTML = show + more;
   }
-  if (sub) sub.textContent = "루틴 앱에서 남은 공부를 체크하면 저절로 열려요. 부모님은 비밀번호로 바로 열 수 있어요.";
 }
 
 /* ── 선수 명단 불러오기 ───────────────────────────────────── */
@@ -6315,13 +6356,84 @@ function tacRefreshLock(){
   const wasLocked = !!el && !el.classList.contains("hide");   // 화면에 잠금이 떠 있었나
   tacPaintLock();
   if (wasLocked && el && el.classList.contains("hide")){
-    toast("🔓 오늘의 공부를 마쳤어요 — 작전판이 열렸어요");
+    toast("🔓 오늘의 공부를 마무리했어요 — 감독실이 열렸어요");
   }
   tacRenderAll();
+}
+
+/* ── 🌙 감독실 닫힘 3분 전 알림 (밤 8시 52분 ~ 8시 54분) ─────
+   · 감독실이 공부 완료로 열려 있는 동안, 하루에 한 번만 띄운다(기기에 날짜를 남긴다).
+   · 아주 짧은 차임을 곁들인다 — 소리가 막혀도 오류가 나지 않게 전부 try/catch. */
+const TAC_WARN_KEY = "sports.tacticsWarn";      // 3분 전 알림을 보여 준 날
+function tacWarnShown(){
+  try { return localStorage.getItem(TAC_WARN_KEY) === isoDate(new Date()); } catch { return true; }
+}
+function tacWarnMark(){
+  try { localStorage.setItem(TAC_WARN_KEY, isoDate(new Date())); } catch {}
+}
+function tacWarnDue(){
+  const n = new Date();
+  const h = n.getHours(), m = n.getMinutes();
+  return h === 20 && m >= 52 && m < 55;
+}
+function tacChime(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ctx = new AC();
+    if (ctx.state === "suspended") { try { ctx.resume(); } catch {} }
+    const now = ctx.currentTime;
+    [880, 660].forEach((f, i) => {          // 짧은 두 음, 합쳐 0.25초 남짓
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      const t0 = now + i * 0.12;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.055, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.23);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0); o.stop(t0 + 0.25);
+    });
+    setTimeout(() => { try { ctx.close(); } catch {} }, 900);
+  } catch {}
+}
+function tacWarnOpen(){
+  const m = $("#tacWarnModal");
+  if (!m) return;
+  m.classList.add("show");
+  m.setAttribute("aria-hidden", "false");
+  const ok = $("#tacWarnOk");
+  if (ok) setTimeout(() => ok.focus({preventScroll:true}), 40);
+}
+function tacWarnClose(){
+  const m = $("#tacWarnModal");
+  if (!m) return;
+  m.classList.remove("show");
+  m.setAttribute("aria-hidden", "true");
+}
+function tacMaybeWarn(){
+  if (state.tab !== "tactics") return;
+  if (!tacWarnDue() || tacWarnShown()) return;
+  const info = tacLockInfo();
+  if (info.locked || info.reason !== "study") return;   // 공부를 마쳐 열려 있을 때만 — 부모님 열어 둔 날은 닫히지 않는다
+  tacWarnMark();
+  tacWarnOpen();
+  tacChime();
+}
+/* 15초마다 — 밤 8시 52분이 되면 닫힘 전 알림, 8시 55분이 되면 감독실을 바로 닫는다 */
+function tacTick(){
+  if (state.tab !== "tactics") return;
+  tacMaybeWarn();
+  const lock = $("#tacLock");
+  const wasOpen = !!lock && lock.classList.contains("hide");
+  tacPaintLock();
+  if (wasOpen && lock && !lock.classList.contains("hide")){
+    if (tacClosedByTime() && !tacParentOpenedToday()) toast("🌙 밤 8시 55분 — 감독실 문을 닫았어요");
+  }
 }
 function tacOpen(){
   tacLoadSaved();
   tacPaintLock();
+  tacMaybeWarn();                    // 밤 8시 52~54분에 탭을 열면 바로 알려 준다
   const main = $("#tacMain");
   if (main && !main.classList.contains("hide")) tacRenderAll();
   tacEnsureLoad();
@@ -6331,6 +6443,10 @@ function tacBind(){
   tac.bound = true;
   const tab = $("#tab-tactics");
   if (!tab) return;
+  const wok = $("#tacWarnOk");
+  if (wok) wok.addEventListener("click", tacWarnClose);
+  const wm = $("#tacWarnModal");
+  if (wm) wm.addEventListener("click", (e) => { if (e.target === wm) tacWarnClose(); });
   tab.addEventListener("click", (e) => {
     const t = e.target;
     if (!t || !t.closest) return;
@@ -6637,6 +6753,7 @@ function bind(){
     fetchSheetPin().catch(()=>{});        // 밤에 바로 쓸 수 있게 비밀번호를 미리 받아 둔다
   }
   setInterval(nightTick, 20000);
+  setInterval(tacTick, 15000);          // 감독실 닫힘 전 알림과 8시 55분 자동 닫힘
   if ("serviceWorker" in navigator){
     navigator.serviceWorker.register("./sw.js", {scope: "./"}).catch(()=>{});
   }
