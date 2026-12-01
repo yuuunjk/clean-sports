@@ -89,7 +89,7 @@
   .btn-power.off{background:#ffeaea; border-color:#ffbdbd; color:#b91c1c;}
   .btn-power:active{transform:scale(.97);}
   /* ── tabs (5개 한 줄에 고르게) ────────────── */
-  .tabs{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:16px 0 4px;}
+  .tabs{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin:16px 0 4px;}
   .tab{background:#fff; border:2px solid var(--line); border-radius:999px; padding:12px 6px;
     font-size:19px; font-weight:800; color:var(--sub); white-space:nowrap; min-height:54px;
     display:flex; align-items:center; justify-content:center; gap:5px; overflow:hidden; letter-spacing:-.3px;}
@@ -905,7 +905,251 @@
     table.sm-tbl tbody th{font-size:14.5px; max-width:104px; padding-left:6px;}
   }
 
-/* placeholder tone */
+  /* ══ 🧠 작전판 ══════════════════════════════════════════════
+     시안(mockup-tactics.html)의 모양을 앱 글자 크기에 맞춰 옮겼다.
+     · 조작 줄: 종목 · 우리 팀 · 초기화 · 포메이션
+     · 왼쪽: 경기장(축구) / 반코트(농구) / 다이아몬드(야구) + 타순 + 선수 고르기
+     · 오른쪽: 실시간 전략 분석 (자리별 적합도 표는 넣지 않는다 — 사용자 요청) */
+  .tac-controlbar{padding:14px 16px;}
+  .tac-cbrow{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;}
+  .tac-seg{display:flex; gap:6px; background:#eff5ff; border:2px solid #dbe7fb; border-radius:999px; padding:5px;}
+  .tac-sg{border:0; background:transparent; border-radius:999px; padding:9px 18px; font-size:17.5px;
+    font-weight:900; color:#4f6a96; min-height:46px; letter-spacing:-.3px; white-space:nowrap;}
+  .tac-sg.on{background:#fff; color:var(--blue-dark); box-shadow:0 2px 8px rgba(37,99,235,.18), inset 0 0 0 2px #bfdbfe;}
+  .tac-actions{display:flex; gap:8px; flex-wrap:wrap;}
+  .tac-btn-team{background:#fff8e3; border:2px solid #f4e2b0; color:#7d5200; border-radius:999px;
+    padding:0 16px; min-height:46px; font-weight:900; font-size:15.5px; white-space:nowrap;}
+  .tac-btn-reset{background:#fff; border:2px solid var(--line); color:var(--sub); border-radius:999px;
+    padding:0 15px; min-height:46px; font-weight:900; font-size:15.5px; white-space:nowrap;}
+  .tac-btn-team:active,.tac-btn-reset:active,.tac-sg:active{transform:scale(.97);}
+  .tac-cbrow.presets{margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); justify-content:flex-start; gap:8px;}
+  .tac-plabel{font-size:14.5px; font-weight:900; color:#5d7392; margin-right:2px;}
+  .tac-presets{display:flex; gap:7px; flex-wrap:wrap;}
+  .tac-preset{border:2px solid var(--line); background:#fff; border-radius:999px; padding:0 14px;
+    font-size:15px; font-weight:900; color:var(--sub); min-height:42px; letter-spacing:-.3px;}
+  .tac-preset.on{background:#dbeafe; border-color:#93c5fd; color:var(--blue-dark);}
+
+  .tac-grid{display:grid; grid-template-columns:minmax(0,1fr) 424px; gap:16px; margin-top:16px; align-items:start;}
+  .tac-board{padding:15px 16px 14px;}
+  .tac-report{padding:15px 16px 13px;}
+  .tac-bhead{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+  .tac-bhead h2{margin:0; font-size:20.5px; font-weight:900; letter-spacing:-.4px;}
+  .tac-fitrow{display:flex; gap:5px; font-size:12.5px; font-weight:900; flex-wrap:wrap;}
+  .tac-fitpill{padding:3px 9px; border-radius:999px; border:2px solid; white-space:nowrap;}
+  .tac-fitpill.ok{color:#0b7a43; background:#e8f9ef; border-color:#a7e6c3;}
+  .tac-fitpill.mid{color:#5b6b8c; background:#f1f5fc; border-color:#dde7f6;}
+  .tac-fitpill.warn{color:#b91c1c; background:#ffeaea; border-color:#ffbdbd;}
+
+  /* ── 경기장 · 반코트 · 다이아몬드 ───────────── */
+  .tac-pitchwrap{display:flex; justify-content:center;}
+  .tac-pitch{position:relative; width:100%; max-width:560px; border-radius:18px; overflow:hidden;
+    box-shadow:inset 0 0 40px rgba(0,0,0,.16), 0 6px 18px rgba(16,60,40,.18);}
+  .tac-pitch.football{aspect-ratio:680/840; background:repeating-linear-gradient(90deg,#31a061 0 8.34%,#2b955a 8.34% 16.68%);}
+  .tac-pitch.court{aspect-ratio:680/560; background:repeating-linear-gradient(90deg,#e3b686 0 8.34%,#dcae7d 8.34% 16.68%);}
+  .tac-pitch.diamond{aspect-ratio:680/620; background:radial-gradient(80% 65% at 50% 110%,#1f6b43 0%,#1a5c3a 55%,#155031 100%);}
+  .tac-pitch > svg.lines{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none;}
+  .tac-slots{position:absolute; inset:0;}
+  .tac-slot{position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column;
+    align-items:center; gap:4px; padding:0; background:none; border:0;}
+  .tac-disc{position:relative; width:52px; height:52px; border-radius:50%;
+    box-shadow:0 0 0 3px #94a3b8, 0 6px 14px rgba(4,26,16,.34);
+    transition:transform .12s ease, box-shadow .12s ease; display:grid; place-items:center;}
+  .tac-disc .ph{position:absolute; inset:0; border-radius:50%; overflow:hidden; background:#eaf1fb;}
+  .tac-disc .ph img{width:100%; height:100%; object-fit:cover; display:block;}
+  .tac-disc .ph b{position:absolute; inset:0; display:grid; place-items:center; color:#fff;
+    font-size:19px; font-weight:900; letter-spacing:-.5px;}
+  .tac-disc .jn{position:absolute; right:-5px; bottom:-5px; min-width:21px; height:21px; padding:0 3px;
+    border-radius:999px; background:#fff; color:#16213e; font-size:11.5px; font-weight:900;
+    display:grid; place-items:center; box-shadow:0 2px 5px rgba(0,0,0,.25); border:1px solid #e6eefb;}
+  .tac-disc .wm{position:absolute; left:-8px; top:-8px; font-size:17px; line-height:1; font-style:normal;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));}
+  .tac-slot.fit-ok .tac-disc{box-shadow:0 0 0 3px #22c55e, 0 6px 14px rgba(4,26,16,.34);}
+  .tac-slot.fit-warn .tac-disc{box-shadow:0 0 0 3px #ef4444, 0 0 0 7px rgba(239,68,68,.22), 0 6px 14px rgba(4,26,16,.34);}
+  .tac-slot .nm{background:rgba(255,255,255,.96); color:#13324a; font-size:12.5px; font-weight:900;
+    padding:2px 8px; border-radius:999px; white-space:nowrap; letter-spacing:-.4px;
+    box-shadow:0 2px 6px rgba(0,0,0,.2); max-width:96px; overflow:hidden; text-overflow:ellipsis;}
+  .tac-slot.sel .tac-disc{transform:scale(1.08); box-shadow:0 0 0 3px #2563eb, 0 0 0 8px rgba(37,99,235,.35), 0 8px 18px rgba(4,26,16,.4);}
+  .tac-slot.sel .nm{background:var(--blue); color:#fff;}
+  .tac-slot:active .tac-disc{transform:scale(.96);}
+  .tac-disc.empty{background:rgba(255,255,255,.16); box-shadow:0 0 0 2.5px rgba(255,255,255,.8) inset;
+    color:#fff; font-size:12px; font-weight:900; letter-spacing:-.3px;}
+  .tac-slot .nm.empty{background:rgba(255,255,255,.88); color:#3c6b52;}
+
+  .tac-legend{display:flex; gap:14px; justify-content:center; align-items:center; margin-top:10px;
+    font-size:12.5px; color:var(--sub); font-weight:800; flex-wrap:wrap;}
+  .tac-legend span{display:inline-flex; align-items:center; gap:5px;}
+  .tac-legend i{width:10px; height:10px; border-radius:50%; display:inline-block;}
+  .tac-legend i.ok{background:#22c55e;} .tac-legend i.mid{background:#94a3b8;} .tac-legend i.warn{background:#ef4444;}
+
+  /* ── 타순 (야구) ─────────────────────────── */
+  .tac-batcard{margin-top:12px; border:2px solid var(--line); border-radius:18px; padding:11px 13px; background:#fbfdff;}
+  .tac-batcard h4{margin:0 0 8px; font-size:14.5px; font-weight:900; display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+  .tac-batcard h4 span{font-size:12px; font-weight:800; color:var(--sub);}
+  .tac-batgrid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px 8px;}
+  .tac-batrow{display:flex; align-items:center; gap:7px; padding:5px 7px; border-radius:12px;
+    background:#fff; border:2px solid #eef4fd; min-width:0;}
+  .tac-batrow .no{flex:none; width:20px; height:20px; border-radius:50%; background:#dbeafe; color:var(--blue-dark);
+    font-size:11.5px; font-weight:900; display:grid; place-items:center;}
+  .tac-batrow .nmz{font-size:13.5px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tac-batrow .pz{font-size:11px; font-weight:800; color:var(--sub); margin-left:auto; white-space:nowrap;}
+  .tac-batrow.dh{background:#f5f0ff; border-color:#e2d6fb;}
+  .tac-batrow.dh .no{background:#e2d6fb; color:#5b21b6;}
+  .tac-batrow.empty .nmz{color:#8298b8; font-weight:800;}
+  .tac-batfoot{margin:8px 2px 0; font-size:12.5px; font-weight:800; color:#5b6b8c; display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+  .tac-batfoot b{color:#16213e; font-weight:900;}
+  .tac-dhsel{border:2px solid #e2d6fb; background:#fff; color:#5b21b6; border-radius:999px;
+    padding:0 11px; min-height:32px; font-size:12.5px; font-weight:900; white-space:nowrap;}
+  .tac-dhsel.sel{background:#5b21b6; border-color:#5b21b6; color:#fff;}
+
+  /* ── 선수 고르기 ─────────────────────────── */
+  .tac-bench{margin-top:12px; padding-top:12px; border-top:2px dashed var(--line);}
+  .tac-benchhead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
+  .tac-bh-title{font-size:15px; font-weight:900;}
+  .tac-bh-hint{font-size:12.5px; font-weight:800; color:#7788a6; background:#f4f8ff; border-radius:999px; padding:4px 10px;}
+  .tac-bh-hint.on{background:#dbeafe; color:var(--blue-dark);}
+  .tac-search{position:relative; display:flex; align-items:center; margin:0 0 8px; background:#fff;
+    border:2px solid var(--line); border-radius:14px; padding:0 12px; min-height:46px;}
+  .tac-search .ic{font-size:16px; opacity:.7;}
+  .tac-search input{flex:1 1 auto; border:0; background:transparent; outline:none; padding:10px 8px;
+    font-size:16px; font-weight:700; color:var(--ink); min-width:0;}
+  .tac-search .clr{border:0; background:transparent; color:#9cb0cd; font-size:17px; font-weight:900;
+    padding:0 2px; visibility:hidden;}
+  .tac-search.has .clr{visibility:visible;}
+  .tac-search:focus-within{border-color:#93c5fd; box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+  .tac-filters{display:flex; gap:6px; margin-bottom:9px; flex-wrap:wrap;}
+  .tac-filter{border:2px solid var(--line); background:#fff; border-radius:999px; padding:0 11px;
+    min-height:36px; font-size:13px; font-weight:900; color:var(--sub);}
+  .tac-filter.on{background:#dbeafe; border-color:#93c5fd; color:var(--blue-dark);}
+  .tac-row{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:thin;}
+  .tac-chip{flex:0 0 auto; width:92px; border:2px solid var(--line); border-radius:16px; background:#fff;
+    padding:8px 3px 7px; display:flex; flex-direction:column; align-items:center; gap:3px; min-height:96px;}
+  .tac-chip .d{position:relative; width:38px; height:38px; border-radius:50%; overflow:hidden; background:#eaf1fb;
+    display:grid; place-items:center;}
+  .tac-chip .d img{width:100%; height:100%; object-fit:cover; display:block;}
+  .tac-chip .d b{color:#fff; font-size:15px; font-weight:900;}
+  .tac-chip .n{font-size:12.5px; font-weight:900; line-height:1.15; text-align:center; letter-spacing:-.4px;}
+  .tac-chip .p{font-size:10.5px; font-weight:800; color:#7a8aa8; white-space:nowrap;}
+  .tac-chip:active{transform:scale(.96); background:#f2f7ff;}
+  .tac-rowmsg{font-size:13px; font-weight:800; color:#8298b8; margin:6px 2px;}
+  .tac-custom{margin-top:10px; border:2px dashed #c7dcfa; border-radius:16px; padding:9px 12px; background:#fbfdff;}
+  .tac-custom summary{cursor:pointer; font-size:13.5px; font-weight:900; color:var(--blue-dark);}
+  .tac-cform{display:grid; grid-template-columns:1.3fr .65fr 1.1fr auto; gap:8px; margin-top:9px;}
+  .tac-in{background:#fff; border:2px solid var(--line); border-radius:12px; padding:0 10px;
+    font-size:15px; font-weight:700; min-height:44px; width:100%; color:var(--ink); outline:none;}
+  .tac-in:focus{border-color:#93c5fd; box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+  .tac-btn-add{background:var(--blue); border:2px solid var(--blue); color:#fff; border-radius:12px;
+    padding:0 15px; min-height:44px; font-size:14.5px; font-weight:900; white-space:nowrap;}
+  .tac-btn-add:active{transform:scale(.97);}
+  .tac-cnote{margin:8px 2px 0; font-size:12px; font-weight:700; color:#8298b8; line-height:1.45;}
+
+  /* ── 전략 분석 리포트 ─────────────────────── */
+  .tac-reptop{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;}
+  .tac-reptop b{font-size:15.5px; font-weight:900;}
+  .tac-reptop .live{font-size:11.5px; font-weight:900; color:#0b7a43; background:#e8f9ef;
+    border:2px solid #a7e6c3; border-radius:999px; padding:2px 9px; display:inline-flex; align-items:center; gap:4px;}
+  .tac-badge{background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 55%,#3b82f6 100%); color:#fff;
+    border-radius:18px; padding:13px 15px; font-size:19px; font-weight:900; letter-spacing:-.6px;
+    box-shadow:0 10px 22px rgba(37,99,235,.28); line-height:1.3;}
+  .tac-badge-sub{margin:8px 2px 0; font-size:13.5px; font-weight:700; color:var(--sub); line-height:1.5;}
+  .tac-meters{display:grid; gap:8px; margin-top:13px;}
+  .tac-meter .ml{display:flex; align-items:baseline; justify-content:space-between; font-size:13.5px; font-weight:900; color:#33415f;}
+  .tac-meter .ml b{font-size:15px; font-weight:900;}
+  .tac-meter .track{height:11px; border-radius:999px; background:#eef4fd; margin-top:4px; overflow:hidden;}
+  .tac-meter .track i{display:block; height:100%; border-radius:999px;}
+  .tac-reph{display:flex; align-items:center; gap:6px; margin:15px 0 7px; font-size:14.5px; font-weight:900; color:#33415f;}
+  .tac-reph .cnt{font-size:11.5px; font-weight:900; color:#6b7ea0; background:#f2f6fd; border-radius:999px; padding:1px 8px;}
+  .tac-insight{display:flex; gap:9px; padding:9px 11px; border-radius:15px; border:2px solid var(--line);
+    background:#fbfdff; margin-bottom:7px;}
+  .tac-insight:last-child{margin-bottom:0;}
+  .tac-insight .ic{font-size:17px; line-height:1.25; flex:none; font-style:normal;}
+  .tac-insight b{display:block; font-size:14px; font-weight:900; letter-spacing:-.3px;}
+  .tac-insight p{margin:2px 0 0; font-size:12.8px; line-height:1.48; color:var(--sub); font-weight:600;}
+  .tac-insight.good{background:linear-gradient(180deg,#f4fdf7,#fff); border-color:#d3f0dd;}
+  .tac-insight.warn{background:linear-gradient(180deg,#fff8ea,#fff); border-color:#ffdcae;}
+  .tac-insight.warn b{color:#8a5b00;}
+  .tac-fixbtn{margin-top:7px; display:inline-flex; align-items:center; gap:5px; background:#fff; border:2px solid #93c5fd;
+    color:var(--blue-dark); border-radius:999px; padding:0 11px; min-height:34px; font-size:12.5px; font-weight:900;}
+  .tac-fixbtn:active{transform:scale(.97); background:#eaf3ff;}
+  .tac-points{list-style:none; margin:0; padding:0; counter-reset:tacpt;}
+  .tac-points li{position:relative; padding-left:27px; margin-bottom:7px; font-size:13px; line-height:1.5;
+    color:#33415f; font-weight:600;}
+  .tac-points li:last-child{margin-bottom:0;}
+  .tac-points li::before{counter-increment:tacpt; content:counter(tacpt); position:absolute; left:0; top:1px;
+    width:19px; height:19px; border-radius:50%; background:#dbeafe; color:var(--blue-dark);
+    font-size:11.5px; font-weight:900; display:grid; place-items:center;}
+  .tac-points li b{font-weight:900; color:#16213e;}
+  .tac-note{margin:11px 0 0; padding-top:9px; border-top:1px dashed var(--line);
+    font-size:11.5px; font-weight:700; color:#8298b8; line-height:1.45;}
+
+  /* ── 잠금 화면 (오늘의 공부를 마치면 열림 · 부모 비밀번호) ── */
+  .tac-lock{display:flex; flex-direction:column; align-items:center; text-align:center;
+    padding:26px 20px 24px; margin-top:6px;}
+  .tac-lock .lk-ico{font-size:44px; line-height:1; margin-bottom:6px;}
+  .tac-lock h2{margin:6px 0 4px; font-size:23px; font-weight:900; letter-spacing:-.5px;}
+  .tac-lock .lk-main{margin:4px 0 12px; font-size:18px; font-weight:800; color:#33415f; line-height:1.5;}
+  .tac-lock .lk-prog{width:100%; max-width:420px; margin:2px 0 4px;}
+  .tac-lock .lk-bar{height:14px; border-radius:999px; background:#eef4fd; overflow:hidden;}
+  .tac-lock .lk-bar i{display:block; height:100%; border-radius:999px;
+    background:linear-gradient(90deg,#60a5fa,#2563eb); transition:width .3s ease;}
+  .tac-lock .lk-cnt{display:block; margin-top:7px; font-size:14.5px; font-weight:900; color:#4f6a96;}
+  .tac-lock .lk-chips{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin:10px 0 0;}
+  .tac-lock .lk-chips .c{background:#f1f5fc; border:2px solid #dde7f6; color:#4a5a7a;
+    border-radius:999px; padding:3px 10px; font-size:13px; font-weight:800;}
+  .tac-lock .lk-chips .more{color:#8298b8; font-size:13px; font-weight:800; padding:3px 2px;}
+  .tac-lock .lk-sub{margin:14px 0 0; font-size:13.5px; font-weight:700; color:#8298b8; line-height:1.55;}
+  .tac-lock .lk-pin{margin-top:16px; background:#fff8e3; border:2px solid #f4e2b0; color:#7d5200;
+    border-radius:999px; padding:0 20px; min-height:50px; font-size:16px; font-weight:900;}
+  .tac-lock .lk-pin:active{transform:scale(.97);}
+  .tac-lock .lk-foot{margin:12px 0 0; font-size:12.5px; font-weight:700; color:#9cb0cd;}
+
+  @media (max-width:1080px){
+    .tac-grid{grid-template-columns:minmax(0,1fr);}
+    .tac-report{order:2;}
+  }
+  @media (max-width:720px){
+    .tac-controlbar{padding:12px 12px;}
+    .tac-seg{padding:4px; gap:4px; width:100%;}
+    .tac-sg{flex:1 1 0; padding:8px 4px; font-size:15.5px; min-height:44px;}
+    .tac-actions{width:100%;}
+    .tac-actions button{flex:1 1 0;}
+    .tac-preset{font-size:13.5px; padding:0 11px; min-height:40px;}
+    .tac-board{padding:13px 12px;}
+    .tac-report{padding:13px 13px;}
+    .tac-bhead h2{font-size:18px;}
+    .tac-pitch{max-width:100%;}
+    .tac-disc{width:44px; height:44px;}
+    .tac-disc .ph b{font-size:16px;}
+    .tac-disc .jn{min-width:18px; height:18px; font-size:10.5px;}
+    .tac-slot .nm{font-size:10.5px; padding:2px 6px; max-width:84px;}
+    .tac-legend{font-size:11px; gap:9px;}
+    .tac-batgrid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .tac-chip{width:84px;}
+    .tac-cform{grid-template-columns:1fr 1fr;}
+    .tac-cform .cname{grid-column:1 / -1;}
+    .tac-btn-add{min-height:46px;}
+    .tac-badge{font-size:17.5px;}
+  }
+
+  /* ── 6개 탭이 좁은 화면에서도 잘리지 않게 ── */
+  @media (max-width:720px){
+    .tabs{gap:5px;}
+    .tab{font-size:13.5px; padding:10px 1px; gap:0; letter-spacing:-.6px;}
+    .tab .te{font-size:13px;}
+  }
+  @media (max-width:560px){
+    .tabs{gap:4px;}
+    .tab{font-size:13px; letter-spacing:-.7px;}
+  }
+  @media (max-width:520px){
+    .tab .te{display:none;}
+  }
+  /* 아주 좁은 휴대폰(430px 이하)은 3칸 두 줄로 — 글자가 잘리지 않게 */
+  @media (max-width:430px){
+    .tabs{grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px;}
+    .tab{font-size:15px; min-height:48px; padding:8px 2px;}
+  }
+
+  /* placeholder tone */
 input::placeholder,textarea::placeholder{color:#e5e5e5 !important;opacity:1 !important;}
 
 @font-face {
@@ -954,6 +1198,7 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
       <button class="tab" data-tab="standings"><span class="te">🏆</span>순위</button>
       <button class="tab" data-tab="news"><span class="te">📰</span>주요 소식</button>
       <button class="tab" data-tab="player"><span class="te">🔍</span>선수 검색</button>
+      <button class="tab" data-tab="tactics"><span class="te">🧠</span>작전판</button>
     </nav>
     <div class="banner" id="banner"></div>
   </header>
@@ -1020,6 +1265,99 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
         <div class="pv-right" id="pvRight">
           <button class="pv-back" id="playerBack" type="button">← 검색으로</button>
           <div id="playerDetail"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 🧠 작전판 -->
+    <section id="tab-tactics" class="hide">
+      <!-- 잠금 화면 — 오늘의 공부를 마치면 열리고, 부모 비밀번호로도 열 수 있다 -->
+      <div class="card tac-lock hide" id="tacLock">
+        <div class="lk-ico" aria-hidden="true">🔒</div>
+        <h2 id="tacLockTitle">작전판은 아직 잠겨 있어요</h2>
+        <p class="lk-main" id="tacLockMain">오늘의 공부를 마치면 작전판이 열려요</p>
+        <div class="lk-prog" id="tacLockProg">
+          <div class="lk-bar"><i id="tacLockBar" style="width:0%"></i></div>
+          <span class="lk-cnt" id="tacLockCnt">오늘의 공부 0 / 0 완료</span>
+        </div>
+        <div class="lk-chips" id="tacLockChips"></div>
+        <p class="lk-sub" id="tacLockSub">루틴 앱에서 오늘의 공부를 다 체크하면 저절로 열려요.</p>
+        <button class="lk-pin" id="tacUnlockBtn" type="button">🔑 부모님 확인</button>
+        <p class="lk-foot">루틴 앱과 같은 부모 비밀번호를 써요</p>
+      </div>
+
+      <!-- 작전판 본문 -->
+      <div id="tacMain">
+        <!-- 조작 줄 -->
+        <section class="card tac-controlbar">
+          <div class="tac-cbrow">
+            <div class="tac-seg" id="tacSeg" role="group" aria-label="종목 고르기">
+              <button class="tac-sg on" type="button" data-tacsport="축구">⚽ 축구</button>
+              <button class="tac-sg" type="button" data-tacsport="농구">🏀 농구</button>
+              <button class="tac-sg" type="button" data-tacsport="야구">⚾ 야구</button>
+            </div>
+            <div class="tac-actions">
+              <button class="tac-btn-team" type="button" id="tacLoadTeam">⭐ 우리 팀 불러오기</button>
+              <button class="tac-btn-reset" type="button" id="tacReset">↺ 초기화</button>
+            </div>
+          </div>
+          <div class="tac-cbrow presets">
+            <span class="tac-plabel" id="tacPresetLabel">포메이션</span>
+            <div class="tac-presets" id="tacPresets"></div>
+          </div>
+        </section>
+
+        <div class="tac-grid">
+          <!-- 작전판 -->
+          <section class="card tac-board">
+            <div class="tac-bhead">
+              <h2 id="tacBoardTitle">⚽ 축구 · 4-3-3</h2>
+              <div class="tac-fitrow" id="tacFit"></div>
+            </div>
+            <div class="tac-pitchwrap">
+              <div class="tac-pitch football" id="tacPitch">
+                <svg class="lines" id="tacLines" viewBox="0 0 680 840" aria-hidden="true"></svg>
+                <div class="tac-slots" id="tacSlots"></div>
+              </div>
+            </div>
+            <div class="tac-legend">
+              <span><i class="ok"></i>딱 맞는 자리</span>
+              <span><i class="mid"></i>조금 빌려 온 자리</span>
+              <span><i class="warn"></i>포지션 주의</span>
+            </div>
+            <div id="tacBat"></div>
+
+            <div class="tac-bench">
+              <div class="tac-benchhead">
+                <span class="tac-bh-title">👟 선수 고르기</span>
+                <span class="tac-bh-hint" id="tacHint">자리를 먼저 누르고, 선수를 눌러요</span>
+              </div>
+              <div class="tac-search" id="tacSearchBox">
+                <span class="ic" aria-hidden="true">🔍</span>
+                <input id="tacQuery" type="search" placeholder="선수 이름 (손흥민, 야말…)"
+                       autocomplete="off" enterkeyhint="search" aria-label="작전판 선수 검색">
+                <button class="clr" id="tacClear" type="button" aria-label="검색어 지우기">✕</button>
+              </div>
+              <div class="tac-filters" id="tacFilters"></div>
+              <div class="tac-row" id="tacRow"></div>
+              <div class="tac-rowmsg" id="tacRowMsg"></div>
+              <details class="tac-custom" id="tacCustomBox">
+                <summary>✍️ 직접 입력 — 명단에 없는 선수도 넣어요</summary>
+                <div class="tac-cform">
+                  <input class="tac-in cname" id="tacCName" type="text" placeholder="선수 이름"
+                         maxlength="20" autocomplete="off" aria-label="직접 입력 선수 이름">
+                  <input class="tac-in" id="tacCNum" type="text" inputmode="numeric" placeholder="등번호"
+                         maxlength="3" autocomplete="off" aria-label="직접 입력 등번호 (선택)">
+                  <select class="tac-in" id="tacCPos" aria-label="직접 입력 포지션"></select>
+                  <button class="tac-btn-add" id="tacCAdd" type="button">넣기</button>
+                </div>
+                <p class="tac-cnote">이름과 포지션만 넣으면 돼요. 은퇴한 레전드나 명단에 없는 선수도 자리에 놓을 수 있어요.</p>
+              </details>
+            </div>
+          </section>
+
+          <!-- 전략 분석 -->
+          <aside class="card tac-report" id="tacReport"></aside>
         </div>
       </div>
     </section>
@@ -4474,7 +4812,8 @@ function showPinSheet(on){
   if (err) err.textContent = "";
 }
 function openPin(purpose){
-  pinPurpose = (purpose === "settings") ? "settings" : (purpose === "power") ? "power" : "night";
+  pinPurpose = (purpose === "settings") ? "settings" : (purpose === "power") ? "power"
+    : (purpose === "tactics") ? "tactics" : "night";
   pinValue = "";
   pinBusy = false;
   const needSheet = !loadSheetId();       // 이 기기에 시트가 없으면 먼저 시트부터 연결한다
@@ -4487,7 +4826,9 @@ function openPin(purpose){
       ? "설정은 부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요"
       : pinPurpose === "power"
         ? "사용 ON/OFF 는 부모님만 바꿀 수 있어요<br>비밀번호 4자리를 눌러 주세요"
-        : "부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요";
+        : pinPurpose === "tactics"
+          ? "작전판은 부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요"
+          : "부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요";
   const field = $("#pinField");
   if (field) field.classList.remove("bad");
   const link = $("#pinSheetLink");
@@ -4578,6 +4919,14 @@ async function submitPin(){
     }
     if (pinPurpose === "power"){
       setAppPower(appLocked());        // 잠겨 있으면 켜기, 켜져 있으면 끄기
+      return;
+    }
+    if (pinPurpose === "tactics"){
+      closePin();
+      tacOpenByParent();               // 오늘 하루 작전판을 열어 둔다
+      tacPaintLock();
+      tacRenderAll();
+      toast("🔓 작전판을 열었어요 — 오늘 하루 열려 있어요");
       return;
     }
     unlockNight();
@@ -4705,6 +5054,1346 @@ function restoreSports(file){
   fr.readAsText(file);
 }
 
+/* =========================================================
+   🧠 작전판 — 자리에 선수를 놓고 바로 분석
+   · 화면 모양과 자리(슬롯) 값은 사용자가 고른 시안(mockup-tactics.html) 그대로.
+   · 선수는 앱의 data/players-index.json(3,000여 명)에서 검색해 넣고,
+     명단에 없는 선수(은퇴한 레전드 등)는 '직접 입력'으로 넣는다.
+   · 능력치는 선수의 포지션·리그로 계산한 놀이용 어림값이다(실제 기록 아님).
+   · 잠금: 루틴 앱(lukaPokemonDashboard.v1)의 '오늘의 공부'를 모두 체크하면 열리고,
+     부모 비밀번호(시트의 '비밀번호' — 루틴 앱과 같은 값)로도 열 수 있다.
+     비밀번호는 코드에 두지 않는다(PIN_KEY 캐시·구글 시트에서 읽는다).
+   ========================================================= */
+const TAC_KEY = "sports.tactics.v1";          // 라인업 저장 (이 기기)
+const TAC_OPEN_KEY = "sports.tacticsOpen";    // 부모님이 열어 준 날 (YYYY-MM-DD)
+const TAC_STUDY_KEY = "lukaPokemonDashboard.v1";   // 루틴 앱의 공부 기록 (같은 주소라 읽힌다)
+
+const tac = {
+  sport: "축구",
+  preset: {축구:"433", 농구:"big", 야구:"balance"},
+  lineup: {축구:{}, 농구:{}, 야구:{}},
+  sel: null,
+  filter: {축구:"전체", 농구:"전체", 야구:"전체"},
+  q: "",
+  idx: [], bySport: {}, loaded:false, loading:false, err:"",
+  cache: new Map(), fixes: new Map(),
+  bound:false, painted:false,
+};
+
+/* ── 종목 정의 ─────────────────────────────────────────────
+   slots: 자리(x%, y%, role, line, 이름표) · meters: 미터별 자리 묶음 가중치 */
+const TAC_SPORTS = {
+  축구:{
+    emoji:"⚽", presetLabel:"포메이션", pitch:"football", viewBox:"0 0 680 840",
+    meters:[
+      {label:"공격력",      color:"linear-gradient(90deg,#60a5fa,#2563eb)", w:{GK:0,   DF:.2,  MF:.75, FW:1}},
+      {label:"중원·전개",   color:"linear-gradient(90deg,#67e8f9,#0ea5e9)", w:{GK:.1,  DF:.65, MF:1,   FW:.55}},
+      {label:"수비 안정",   color:"linear-gradient(90deg,#6ee7b7,#10b981)", w:{GK:1.3, DF:1,   MF:.7,  FW:.3}},
+      {label:"스피드·압박", color:"linear-gradient(90deg,#fcd34d,#f59e0b)", w:{GK:.2,  DF:.85, MF:1,   FW:1}}
+    ],
+    presets:[
+      {id:"433", name:"4-3-3", slots:[
+        {id:"GK", x:50, y:91, role:"GK", line:"GK", label:"GK"},
+        {id:"LB", x:12, y:75, role:"LB", line:"DF", label:"LB"},
+        {id:"CB1",x:38, y:77, role:"CB", line:"DF", label:"CB"},
+        {id:"CB2",x:62, y:77, role:"CB", line:"DF", label:"CB"},
+        {id:"RB", x:88, y:75, role:"RB", line:"DF", label:"RB"},
+        {id:"CM1",x:22, y:52, role:"CM", line:"MF", label:"CM"},
+        {id:"CM2",x:50, y:55, role:"CM", line:"MF", label:"CM"},
+        {id:"CM3",x:78, y:52, role:"CM", line:"MF", label:"CM"},
+        {id:"LW", x:20, y:26, role:"LW", line:"FW", label:"LW"},
+        {id:"ST", x:50, y:22, role:"ST", line:"FW", label:"ST"},
+        {id:"RW", x:80, y:26, role:"RW", line:"FW", label:"RW"}
+      ]},
+      {id:"442", name:"4-4-2", slots:[
+        {id:"GK", x:50, y:91, role:"GK", line:"GK", label:"GK"},
+        {id:"LB", x:12, y:75, role:"LB", line:"DF", label:"LB"},
+        {id:"CB1",x:38, y:77, role:"CB", line:"DF", label:"CB"},
+        {id:"CB2",x:62, y:77, role:"CB", line:"DF", label:"CB"},
+        {id:"RB", x:88, y:75, role:"RB", line:"DF", label:"RB"},
+        {id:"LM", x:12, y:51, role:"LW", line:"MF", label:"LM"},
+        {id:"CM1",x:38, y:54, role:"CM", line:"MF", label:"CM"},
+        {id:"CM2",x:62, y:54, role:"CM", line:"MF", label:"CM"},
+        {id:"RM", x:88, y:51, role:"RW", line:"MF", label:"RM"},
+        {id:"ST1",x:38, y:25, role:"ST", line:"FW", label:"ST"},
+        {id:"ST2",x:62, y:25, role:"ST", line:"FW", label:"ST"}
+      ]},
+      {id:"352", name:"3-5-2", slots:[
+        {id:"GK", x:50, y:91, role:"GK", line:"GK", label:"GK"},
+        {id:"CB1",x:28, y:77, role:"CB", line:"DF", label:"CB"},
+        {id:"CB2",x:50, y:79, role:"CB", line:"DF", label:"CB"},
+        {id:"CB3",x:72, y:77, role:"CB", line:"DF", label:"CB"},
+        {id:"LM", x:13, y:52, role:"LW", line:"MF", label:"LM"},
+        {id:"CM1",x:33, y:55, role:"CM", line:"MF", label:"CM"},
+        {id:"CM2",x:50, y:50, role:"CM", line:"MF", label:"CM"},
+        {id:"CM3",x:67, y:55, role:"CM", line:"MF", label:"CM"},
+        {id:"RM", x:87, y:52, role:"RW", line:"MF", label:"RM"},
+        {id:"ST1",x:38, y:24, role:"ST", line:"FW", label:"ST"},
+        {id:"ST2",x:62, y:24, role:"ST", line:"FW", label:"ST"}
+      ]},
+      {id:"4231", name:"4-2-3-1", slots:[
+        {id:"GK", x:50, y:91, role:"GK", line:"GK", label:"GK"},
+        {id:"LB", x:12, y:77, role:"LB", line:"DF", label:"LB"},
+        {id:"CB1",x:38, y:79, role:"CB", line:"DF", label:"CB"},
+        {id:"CB2",x:62, y:79, role:"CB", line:"DF", label:"CB"},
+        {id:"RB", x:88, y:77, role:"RB", line:"DF", label:"RB"},
+        {id:"DM1",x:37, y:61, role:"DM", line:"MF", label:"DM"},
+        {id:"DM2",x:63, y:61, role:"DM", line:"MF", label:"DM"},
+        {id:"LM", x:18, y:42, role:"LW", line:"MF", label:"LM"},
+        {id:"AM", x:50, y:44, role:"AM", line:"MF", label:"AM"},
+        {id:"RM", x:82, y:42, role:"RW", line:"MF", label:"RM"},
+        {id:"ST", x:50, y:21, role:"ST", line:"FW", label:"ST"}
+      ]}
+    ]
+  },
+
+  농구:{
+    emoji:"🏀", presetLabel:"라인업", pitch:"court", viewBox:"0 0 680 560",
+    meters:[
+      {label:"공격력",      color:"linear-gradient(90deg,#60a5fa,#2563eb)", w:{G:1,  F:1,  C:.8}},
+      {label:"외곽 슛",     color:"linear-gradient(90deg,#67e8f9,#0ea5e9)", w:{G:1,  F:.8, C:.25}},
+      {label:"패스·전개",   color:"linear-gradient(90deg,#6ee7b7,#10b981)", w:{G:1,  F:.7, C:.6}},
+      {label:"수비·리바운드", color:"linear-gradient(90deg,#fcd34d,#f59e0b)", w:{G:.6, F:.9, C:1}}
+    ],
+    presets:[
+      {id:"big", name:"빅 라인업 (골밑 강화)", slots:[
+        {id:"C",  x:50, y:22, role:"C",  line:"C", label:"C"},
+        {id:"PF", x:25, y:36, role:"PF", line:"F", label:"PF"},
+        {id:"SF", x:75, y:36, role:"SF", line:"F", label:"SF"},
+        {id:"SG", x:23, y:62, role:"SG", line:"G", label:"SG"},
+        {id:"PG", x:50, y:68, role:"PG", line:"G", label:"PG"}
+      ]},
+      {id:"small", name:"스몰 라인업 (외곽 강화)", slots:[
+        {id:"C",  x:50, y:21, role:"C",  line:"C", label:"C"},
+        {id:"PF", x:22, y:39, role:"PF", line:"F", label:"PF"},
+        {id:"SF", x:78, y:39, role:"SF", line:"F", label:"SF"},
+        {id:"SG", x:23, y:64, role:"SG", line:"G", label:"SG"},
+        {id:"PG", x:50, y:70, role:"PG", line:"G", label:"PG"}
+      ]}
+    ]
+  },
+
+  야구:{
+    emoji:"⚾", presetLabel:"타선", pitch:"diamond", viewBox:"0 0 680 620",
+    meters:[
+      {label:"장타력",   color:"linear-gradient(90deg,#60a5fa,#2563eb)", w:{P:0, C:.75, INF:1.15, OF:1,   DH:1.35}},
+      {label:"출루·작전", color:"linear-gradient(90deg,#67e8f9,#0ea5e9)", w:{P:0, C:.75, INF:.95,  OF:.95, DH:1}},
+      {label:"주루",     color:"linear-gradient(90deg,#6ee7b7,#10b981)", w:{P:0, C:.3,  INF:.9,   OF:1,   DH:.8}},
+      {label:"수비 안정", color:"linear-gradient(90deg,#fcd34d,#f59e0b)", w:{P:.9, C:1,  INF:.8,   OF:.8,  DH:0}}
+    ],
+    presets:[
+      {id:"balance", name:"균형 타선", slots:[
+        {id:"P",  x:50, y:64, role:"P",  line:"P",   label:"P"},
+        {id:"C",  x:50, y:89, role:"C",  line:"C",   label:"C"},
+        {id:"1B", x:72, y:62, role:"1B", line:"INF", label:"1B"},
+        {id:"2B", x:57, y:42, role:"2B", line:"INF", label:"2B"},
+        {id:"SS", x:38.5, y:50.5, role:"SS", line:"INF", label:"SS"},
+        {id:"3B", x:28, y:62, role:"3B", line:"INF", label:"3B"},
+        {id:"LF", x:24, y:36, role:"LF", line:"OF",  label:"LF"},
+        {id:"CF", x:50, y:22, role:"CF", line:"OF",  label:"CF"},
+        {id:"RF", x:76, y:36, role:"RF", line:"OF",  label:"RF"}
+      ]},
+      {id:"power", name:"장타 타선", slots:[
+        {id:"P",  x:50, y:64, role:"P",  line:"P",   label:"P"},
+        {id:"C",  x:50, y:89, role:"C",  line:"C",   label:"C"},
+        {id:"1B", x:73, y:62, role:"1B", line:"INF", label:"1B"},
+        {id:"2B", x:57, y:42, role:"2B", line:"INF", label:"2B"},
+        {id:"SS", x:38.5, y:50.5, role:"SS", line:"INF", label:"SS"},
+        {id:"3B", x:27, y:62, role:"3B", line:"INF", label:"3B"},
+        {id:"LF", x:23, y:35, role:"LF", line:"OF",  label:"LF"},
+        {id:"CF", x:50, y:22, role:"CF", line:"OF",  label:"CF"},
+        {id:"RF", x:77, y:35, role:"RF", line:"OF",  label:"RF"}
+      ]}
+    ]
+  }
+};
+
+/* 야구는 수비 자리 9개 + 지명타자(DH) 한 자리를 따로 둔다 */
+const TAC_DH_SLOT = {id:"DH", role:"DH", line:"DH", label:"DH"};
+
+/* 기본(스타) 라인업 — 명단에 있는 선수로 채운다. 없으면 그 자리는 비워 둔다. */
+const TAC_STARS = {
+  축구:{ GK:["David Raya"], LB:["Alphonso Davies","이명재"], CB1:["김민재"], CB2:["Lisandro Martínez","Jurriën Timber"],
+        RB:["Denzel Dumfries","설영우"], CM1:["이강인"], CM2:["Declan Rice","황인범"], CM3:["Florian Wirtz"],
+        LW:["손흥민"], ST:["엘링 홀란"], RW:["라민 야말"] },
+  농구:{ C:["Karl-Anthony Towns","하윤기"], PF:["Giannis Antetokounmpo"], SF:["르브론 제임스"],
+        SG:["Stephen Curry","김선형"], PG:["허훈"] },
+  야구:{ P:["김광현"], C:["양의지"], "1B":["Pete Alonso","강백호"], "2B":["김혜성"], SS:["김하성"],
+        "3B":["김도영"], LF:["박해민"], CF:["이정후"], RF:["나성범","Michael Harris II"], DH:["오타니 쇼헤이"] }
+};
+
+/* 직접 입력에서 고르는 포지션 — 값이 그대로 자리(role)가 된다 */
+const TAC_ROLE_LABEL = {
+  축구:{GK:"골키퍼", CB:"센터백", LB:"왼쪽 수비", RB:"오른쪽 수비", DM:"수비형 미드필더",
+        CM:"중앙 미드필더", AM:"공격형 미드필더", LW:"왼쪽 윙", ST:"스트라이커", RW:"오른쪽 윙"},
+  농구:{PG:"포인트 가드", SG:"슈팅 가드", SF:"스몰 포워드", PF:"파워 포워드", C:"센터"},
+  야구:{P:"투수", C:"포수", "1B":"1루수", "2B":"2루수", "3B":"3루수", SS:"유격수",
+        LF:"좌익수", CF:"중견수", RF:"우익수", DH:"지명타자"}
+};
+const TAC_ROLE_DEFAULT = {축구:"ST", 농구:"SF", 야구:"DH"};
+const TAC_ROLE_POS = {
+  축구:{GK:"골키퍼 (GK)", CB:"수비수 (센터백)", LB:"수비수 (LB)", RB:"수비수 (RB)", DM:"수비형 미드필더 (DM)",
+        CM:"중앙 미드필더 (CM)", AM:"공격형 미드필더 (AM)", LW:"공격수 (LW)", ST:"스트라이커 (ST)", RW:"공격수 (RW)"},
+  농구:{PG:"포인트 가드 (PG)", SG:"슈팅 가드 (SG)", SF:"스몰 포워드 (SF)", PF:"파워 포워드 (PF)", C:"센터 (C)"},
+  야구:{P:"투수 (P)", C:"포수 (C)", "1B":"1루수 (1B)", "2B":"2루수 (2B)", "3B":"3루수 (3B)", SS:"유격수 (SS)",
+        LF:"좌익수 (LF)", CF:"중견수 (CF)", RF:"우익수 (RF)", DH:"지명타자 (DH)"}
+};
+const TAC_FILTERS = {
+  축구:[{k:"전체",line:null}, {k:"골키퍼",line:"GK"}, {k:"수비",line:"DF"}, {k:"중원",line:"MF"}, {k:"공격",line:"FW"}],
+  농구:[{k:"전체",line:null}, {k:"가드",line:"G"}, {k:"포워드",line:"F"}, {k:"센터",line:"C"}],
+  야구:[{k:"전체",line:null}, {k:"투수·포수",line:"PC"}, {k:"내야",line:"INF"}, {k:"외야",line:"OF"}, {k:"지명타자",line:"DH"}]
+};
+
+/* ── 능력치 모델 ────────────────────────────────────────────
+   기록이 아니라 포지션·리그로 계산하는 어림값. 리그 수준(tier)에서
+   이름 해시로 ±4 만큼만 흔들어 같은 선수는 늘 같은 값이 나오게 한다. */
+const TAC_TIER = {"프리미어리그":96, "라리가":96, "분데스리가":95, "세리에A":94, "리그1":93,
+  "챔피언스리그":96, "튀르키예 쉬페르리그":88, "MLS":84, "K리그1":84, "K리그2":78,
+  "NBA":97, "KBL":86, "MLB":96, "KBO":87, "NFL":95};
+const TAC_ATTR = {
+  축구:{
+    byLine:{GK:[.22,.50,.95,.58], DF:[.50,.70,.95,.84], MF:[.78,.94,.74,.86], FW:[.95,.72,.40,.92]},
+    adj:{GK:[0,0,0,0], CB:[0,0,.06,-.02], LB:[0,-.02,0,.06], RB:[0,-.02,0,.06],
+         DM:[-.04,.02,.06,-.02], CM:[0,.03,0,0], AM:[.04,.05,-.02,0],
+         LW:[0,-.02,-.02,.05], ST:[.05,-.02,-.03,-.02], RW:[0,-.02,-.02,.05]}
+  },
+  농구:{
+    byLine:{G:[.92,.84,.95,.70], F:[.93,.72,.86,.90], C:[.90,.42,.70,.96]},
+    adj:{PG:[0,.06,.05,-.02], SG:[.05,.04,-.02,0], SF:[0,0,0,0], PF:[.02,-.02,.05,.02], C:[.02,-.10,.02,.04]}
+  },
+  야구:{
+    byLine:{P:[.25,.32,.25,.90], C:[.72,.60,.35,.95], INF:[.88,.80,.84,.86], OF:[.80,.78,.92,.88], DH:[1,.86,.70,.30]},
+    adj:{P:[0,0,0,0], C:[0,0,0,0], "1B":[.05,-.02,-.05,0], "2B":[-.02,.02,.02,.02],
+         "3B":[.05,0,0,0], SS:[-.03,.03,.03,.04], LF:[0,0,.02,0], CF:[-.02,0,.05,.04],
+         RF:[.02,0,0,0], DH:[0,0,0,0]}
+  }
+};
+
+function tacHash(s){
+  let h = 2166136261 >>> 0;
+  const str = String(s || "");
+  for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h;
+}
+function tacOverall(e){
+  const ov = Number(e && e.ov);
+  if (isFinite(ov) && ov >= 1) return Math.max(40, Math.min(99, ov));
+  const tier = TAC_TIER[String(e && e.l || "")] || 80;
+  const j = tacHash(`${e && e.n || ""}|${e && e.t || ""}`) % 9;   // 0~8
+  return Math.max(62, Math.min(99, tier - 4 + j));
+}
+function tacAttrs(sport, line, role, ov){
+  const pack = TAC_ATTR[sport] || TAC_ATTR.축구;
+  const base = pack.byLine[line] || [.8,.8,.8,.8];
+  const adj = pack.adj[role] || [0,0,0,0];
+  return base.map((f, i) => Math.max(5, Math.min(99, Math.round(ov * (f + adj[i])))));
+}
+
+/* ── 포지션 문자열 → 자리 묶음(line)과 역할(roles) ─────────── */
+function tacPosFootball(raw){
+  const t = String(raw || "");
+  const L = t.includes("왼쪽") ? "LW" : t.includes("오른쪽") ? "RW" : "";
+  /* '공격형 미드필더 · 윙어'처럼 두 낱말이 겹치는 표기가 있어 미드필더를 윙보다 먼저 본다 */
+  if (/골키퍼|\bGK\b/i.test(t)) return {line:"GK", roles:["GK"], label:"골키퍼"};
+  if (/공격형\s*미드필더|\bAM\b/i.test(t)) return {line:"MF", roles:["AM","CM"], label:"공격형 미드필더"};
+  if (/수비형\s*미드필더|\bDM\b/i.test(t)) return {line:"MF", roles:["DM","CM"], label:"수비형 미드필더"};
+  if (/미드필더|중원/i.test(t)) return {line:"MF", roles:["CM","AM","DM"], label:"미드필더"};
+  if (/윙/i.test(t)){
+    const roles = L === "RW" ? ["RW"] : L === "LW" ? ["LW"] : ["LW","RW"];
+    return {line:"FW", roles, label:"윙어"};
+  }
+  if (/센터백|\bCB\b/i.test(t)) return {line:"DF", roles:["CB"], label:"센터백"};
+  if (/왼쪽\s*수비|\bLB\b|풀백/i.test(t)) return {line:"DF", roles:["LB"], label:"왼쪽 수비수"};
+  if (/오른쪽\s*수비|\bRB\b/i.test(t)) return {line:"DF", roles:["RB"], label:"오른쪽 수비수"};
+  if (/수비수|\bDF\b|^D$/i.test(t.trim())) return {line:"DF", roles:["CB","LB","RB"], label:"수비수"};
+  if (/스트라이커/i.test(t)) return {line:"FW", roles:["ST"], label:"스트라이커"};
+  if (/공격수|\bFW\b|\bST\b/i.test(t)) return {line:"FW", roles:["ST","LW","RW"], label:"공격수"};
+  if (/^M$/i.test(t.trim())) return {line:"MF", roles:["CM"], label:"미드필더"};
+  if (/^G$/i.test(t.trim())) return {line:"GK", roles:["GK"], label:"골키퍼"};
+  if (/^F$/i.test(t.trim())) return {line:"FW", roles:["ST"], label:"공격수"};
+  return {line:"MF", roles:["CM","AM","DM"], label:"미드필더"};
+}
+function tacPosBasket(raw){
+  const t = String(raw || "");
+  if (/포인트\s*가드|\bPG\b/i.test(t)) return {line:"G", roles:["PG"], label:"포인트 가드"};
+  if (/슈팅\s*가드|\bSG\b/i.test(t)) return {line:"G", roles:["SG"], label:"슈팅 가드"};
+  if (/가드|\bGD\b|^G$/i.test(t.trim())) return {line:"G", roles:["PG","SG"], label:"가드"};
+  if (/스몰\s*포워드|\bSF\b/i.test(t)) return {line:"F", roles:["SF"], label:"스몰 포워드"};
+  if (/파워\s*포워드|\bPF\b/i.test(t)) return {line:"F", roles:["PF"], label:"파워 포워드"};
+  if (/포워드|\bFD\b|^F$/i.test(t.trim())) return {line:"F", roles:["SF","PF"], label:"포워드"};
+  if (/센터|^C$/i.test(t.trim())) return {line:"C", roles:["C"], label:"센터"};
+  return {line:"F", roles:["SF","PF"], label:"포워드"};
+}
+function tacPosBaseball(raw){
+  const t = String(raw || "");
+  if (/지명타자|\bDH\b/i.test(t)) return {line:"DH", roles:["DH"], label:"지명타자"};
+  if (/포수|^C$/i.test(t.trim())) return {line:"C", roles:["C"], label:"포수"};
+  if (/투수|^P$/i.test(t.trim())) return {line:"P", roles:["P"], label:"투수"};
+  if (/1루수|\b1B\b/i.test(t)) return {line:"INF", roles:["1B"], label:"1루수"};
+  if (/2루수|\b2B\b/i.test(t)) return {line:"INF", roles:["2B"], label:"2루수"};
+  if (/3루수|\b3B\b/i.test(t)) return {line:"INF", roles:["3B"], label:"3루수"};
+  if (/유격수|\bSS\b/i.test(t)) return {line:"INF", roles:["SS"], label:"유격수"};
+  if (/내야수|^INF$/i.test(t.trim())) return {line:"INF", roles:["1B","2B","3B","SS"], label:"내야수"};
+  if (/좌익수|\bLF\b/i.test(t)) return {line:"OF", roles:["LF"], label:"좌익수"};
+  if (/중견수|\bCF\b/i.test(t)) return {line:"OF", roles:["CF"], label:"중견수"};
+  if (/우익수|\bRF\b/i.test(t)) return {line:"OF", roles:["RF"], label:"우익수"};
+  if (/외야수|^OF$/i.test(t.trim())) return {line:"OF", roles:["LF","CF","RF"], label:"외야수"};
+  return {line:"INF", roles:["1B","2B","3B","SS"], label:"내야수"};
+}
+function tacPosOf(sport, raw){
+  return sport === "농구" ? tacPosBasket(raw) : sport === "야구" ? tacPosBaseball(raw) : tacPosFootball(raw);
+}
+
+/* ── 선수 한 줄(명단·저장본) → 화면에 쓰는 선수 ───────────── */
+function tacEntryId(e){
+  if (!e) return "";
+  return `${e.n || ""}|${e.t || ""}|${e.j || ""}|${e.custom ? "c" : "i"}`;
+}
+function tacP(e){
+  if (!e) return null;
+  const key = tacEntryId(e);
+  if (tac.cache.has(key)) return tac.cache.get(key);
+  const ps = tacPosOf(e.s || tac.sport, e.p);
+  const ov = tacOverall(e);
+  const p = {
+    id:key, name:String(e.n || "선수"), num:String(e.j || "").trim(),
+    sport:e.s || tac.sport, team:e.t || "", league:e.l || "",
+    line:ps.line, roles:ps.roles, posLabel:ps.label, pos:String(e.p || ps.label),
+    photo:e.h || "", ov, a:tacAttrs(e.s || tac.sport, ps.line, ps.roles[0], ov),
+    custom:!!e.custom,
+  };
+  tac.cache.set(key, p);
+  return p;
+}
+function tacShortName(p){
+  const n = String(p && p.name || "");
+  if (n.length <= 5) return n;
+  const parts = n.split(/\s+/);
+  if (parts.length > 1 && parts[parts.length - 1].length >= 2) return parts[parts.length - 1];
+  return n.slice(0, 5);
+}
+const tacEsc = (s) => esc(String(s == null ? "" : s));
+function tacJosa(word, pair){
+  const w = String(word || "");
+  const code = w.charCodeAt(w.length - 1) - 0xAC00;
+  const hasFinal = code >= 0 && code <= 11171 && code % 28 !== 0;
+  const [a, b] = pair.split("/");
+  return hasFinal ? a : b;
+}
+
+/* ── 저장 ─────────────────────────────────────────────────── */
+function tacLoadSaved(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(TAC_KEY) || "null");
+    if (!raw || typeof raw !== "object") return;
+    for (const sp of ["축구","농구","야구"]){
+      const d = raw[sp];
+      if (!d || typeof d !== "object") continue;
+      if (d.preset && TAC_SPORTS[sp].presets.some(p => p.id === d.preset)) tac.preset[sp] = d.preset;
+      if (d.lineup && typeof d.lineup === "object"){
+        const out = {};
+        for (const k of Object.keys(d.lineup)){
+          const e = d.lineup[k];
+          if (e && typeof e === "object" && e.n) out[k] = e;
+        }
+        tac.lineup[sp] = out;
+      }
+    }
+  } catch {}
+}
+let tacSaveTimer = null;
+function tacSave(){
+  clearTimeout(tacSaveTimer);
+  tacSaveTimer = setTimeout(() => {
+    try { localStorage.setItem(TAC_KEY, JSON.stringify({
+      축구:{preset:tac.preset.축구, lineup:tac.lineup.축구},
+      농구:{preset:tac.preset.농구, lineup:tac.lineup.농구},
+      야구:{preset:tac.preset.야구, lineup:tac.lineup.야구},
+    })); } catch {}
+  }, 250);
+}
+
+/* ── 오늘의 공부 · 잠금 ─────────────────────────────────────
+   루틴 앱(luka-daily-routine)과 같은 주소(yuuunjk.github.io)라서
+   localStorage 의 lukaPokemonDashboard.v1 을 그대로 읽을 수 있다.
+   트랜스포머 미니게임과 같은 규칙: 오늘 목록이 모두 체크되면 열림,
+   목록이 없거나(휴식일 포함) 비어 있으면 막을 공부가 없으니 열림. */
+function tacTodayKeyU(){
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+function tacRoutineState(){
+  try {
+    const raw = localStorage.getItem(TAC_STUDY_KEY);
+    if (raw){
+      const st = JSON.parse(raw);
+      if (st && st.days && typeof st.days === "object") return st;
+    }
+  } catch {}
+  try {                                   // 키 이름이 바뀌어도 루틴 앱 기록이면 찾아 쓴다
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (!k || k.indexOf("lukaPokemonDashboard") !== 0 || k === TAC_STUDY_KEY) continue;
+      if (/\.(cheer|wx)\./.test(k)) continue;
+      const raw = localStorage.getItem(k);
+      if (!raw || raw.length < 40) continue;
+      const st = JSON.parse(raw);
+      if (st && st.days && typeof st.days === "object") return st;
+    }
+  } catch {}
+  return null;
+}
+function tacStudy(){
+  const st = tacRoutineState();
+  if (!st || !st.study || typeof st.study !== "object") return {state:"unknown", total:0, done:0, left:[], rest:false};
+  const study = st.study;
+  const d = new Date();
+  const keys = [tacTodayKeyU(), isoDate(d)];
+  const rest = Array.isArray(study.restDates) ? study.restDates : [];
+  const isRest = rest.includes(keys[0]) || rest.includes(keys[1]);
+  let plan = (study.plan && study.plan[d.getDay()]) || [];
+  if (typeof plan === "string") plan = plan.split(",");
+  if (!Array.isArray(plan)) plan = [];
+  let doneArr = [];
+  for (const key of keys){
+    const cand = study.done && study.done[key];
+    if (Array.isArray(cand)){ doneArr = cand; break; }
+  }
+  let total = 0, done = 0;
+  const left = [];
+  plan.forEach((t, i) => {
+    if (!t || !String(t).trim()) return;
+    total++;
+    if (doneArr[i] === true) done++;
+    else left.push(String(t).trim());
+  });
+  if (isRest) return {state:"rest", total:0, done:0, left:[], rest:true};
+  if (total === 0) return {state:"empty", total:0, done:0, left:[], rest:false};
+  return {state: done >= total ? "done" : "progress", total, done, left, rest:false};
+}
+function tacParentOpenedToday(){
+  try { return localStorage.getItem(TAC_OPEN_KEY) === isoDate(new Date()); } catch { return false; }
+}
+function tacOpenByParent(){
+  try { localStorage.setItem(TAC_OPEN_KEY, isoDate(new Date())); } catch {}
+}
+function tacLockInfo(){
+  if (tacParentOpenedToday()) return {locked:false, reason:"parent", sp:tacStudy()};
+  const sp = tacStudy();
+  if (sp.state === "done" || sp.state === "empty" || sp.state === "rest")
+    return {locked:false, reason:"study", sp};
+  return {locked:true, reason:"study", sp};
+}
+function tacPaintLock(){
+  const info = tacLockInfo();
+  const lock = $("#tacLock"), main = $("#tacMain");
+  if (!lock || !main) return;
+  lock.classList.toggle("hide", !info.locked);
+  main.classList.toggle("hide", !!info.locked);
+  if (!info.locked) return;
+  const sp = info.sp || {};
+  const title = $("#tacLockTitle"), mainTxt = $("#tacLockMain"), sub = $("#tacLockSub");
+  const prog = $("#tacLockProg"), bar = $("#tacLockBar"), cnt = $("#tacLockCnt"), chips = $("#tacLockChips");
+  if (sp.state === "unknown"){
+    if (title) title.textContent = "작전판은 아직 잠겨 있어요";
+    if (mainTxt) mainTxt.textContent = "오늘의 공부 기록을 찾지 못했어요";
+    if (prog) prog.classList.add("hide");
+    if (chips) chips.innerHTML = "";
+    if (sub) sub.textContent = "루틴 앱에서 오늘의 공부를 체크하면 작전판이 열려요. 부모님은 비밀번호로 바로 열 수 있어요.";
+    return;
+  }
+  const remain = Math.max(0, (sp.total || 0) - (sp.done || 0));
+  if (prog) prog.classList.remove("hide");
+  if (title) title.textContent = "작전판은 아직 잠겨 있어요";
+  if (mainTxt) mainTxt.textContent = remain > 0 ? `오늘의 공부 ${remain}개만 더 하면 열려요!` : "오늘의 공부를 마치면 작전판이 열려요";
+  if (bar) bar.style.width = (sp.total ? Math.round(sp.done / sp.total * 100) : 0) + "%";
+  if (cnt) cnt.textContent = `오늘의 공부 ${sp.done || 0} / ${sp.total || 0} 완료`;
+  if (chips){
+    const show = (sp.left || []).slice(0, 4).map(t => `<span class="c">${tacEsc(t)}</span>`).join("");
+    const more = (sp.left || []).length > 4 ? `<span class="more">외 ${sp.left.length - 4}개</span>` : "";
+    chips.innerHTML = show + more;
+  }
+  if (sub) sub.textContent = "루틴 앱에서 남은 공부를 체크하면 저절로 열려요. 부모님은 비밀번호로 바로 열 수 있어요.";
+}
+
+/* ── 선수 명단 불러오기 ───────────────────────────────────── */
+async function tacEnsureLoad(){
+  if (tac.loaded || tac.loading) return;
+  tac.loading = true;
+  tacRenderBench();
+  try {
+    const data = await getJSON("./data/players-index.json");
+    const list = (data && data.players) || [];
+    tac.idx = list.filter(p => p && p.n && (p.s === "축구" || p.s === "농구" || p.s === "야구"));
+    const by = {축구:[], 농구:[], 야구:[]};
+    for (const e of tac.idx) by[e.s].push(e);
+    /* 별점 순 — 사진이 있고 이름난 리그 선수를 먼저 보여 준다 */
+    const score = (e) => (e.h ? 8 : 0) + (e.k ? 4 : 0) + Math.round((TAC_TIER[e.l] || 70) / 10)
+      + (/[가-힣]/.test(String(e.n || "")) ? 6 : 0);      // 한글 이름을 먼저 보여 준다
+    for (const sp of ["축구","농구","야구"]) by[sp].sort((a, b) => score(b) - score(a));
+    tac.bySport = by;
+    tac.loaded = true;
+  } catch {
+    tac.err = "선수 명단을 불러오지 못했어요.";
+  }
+  tac.loading = false;
+  tacApplyStarsIfEmpty();
+  tacRenderAll();
+}
+function tacFindByName(sport, name){
+  const q = String(name || "").toLowerCase().replace(/\s/g, "");
+  if (!q) return null;
+  const pool = tac.bySport[sport] || [];
+  return pool.find(e => String(e.n || "").toLowerCase().replace(/\s/g, "") === q)
+      || pool.find(e => String(e.e || "").toLowerCase().replace(/\s/g, "") === q)
+      || pool.find(e => String(e.k || "").toLowerCase() === q)
+      || null;
+}
+function tacApplyStarsIfEmpty(){
+  if (!tac.loaded) return;
+  for (const sp of ["축구","농구","야구"]){
+    if (Object.keys(tac.lineup[sp] || {}).length) continue;
+    const stars = TAC_STARS[sp] || {};
+    const next = {};
+    for (const slotId of Object.keys(stars)){
+      for (const nm of stars[slotId]){
+        const e = tacFindByName(sp, nm);
+        if (e){ next[slotId] = e; break; }
+      }
+    }
+    if (Object.keys(next).length) tac.lineup[sp] = next;
+  }
+}
+
+/* ── 지금 화면의 종목·자리 ────────────────────────────────── */
+function tacCurSport(){ return TAC_SPORTS[tac.sport]; }
+function tacCurPreset(){
+  const S = tacCurSport();
+  return S.presets.find(p => p.id === tac.preset[tac.sport]) || S.presets[0];
+}
+function tacSlots(){ return tacCurPreset().slots; }
+function tacLineup(){ return tac.lineup[tac.sport]; }
+function tacAllSlots(){ return tac.sport === "야구" ? tacSlots().concat([TAC_DH_SLOT]) : tacSlots(); }
+function tacSlotById(id){ return tacAllSlots().find(s => s.id === id) || null; }
+function tacPlayerAt(id){ return tacP(tacLineup()[id]); }
+function tacPlacedCount(){ return Object.keys(tacLineup()).filter(k => tacLineup()[k]).length; }
+
+/* ── 적합도 ───────────────────────────────────────────────── */
+function tacFit(p, slot){
+  if (!p) return {score:0, cls:"mid", label:"빈 자리"};
+  const sp = tac.sport;
+  let score = 55;
+  if (sp === "축구"){
+    if (slot.line === "GK") score = p.line === "GK" ? 96 : 20;
+    else if (p.line === "GK") score = 22;
+    else if (p.roles.includes(slot.role)) score = 96;
+    else if (p.line === slot.line) score = 90;
+    else if ((p.line === "FW" && slot.line === "MF") || (p.line === "DF" && slot.line === "MF")
+          || (p.line === "MF" && slot.line === "FW") || (p.line === "MF" && slot.line === "DF")) score = 68;
+    else score = 42;
+  } else if (sp === "농구"){
+    if (p.roles.includes(slot.role)) score = 96;
+    else if (p.line === slot.line) score = 90;
+    else if ((p.line === "G" && slot.line === "F") || (p.line === "F" && slot.line === "C")
+          || (p.line === "F" && slot.line === "G") || (p.line === "C" && slot.line === "F")) score = 70;
+    else score = 46;
+  } else {
+    if (p.roles.includes(slot.role)) score = 96;
+    else if (p.line === slot.line) score = 90;
+    else if (slot.line === "INF" && p.line === "C") score = 64;
+    else if (slot.line === "C" && p.line === "INF") score = 58;
+    else if (slot.line === "INF" && p.line === "DH") score = 66;
+    else if (slot.line === "OF" && (p.line === "INF" || p.line === "DH")) score = 68;
+    else if (slot.line === "DH") score = 55;
+    else score = 44;
+  }
+  const cls = score >= 85 ? "ok" : score >= 60 ? "mid" : "warn";
+  const label = score >= 85 ? "딱 맞는 자리" : score >= 60 ? "빌려 온 자리" : "포지션 주의";
+  return {score, cls, label};
+}
+
+/* ── 미터 계산 ────────────────────────────────────────────── */
+function tacMeterValues(){
+  const S = tacCurSport();
+  const slots = tacAllSlots();
+  const L = tacLineup();
+  const out = S.meters.map((m, i) => {
+    let sum = 0, wsum = 0;
+    slots.forEach(s => {
+      const w = m.w[s.line] || 0;
+      const p = tacP(L[s.id]);
+      if (!p || w <= 0) return;
+      sum += (p.a[i] || 0) * w; wsum += w;
+    });
+    const raw = wsum ? sum / wsum : 0;
+    return {label:m.label, color:m.color, w:m.w, val: raw ? Math.min(99, Math.round(raw * 1.06 + 2)) : 0};
+  });
+  return out;
+}
+
+/* ── 경기장 선 ────────────────────────────────────────────── */
+function tacLinesHTML(kind){
+  const W = 'stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"';
+  if (kind === "football"){
+    return `
+      <rect x="16" y="16" width="648" height="808" rx="3" ${W}/>
+      <line x1="16" y1="420" x2="664" y2="420" ${W}/>
+      <circle cx="340" cy="420" r="72" ${W}/>
+      <circle cx="340" cy="420" r="4.5" fill="rgba(255,255,255,.8)"/>
+      <rect x="180" y="16" width="320" height="112" ${W}/>
+      <rect x="262" y="16" width="156" height="44" ${W}/>
+      <circle cx="340" cy="128" r="4" fill="rgba(255,255,255,.8)"/>
+      <path d="M296 128 A44 44 0 0 0 384 128" ${W}/>
+      <rect x="180" y="712" width="320" height="112" ${W}/>
+      <rect x="262" y="780" width="156" height="44" ${W}/>
+      <circle cx="340" cy="712" r="4" fill="rgba(255,255,255,.8)"/>
+      <path d="M296 712 A44 44 0 0 1 384 712" ${W}/>
+      <rect x="300" y="10" width="80" height="8" rx="2" fill="rgba(255,255,255,.75)"/>
+      <rect x="300" y="822" width="80" height="8" rx="2" fill="rgba(255,255,255,.75)"/>`;
+  }
+  if (kind === "court"){
+    return `
+      <rect x="14" y="14" width="652" height="532" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3"/>
+      <rect x="222" y="14" width="236" height="220" fill="rgba(184,108,52,.40)" stroke="rgba(255,255,255,.85)" stroke-width="3"/>
+      <circle cx="340" cy="234" r="78" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="3"/>
+      <path d="M290 14 A50 50 0 0 0 390 14" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.5"/>
+      <path d="M70 14 A270 316 0 0 0 610 14" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3"/>
+      <line x1="300" y1="56" x2="380" y2="56" stroke="rgba(255,255,255,.95)" stroke-width="5"/>
+      <circle cx="340" cy="72" r="9" fill="none" stroke="rgba(255,255,255,.95)" stroke-width="4"/>
+      <line x1="14" y1="546" x2="666" y2="546" stroke="rgba(255,255,255,.5)" stroke-width="3"/>`;
+  }
+  return `
+      <path d="M58 250 A305 305 0 0 1 622 250 L340 520 Z" fill="#389c62"/>
+      <path d="M58 250 A305 305 0 0 1 622 250" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="3"/>
+      <line x1="340" y1="520" x2="58" y2="250" stroke="rgba(255,255,255,.6)" stroke-width="3"/>
+      <line x1="340" y1="520" x2="622" y2="250" stroke="rgba(255,255,255,.6)" stroke-width="3"/>
+      <polygon points="340,520 480,380 340,240 200,380" fill="rgba(201,160,102,.95)" stroke="rgba(255,255,255,.75)" stroke-width="3"/>
+      <ellipse cx="340" cy="392" rx="42" ry="32" fill="rgba(183,139,82,.95)" stroke="rgba(255,255,255,.6)" stroke-width="2.5"/>
+      <rect x="326" y="386" width="28" height="8" rx="3" fill="rgba(255,255,255,.9)"/>
+      <rect x="470" y="370" width="20" height="20" rx="2" transform="rotate(45 480 380)" fill="#fff"/>
+      <rect x="330" y="230" width="20" height="20" rx="2" transform="rotate(45 340 240)" fill="#fff"/>
+      <rect x="190" y="370" width="20" height="20" rx="2" transform="rotate(45 200 380)" fill="#fff"/>
+      <path d="M331 521 L349 521 L354 534 L326 534 Z" fill="#fff"/>`;
+}
+
+/* ── 그리기 ───────────────────────────────────────────────── */
+function tacDiscHTML(p, fit){
+  if (!p) return `<span class="tac-disc empty">+</span>`;
+  const inner = p.photo
+    ? `<span class="ph"><img src="${tacEsc(p.photo)}" alt="" loading="lazy" onerror="this.remove()"></span>`
+    : `<span class="ph" style="background:${tacAvaColor(p)}"><b>${tacEsc(p.num || tacShortName(p).slice(0,1))}</b></span>`;
+  const warn = fit.cls === "warn" ? `<i class="wm">⚠️</i>` : "";
+  const jn = p.num ? `<i class="jn">${tacEsc(p.num)}</i>` : "";
+  return `<span class="tac-disc">${inner}${jn}${warn}</span>`;
+}
+const TAC_AVA = ["#1d4ed8","#0f9d58","#c2410c","#7c3aed","#0e7490","#b91c1c","#4d7c0f","#0369a1"];
+function tacAvaColor(p){ return TAC_AVA[tacHash(p.id) % TAC_AVA.length]; }
+
+function tacRenderSeg(){
+  document.querySelectorAll("#tacSeg .tac-sg").forEach(b => {
+    const on = b.dataset.tacsport === tac.sport;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function tacRenderPresets(){
+  const S = tacCurSport();
+  const lab = $("#tacPresetLabel");
+  if (lab) lab.textContent = S.presetLabel;
+  const box = $("#tacPresets");
+  if (!box) return;
+  box.innerHTML = S.presets.map(p =>
+    `<button class="tac-preset${p.id === tacCurPreset().id ? " on" : ""}" type="button"
+       data-tacpreset="${tacEsc(p.id)}" aria-pressed="${p.id === tacCurPreset().id ? "true" : "false"}">${tacEsc(p.name)}</button>`).join("");
+}
+
+function tacRenderBoard(){
+  const S = tacCurSport();
+  const pitch = $("#tacPitch"), lines = $("#tacLines"), slotsBox = $("#tacSlots");
+  const title = $("#tacBoardTitle"), fitBox = $("#tacFit");
+  if (!pitch || !slotsBox) return;
+  pitch.className = "tac-pitch " + S.pitch;
+  if (lines){ lines.setAttribute("viewBox", S.viewBox); lines.innerHTML = tacLinesHTML(S.pitch); }
+  if (title) title.textContent = `${S.emoji} ${tac.sport} · ${tacCurPreset().name}`;
+
+  const L = tacLineup();
+  let ok = 0, mid = 0, warn = 0;
+  slotsBox.innerHTML = tacSlots().map(s => {
+    const p = tacP(L[s.id]);
+    const fit = p ? tacFit(p, s) : {cls:"mid", label:"빈 자리"};
+    if (p){ if (fit.cls === "ok") ok++; else if (fit.cls === "mid") mid++; else warn++; }
+    const sel = tac.sel === s.id ? " sel" : "";
+    return `<button class="tac-slot fit-${p ? fit.cls : "mid"}${sel}" type="button" data-tacslot="${tacEsc(s.id)}"
+      style="left:${s.x}%;top:${s.y}%"
+      aria-label="${p ? `${tacEsc(p.name)} ${tacEsc(s.label)} 자리 · ${tacEsc(fit.label)}` : `${tacEsc(s.label)} 빈 자리`}"
+      title="${p ? `${tacEsc(p.name)} · ${tacEsc(fit.label)}` : `${tacEsc(s.label)} 빈 자리 — 눌러서 선수를 넣어요`}">
+      ${tacDiscHTML(p, fit)}
+      <span class="nm${p ? "" : " empty"}">${p ? tacEsc(tacShortName(p)) : tacEsc(s.label)}</span>
+    </button>`;
+  }).join("");
+
+  if (fitBox){
+    fitBox.innerHTML =
+      `<span class="tac-fitpill ok">✅ 딱 맞는 자리 ${ok}</span>` +
+      `<span class="tac-fitpill mid">🟡 빌려 온 자리 ${mid}</span>` +
+      `<span class="tac-fitpill${warn ? " warn" : ""}">⚠️ 주의 ${warn}</span>`;
+  }
+  tacRenderBat();
+  tacRenderBench();
+}
+
+function tacBatOrder(){
+  /* 타순 — 발 빠른 두 명이 1·2번(테이블세터), 장타력 높은 세 명이 3·4·5번(해결사) */
+  const L = tacLineup();
+  const batters = tacAllSlots().filter(s => s.line !== "P").map(s => ({s, p:tacP(L[s.id])}))
+    .filter(x => x.p);
+  const used = new Set();
+  const order = [];
+  const pick = (sorted) => { for (const x of sorted){ if (used.has(x.s.id)) continue; used.add(x.s.id); return x; } return null; };
+  const bySpeed = batters.slice().sort((a,b) => b.p.a[2] - a.p.a[2]);
+  const byPower = batters.slice().sort((a,b) => b.p.a[0] - a.p.a[0]);
+  for (let i = 0; i < 2; i++){ const x = pick(bySpeed); if (x) order.push(x); }
+  for (let i = 0; i < 3; i++){ const x = pick(byPower); if (x) order.push(x); }
+  for (const x of byPower){ if (!used.has(x.s.id)){ used.add(x.s.id); order.push(x); } }
+  return order;
+}
+
+function tacRenderBat(){
+  const box = $("#tacBat");
+  if (!box) return;
+  if (tac.sport !== "야구"){ box.innerHTML = ""; return; }
+  const L = tacLineup();
+  const order = tacBatOrder();
+  const field = {P:"투수", C:"포수", "1B":"1루수", "2B":"2루수", SS:"유격수", "3B":"3루수",
+                 LF:"좌익수", CF:"중견수", RF:"우익수", DH:"지명타자"};
+  const cells = order.map((x, i) => `
+    <div class="tac-batrow${x.s.line === "DH" ? " dh" : ""}">
+      <span class="no">${i + 1}</span>
+      <span class="nmz">${tacEsc(tacShortName(x.p))}</span>
+      <span class="pz">${tacEsc(field[x.s.id] || x.s.label)}</span>
+    </div>`).join("");
+  const holes = Math.max(0, 9 - order.length);
+  const holeCells = Array.from({length:holes}, () => `<div class="tac-batrow empty"><span class="no">·</span><span class="nmz">비어 있음</span></div>`).join("");
+  const dhP = tacP(L.DH);
+  const pitcher = tacP(L.P);
+  box.innerHTML = `<div class="tac-batcard">
+    <h4>🗒️ 타순 <span>1~9번 · 지명타자(DH)는 수비에 들어가지 않아요</span></h4>
+    <div class="tac-batgrid">${cells}${holeCells}</div>
+    <div class="tac-batfoot">
+      <button class="tac-dhsel${tac.sel === "DH" ? " sel" : ""}" type="button" data-tacslot="DH">
+        ${dhP ? `DH · ${tacEsc(tacShortName(dhP))}` : "DH 자리 고르기 +"}
+      </button>
+      ${pitcher ? `<span>🧤 오늘의 선발 투수 <b>${tacEsc(tacShortName(pitcher))}</b></span>` : `<span>🧤 선발 투수를 골라 주세요</span>`}
+    </div>
+  </div>`;
+}
+
+function tacPassFilter(e, key){
+  const f = TAC_FILTERS[tac.sport].find(x => x.k === key) || TAC_FILTERS[tac.sport][0];
+  if (!f || !f.line) return true;
+  const line = tacPosOf(tac.sport, e.p).line;
+  if (f.line === "PC") return line === "P" || line === "C";
+  return line === f.line;
+}
+function tacMatchQ(e, q){
+  const needle = String(q || "").toLowerCase().replace(/[\s·.\-_']/g, "");
+  if (!needle) return true;
+  const hay = [e.n, e.e, e.t, e.l, e.p, e.c, e.k].filter(Boolean).join(" ").toLowerCase().replace(/[\s·.\-_']/g, "");
+  return hay.includes(needle);
+}
+/* 종목·자리 필터가 '전체'일 때는 수비·중원·공격·골키퍼를 골고루 섞어 보여 준다 */
+function tacMixPool(pool, limit){
+  if (tac.filter[tac.sport] !== "전체" || tac.q.trim()) return pool.slice(0, limit);
+  const buckets = {};
+  for (const e of pool){
+    const l = tacPosOf(tac.sport, e.p).line;
+    (buckets[l] = buckets[l] || []).push(e);
+  }
+  const keys = Object.keys(buckets);
+  const out = [];
+  for (let i = 0; out.length < limit; i++){
+    let added = false;
+    for (const k of keys){
+      if (i < buckets[k].length){
+        out.push(buckets[k][i]); added = true;
+        if (out.length >= limit) break;
+      }
+    }
+    if (!added) break;
+  }
+  return out;
+}
+function tacRenderBench(){
+  const hint = $("#tacHint"), filtBox = $("#tacFilters"), row = $("#tacRow"), msg = $("#tacRowMsg");
+  if (!row) return;
+  const slot = tac.sel ? tacSlotById(tac.sel) : null;
+  if (hint){
+    hint.textContent = slot ? `${slot.label} 자리를 고르는 중 — 선수를 누르면 들어가요` : "자리를 먼저 누르고, 선수를 눌러요";
+    hint.classList.toggle("on", !!slot);
+  }
+  if (filtBox){
+    const cur = tac.filter[tac.sport];
+    filtBox.innerHTML = TAC_FILTERS[tac.sport].map(f =>
+      `<button class="tac-filter${cur === f.k ? " on" : ""}" type="button" data-tacfilter="${tacEsc(f.k)}">${tacEsc(f.k)}</button>`).join("");
+  }
+  if (tac.loading && !tac.loaded){
+    row.innerHTML = `<p class="tac-rowmsg">선수 명단을 불러오는 중이에요…</p>`;
+    if (msg) msg.textContent = "";
+    return;
+  }
+  if (tac.err){
+    row.innerHTML = `<p class="tac-rowmsg">${tacEsc(tac.err)} 직접 입력으로 선수를 넣을 수 있어요.</p>`;
+    if (msg) msg.textContent = "";
+    return;
+  }
+  const used = new Set(Object.values(tacLineup()).map(e => tacEntryId(e)));
+  const filterKey = tac.filter[tac.sport];
+  const q = tac.q.trim();
+  const searched = (tac.bySport[tac.sport] || []).filter(e => tacPassFilter(e, filterKey) && tacMatchQ(e, q));
+  const pool = searched.filter(e => !used.has(tacEntryId(e)));
+  const LIMIT = 40;
+  const shown = tacMixPool(pool, LIMIT);
+  const usedHit = !shown.length && q ? searched.filter(e => used.has(tacEntryId(e))) : [];
+  row.innerHTML = shown.length
+    ? shown.map((e, i) => {
+        const p = tacP(e);
+        const inner = p.photo
+          ? `<img src="${tacEsc(p.photo)}" alt="" loading="lazy" onerror="this.remove()">`
+          : `<b style="background:${tacAvaColor(p)}">${tacEsc(p.num || tacShortName(p).slice(0,1))}</b>`;
+        return `<button class="tac-chip" type="button" data-tacpick="${i}" title="${tacEsc(p.name)} · ${tacEsc(p.team || "")} ${tacEsc(p.pos)}">
+          <span class="d${p.photo ? " has" : ""}">${inner}</span>
+          <span class="n">${tacEsc(tacShortName(p))}</span>
+          <span class="p">${tacEsc(p.roles[0] || "")}</span>
+        </button>`;
+      }).join("")
+    : usedHit.length
+      ? `<p class="tac-rowmsg">${tacEsc(tacShortName(tacP(usedHit[0])))}${tacJosa(tacShortName(tacP(usedHit[0])), "은/는")} 이미 라인업에 있어요 — 자리를 눌러 바꿀 수 있어요.</p>`
+      : `<p class="tac-rowmsg">${q ? `‘${tacEsc(q)}’에 맞는 선수가 없어요.` : "이 자리에 넣을 선수가 더 없어요."} 직접 입력으로 넣을 수 있어요.</p>`;
+  row._tacShown = shown;
+  if (msg){
+    msg.textContent = pool.length > LIMIT
+      ? `${pool.length}명 중 ${LIMIT}명만 보여요 — 이름을 더 적으면 바로 찾아요`
+      : (q && pool.length ? `${pool.length}명 찾았어요` : "");
+  }
+}
+
+/* ── 전략 분석 ────────────────────────────────────────────── */
+function tacByRole(roles){
+  return tacSlots().filter(s => roles.includes(s.role)).map(s => ({slot:s, p:tacPlayerAt(s.id)})).filter(x => x.p);
+}
+function tacFindSlotPlayer(role){
+  const s = tacSlots().find(x => x.role === role);
+  const p = s ? tacPlayerAt(s.id) : null;
+  return s && p ? {slot:s, p} : null;
+}
+function tacWarnList(){
+  return tacAllSlots().map(s => ({s, p:tacPlayerAt(s.id)}))
+    .filter(x => x.p && tacFit(x.p, x.s).cls === "warn")
+    .map(x => ({s:x.s, p:x.p, fit:tacFit(x.p, x.s)}));
+}
+function tacBestMeter(meters){ return meters.map((m, i) => ({m, i})).sort((a, b) => b.m.val - a.m.val)[0]; }
+function tacWorstMeter(meters){ return meters.map((m, i) => ({m, i})).sort((a, b) => a.m.val - b.m.val)[0]; }
+/* 경고 자리에 넣을 '딱 맞는' 선수를 명단에서 한 명 찾는다 (1클릭 고치기) */
+function tacFixFor(slot){
+  if (!slot || !tac.loaded) return null;
+  const used = new Set(Object.values(tacLineup()).map(e => tacEntryId(e)));
+  let best = null, bestScore = -1;
+  const pool = (tac.bySport[tac.sport] || []).slice(0, 600);   // 별점 순 앞쪽에서만 찾는다(빠르게)
+  for (const e of pool){
+    if (used.has(tacEntryId(e))) continue;
+    const p = tacP(e);
+    const sc = tacFit(p, slot).score + (p.photo ? 1 : 0);
+    if (sc > bestScore){ bestScore = sc; best = e; }
+    if (bestScore >= 97) break;
+  }
+  if (!best || bestScore < 85) return null;
+  return {entry:best, p:tacP(best), slot};
+}
+function tacEmptyReport(){
+  return {
+    badge:{title:"🧩 자리에 선수를 놓아 보세요", sub:"선수를 넣으면 그 자리와 어울리는지, 어떤 작전이 좋은지 바로 알려 드려요."},
+    strengths:[{icon:"🙂", title:"아직 비어 있는 자리가 있어요", desc:"선수 고르기에서 이름을 눌러 자리를 채워 보세요."},
+               {icon:"🙂", title:"직접 입력도 돼요", desc:"명단에 없는 선수는 아래 ‘직접 입력’에 이름과 포지션을 적어 넣어요."}],
+    weakness:{icon:"👀", title:"먼저 선수를 한 명 넣어 주세요", desc:"자리를 누르고 선수를 고르면 분석이 시작돼요."},
+    points:["자리를 먼저 누르고, 아래에서 선수를 눌러요.", "⭐ 우리 팀을 눌러 응원하는 팀 선수로 한 번에 채울 수 있어요.", "포메이션·라인업·타선 칩으로 모양을 바꿔 보세요."]
+  };
+}
+
+function tacAnalyzeSoccer(meters){
+  const wings = tacByRole(["LW","RW"]);
+  const st = tacFindSlotPlayer("ST");
+  const cbs = tacByRole(["CB"]);
+  const cms = tacByRole(["CM","DM","AM"]);
+  const gk = tacFindSlotPlayer("GK");
+  const warns = tacWarnList();
+  const best = tacBestMeter(meters);
+  const styles = [
+    {icon:"🔥", name:"화력 폭발형", sub:"골 넣는 힘이 이 라인업의 가장 큰 무기예요."},
+    {icon:"🎯", name:"중원 장악형", sub:"공을 오래 잡고 경기를 풀어 가는 라인업이에요."},
+    {icon:"🛡️", name:"철벽 수비형", sub:"먼저 실점하지 않는 쪽으로 짜인 라인업이에요."},
+    {icon:"⚡", name:"측면 고속 역습형", sub:"양쪽 윙이 빨라서 한 번 잡으면 순식간에 골문까지 달려요."}
+  ];
+  const stl = styles[best.i] || styles[0];
+  const badge = {title:`${stl.icon} ${stl.name} ${tacCurPreset().name}`, sub:stl.sub};
+
+  const cands = [];
+  if (wings.length === 2){
+    const sp = Math.round((wings[0].p.a[3] + wings[1].p.a[3]) / 2);
+    if (sp >= 82) cands.push({score:sp + 6, icon:"⚡",
+      title:`${tacShortName(wings[0].p)}·${tacShortName(wings[1].p)} 두 윙이 빨라요`,
+      desc:`스피드 ${sp} — 상대 수비가 올라오면 등 뒤 공간을 바로 파고들어요.`});
+  }
+  if (st && st.p.a[0] >= 86) cands.push({score:st.p.a[0] + 2, icon:"🎯",
+    title:`${tacShortName(st.p)} 골 결정력 ${st.p.a[0]}`,
+    desc:"골문 앞에서 좀처럼 놓치지 않아요. 크로스만 올라와도 골이 돼요."});
+  if (cbs.length >= 2){
+    const d = Math.round((cbs[0].p.a[2] + cbs[1].p.a[2]) / 2);
+    if (d >= 82) cands.push({score:d, icon:"🛡️",
+      title:`${tacShortName(cbs[0].p)}·${tacShortName(cbs[1].p)} 센터백이 든든`,
+      desc:`수비 안정 ${d} — 상대 공격수를 먼저 자리에서 밀어내요.`});
+  }
+  if (cms.length >= 2){
+    const bm = cms.slice().sort((a, b) => b.p.a[1] - a.p.a[1])[0];
+    if (bm.p.a[1] >= 84) cands.push({score:bm.p.a[1], icon:"🧠",
+      title:`${tacShortName(bm.p)}${tacJosa(tacShortName(bm.p), "이/가")} 중원의 두뇌`,
+      desc:`패스 ${bm.p.a[1]} — 공격의 방향을 이 선수가 정해요.`});
+  }
+  if (gk && gk.p.a[2] >= 84) cands.push({score:gk.p.a[2] - 5, icon:"🧤",
+    title:`골키퍼 ${tacShortName(gk.p)}${tacJosa(tacShortName(gk.p), "이/가")} 마지막 빗장`,
+    desc:`선방 ${gk.p.a[2]} — 골문 뒤를 믿고 수비수가 앞으로 나설 수 있어요.`});
+  cands.sort((a, b) => b.score - a.score);
+  const strengths = cands.slice(0, 2);
+  while (strengths.length < 2) strengths.push({icon:"🙂", title:"아직 비어 있는 자리가 있어요", desc:"자리를 채우면 강점을 찾아 드려요."});
+
+  let weakness;
+  if (warns.length){
+    const w = warns[0];
+    const fix = tacFixFor(w.s);
+    weakness = {icon:"⚠️", title:`포지션 주의: ${tacShortName(w.p)}${tacJosa(tacShortName(w.p), "이/가")} ${w.s.label} 자리에 있어요`,
+      desc:`원래 자리는 ‘${w.p.posLabel}’. 여기서는 ${w.s.line === "FW" ? "해결사 노릇을 하기 어려워요." : "수비·연결이 느슨해질 수 있어요."}`,
+      fix};
+  } else {
+    const fwInMid = cms.filter(x => x.p.line === "FW").length;
+    const worst = tacWorstMeter(meters);
+    if (fwInMid >= 2){
+      const dmSlot = tacSlots().find(s => s.role === "DM") || tacSlots().find(s => s.line === "MF");
+      const fix = dmSlot ? tacFixFor(dmSlot) : null;
+      weakness = {icon:"👀", title:`중원에 공격 자원이 ${fwInMid}명 있어요`,
+        desc:"공격 전환은 빠르지만, 상대가 공을 오래 돌리면 중앙이 비어요. 수비형 미드필더 한 명을 넣으면 단단해져요.", fix};
+    } else {
+      weakness = {icon:"👀", title:`${worst.m.label}${tacJosa(worst.m.label, "이/가")} ${worst.m.val}점으로 가장 약해요`,
+        desc: worst.i === 0 ? "골을 넣는 힘이 조금 부족해요. 공격수 자리에 결정력 높은 선수를 넣어 보세요."
+          : worst.i === 1 ? "중원 연결이 아쉬워요. 패스가 좋은 미드필더를 넣어 보세요."
+          : worst.i === 2 ? "수비가 흔들릴 수 있어요. 수비수 자리를 단단하게 채워 보세요."
+          : "발이 느린 편이에요. 빠른 선수를 측면에 넣어 보세요."};
+      const weakSlot = tacSlots().filter(s => (meters[worst.i].w[s.line] || 0) >= 1)[0];
+      const fix = weakSlot ? tacFixFor(weakSlot) : null;
+      if (fix) weakness.fix = fix;
+    }
+  }
+  const w1 = wings[0] ? tacShortName(wings[0].p) : "윙";
+  const w2 = wings[1] ? tacShortName(wings[1].p) : "반대쪽 윙";
+  const cbN = cbs[0] ? tacShortName(cbs[0].p) : "센터백";
+  const stN = st ? tacShortName(st.p) : "공격수";
+  const points = [
+    `수비할 땐 <b>4-4-2</b>로! ${tacEsc(w1)}${tacJosa(w1, "이/가")} 미드필더 줄로 내려와 상대 풀백을 따라가요.`,
+    `${tacEsc(cbN)}${tacJosa(cbN, "이/가")} 공을 잡으면 곧바로 <b>${tacEsc(w2)}</b> 쪽 긴 패스 — 상대 왼쪽 수비가 올라와 있을 때가 기회예요.`,
+    `코너킥은 <b>${tacEsc(stN)}</b>에게! 가장 높은 곳에서 머리로 마무리해요.`
+  ];
+  return {badge, strengths, weakness, points};
+}
+
+function tacAnalyzeBasketball(meters){
+  const pg = tacFindSlotPlayer("PG"), sg = tacFindSlotPlayer("SG"), sf = tacFindSlotPlayer("SF"), cc = tacFindSlotPlayer("C");
+  const nm = (x, fb) => x ? tacShortName(x.p) : fb;
+  const stars = tacSlots().map(s => ({s, p:tacPlayerAt(s.id)})).filter(x => x.p)
+    .sort((a, b) => b.p.a[0] - a.p.a[0]);
+  const warns = tacWarnList();
+  const best = tacBestMeter(meters);
+  const styles = [
+    {icon:"🔥", name:"공격 화력형", sub:"득점이 터지는 쪽으로 짜인 라인업이에요."},
+    {icon:"🎯", name:"외곽 폭격형", sub:"3점 라인이 넓게 열려 있어요."},
+    {icon:"🧠", name:"패스 연결형", sub:"공을 잘 돌려 빈 곳을 찾는 라인업이에요."},
+    {icon:"🛡️", name:"골밑 장악형", sub:"리바운드와 높이로 버티는 라인업이에요."}
+  ];
+  const stl = styles[best.i] || styles[0];
+  const badge = {title:`${stl.icon} ${stl.name} 5인`, sub:stl.sub};
+  const s1 = stars[1], s2 = stars[0];
+  const strengths = [
+    s2 ? {icon:"🎯", title:`${tacShortName(s2.p)}·${s1 ? tacShortName(s1.p) : "가드"} 두 명이 해결해요`,
+      desc:`공격력 ${s2.p.a[0]}${s1 ? `·${s1.p.a[0]}` : ""} — 한 명이 막히면 다른 한 명이 열어요.`}
+      : {icon:"🙂", title:"아직 비어 있는 자리가 있어요", desc:"선수를 넣으면 강점을 찾아 드려요."},
+    {icon:"🏀", title:"골밑과 외곽이 함께 열려요",
+      desc:`골밑(${nm(cc, "센터")})을 막으러 오면 바깥 3점(${nm(sg, "슈터")})이 열려요.`}
+  ];
+  const worst = tacWorstMeter(meters);
+  let weakness;
+  if (warns.length){
+    const w = warns[0];
+    weakness = {icon:"⚠️", title:`포지션 주의: ${tacShortName(w.p)}${tacJosa(tacShortName(w.p), "이/가")} ${w.s.label} 자리에 있어요`,
+      desc:`원래 자리는 ‘${w.p.posLabel}’. 자리가 엇갈리면 수비 위치가 꼬일 수 있어요.`, fix:tacFixFor(w.s)};
+  } else {
+    weakness = {icon:"👀", title:`${worst.m.label}${tacJosa(worst.m.label, "이/가")} ${worst.m.val}점으로 가장 약해요`,
+      desc: worst.i === 3 ? "높이가 낮아 리바운드를 뺏길 수 있어요. 센터를 넣어 보세요."
+        : worst.i === 2 ? "패스가 끊기면 개인기로 풀어야 해요. 가드를 보강해 보세요."
+        : "슛이 흔들리는 날이 있어요. 슈터를 한 명 더 넣어 보세요."};
+    const weakSlot = tacSlots().filter(s => (meters[worst.i].w[s.line] || 0) >= .9)[0];
+    const fix = weakSlot ? tacFixFor(weakSlot) : null;
+    if (fix) weakness.fix = fix;
+  }
+  const points = [
+    `<b>${tacEsc(nm(pg, "포인트 가드"))} ↔ ${tacEsc(nm(sf, "포워드"))} 픽앤롤</b> — ${tacEsc(nm(sf, "포워드"))}${tacJosa(nm(sf, "포워드"), "이/가")} 막으면 ${tacEsc(nm(pg, "가드"))}${tacJosa(nm(pg, "가드"), "이/가")} 3점, 안 막으면 골밑!`,
+    `${tacEsc(nm(sg, "슈터"))}${tacJosa(nm(sg, "슈터"), "은/는")} 공이 없어도 계속 움직여요. ${tacEsc(nm(sf, "포워드"))}${tacJosa(nm(sf, "포워드"), "이/가")} 스크린을 서 주면 <b>3점</b>이 열려요.`,
+    `수비 리바운드를 잡으면 ${tacEsc(nm(cc, "센터"))}에게 주지 말고 <b>바로 ${tacEsc(nm(sf, "포워드"))} 속공</b> — 상대가 서기 전에 달려요.`
+  ];
+  return {badge, strengths, weakness, points};
+}
+
+function tacAnalyzeBaseball(meters){
+  const order = tacBatOrder();
+  const warns = tacWarnList();
+  const one = order[0], two = order[1], three = order[2];
+  const badge = {title:`⚾ 테이블세터 + ${three ? tacShortName(three.p) : "해결사"} 해결사 타선`,
+    sub:`${one ? tacShortName(one.p) : "1번"}·${two ? tacShortName(two.p) : "2번"}${tacJosa(two ? tacShortName(two.p) : "2번", "이/가")} 나가면 ${three ? tacShortName(three.p) : "3번"}${tacJosa(three ? tacShortName(three.p) : "3번", "이/가")} 불러들여요.`};
+  const strengths = [
+    one && two ? {icon:"🏃", title:`${tacShortName(one.p)}·${tacShortName(two.p)}${tacJosa(tacShortName(two.p), "이/가")} 먼저 나가요`,
+      desc:`주루 ${one.p.a[2]}·${two.p.a[2]} — 테이블 세터가 밥상을 차려요.`}
+      : {icon:"🙂", title:"1·2번 타자를 채워 보세요", desc:"앞 타자가 나가야 뒷 타자의 한 방이 살아나요."},
+    three ? {icon:"💥", title:`${tacShortName(three.p)} 한 방이면 점수가 와요`,
+      desc:`장타력 ${three.p.a[0]} — 1·2번이 나가 있을 때 가장 무서워요.`}
+      : {icon:"🙂", title:"해결사 타자가 아직 없어요", desc:"3번 자리에 장타력 높은 타자를 넣어 보세요."}
+  ];
+  const worst = tacWorstMeter(meters);
+  let weakness;
+  if (warns.length){
+    const w = warns[0];
+    weakness = {icon:"⚠️", title:`포지션 주의: ${tacShortName(w.p)}${tacJosa(tacShortName(w.p), "이/가")} ${w.s.label} 자리에 있어요`,
+      desc:`원래 자리는 ‘${w.p.posLabel}’. 송구 방향이 달라질 수 있어요.`, fix:tacFixFor(w.s)};
+  } else {
+    weakness = {icon:"👀", title:`${worst.m.label}${tacJosa(worst.m.label, "이/가")} ${worst.m.val}점으로 가장 약해요`,
+      desc: worst.i === 3 ? "수비가 흔들리면 점수를 내주기 쉬워요. 수비 좋은 선수를 넣어 보세요."
+        : worst.i === 2 ? "발이 느리면 더블플레이가 잦아져요. 빠른 선수를 넣어 보세요."
+        : "출루가 적으면 장타가 외롭게 돼요. 출루 높은 타자를 앞에 두세요."};
+    const weakSlot = tacAllSlots().filter(s => (meters[worst.i].w[s.line] || 0) >= .9)[0];
+    const fix = weakSlot ? tacFixFor(weakSlot) : null;
+    if (fix) weakness.fix = fix;
+  }
+  const ss = tacFindSlotPlayer("SS");
+  const points = [
+    `1·2번이 나가면 3번 <b>${tacEsc(three ? tacShortName(three.p) : "해결사")}</b> 앞에서 승부가 갈려요 — 상대 투수가 피해 가기 어려워요.`,
+    `${tacEsc(two ? tacShortName(two.p) : "2번 타자")}${tacJosa(two ? tacShortName(two.p) : "2번 타자", "은/는")} <b>2루 도루</b>를 노려요. 상대 포수가 느릴 때가 기회예요.`,
+    `6회부터 <b>불펜</b>으로 바꾸고, 수비는 유격수 ${tacEsc(ss ? tacShortName(ss.p) : "유격수")} 쪽으로 몰아 주세요.`
+  ];
+  return {badge, strengths, weakness, points};
+}
+
+function tacRenderReport(){
+  const box = $("#tacReport");
+  if (!box) return;
+  const meters = tacMeterValues();
+  const empty = tacPlacedCount() === 0;
+  const res = empty ? tacEmptyReport()
+    : tac.sport === "축구" ? tacAnalyzeSoccer(meters)
+    : tac.sport === "농구" ? tacAnalyzeBasketball(meters)
+    : tacAnalyzeBaseball(meters);
+  const nStr = res.strengths.filter(s => s.title !== "아직 비어 있는 자리가 있어요").length;
+  tac.fixes.clear();
+  const fix = res.weakness && res.weakness.fix ? res.weakness.fix : null;
+  if (fix){ tac.fixes.set(fix.slot.id, fix); }
+  box.innerHTML = `
+    <div class="tac-reptop"><b>🧠 실시간 전략 분석</b><span class="live">● 자동 계산</span></div>
+    <div class="tac-badge">${tacEsc(res.badge.title)}</div>
+    <p class="tac-badge-sub">${tacEsc(res.badge.sub)}</p>
+    <div class="tac-meters">
+      ${meters.map(m => `<div class="tac-meter">
+        <div class="ml"><span>${tacEsc(m.label)}</span><b>${m.val}</b></div>
+        <div class="track"><i style="width:${m.val}%;background:${m.color}"></i></div>
+      </div>`).join("")}
+    </div>
+    <h3 class="tac-reph">💪 강점 <span class="cnt">${nStr}</span></h3>
+    ${res.strengths.map(s => `<div class="tac-insight good"><span class="ic">${s.icon}</span>
+      <div><b>${tacEsc(s.title)}</b><p>${tacEsc(s.desc)}</p></div></div>`).join("")}
+    <h3 class="tac-reph">👀 약점 · 주의</h3>
+    <div class="tac-insight warn"><span class="ic">${res.weakness.icon}</span>
+      <div><b>${tacEsc(res.weakness.title)}</b><p>${tacEsc(res.weakness.desc)}</p>
+      ${fix ? `<button class="tac-fixbtn" type="button" data-tacfix="${tacEsc(fix.slot.id)}">💡 ${tacEsc(tacShortName(fix.p))} 넣어 보기</button>` : ""}
+      </div></div>
+    <h3 class="tac-reph">📝 추천 전술 포인트</h3>
+    <ol class="tac-points">${res.points.map(p => `<li>${p}</li>`).join("")}</ol>
+    <p class="tac-note">능력치는 선수 포지션·소속 리그로 계산한 놀이용 어림값이에요(실제 기록 아님). 선수를 바꾸면 바로 다시 계산돼요.</p>`;
+}
+
+function tacRenderAll(){
+  const main = $("#tacMain");
+  if (!main || main.classList.contains("hide")) return;
+  tacRenderSeg();
+  tacRenderPresets();
+  tacRenderBoard();
+  tacRenderReport();
+  tacFillPosOptions();
+}
+
+/* ── 직접 입력 ────────────────────────────────────────────── */
+function tacFillPosOptions(){
+  const sel = $("#tacCPos");
+  if (!sel) return;
+  const labels = TAC_ROLE_LABEL[tac.sport] || {};
+  const want = Object.keys(labels).join("|");
+  if (sel.dataset.sport === tac.sport && sel.dataset.want === want) return;
+  const prev = sel.value;
+  sel.dataset.sport = tac.sport;
+  sel.dataset.want = want;
+  sel.innerHTML = Object.keys(labels).map(k => `<option value="${tacEsc(k)}">${tacEsc(labels[k])}</option>`).join("");
+  const keep = (prev && Object.prototype.hasOwnProperty.call(labels, prev)) ? prev : TAC_ROLE_DEFAULT[tac.sport];
+  if (keep && Object.prototype.hasOwnProperty.call(labels, keep)) sel.value = keep;
+}
+function tacAddCustom(){
+  const nameEl = $("#tacCName"), numEl = $("#tacCNum"), posEl = $("#tacCPos");
+  const name = String(nameEl && nameEl.value || "").trim();
+  if (!name){ toast("선수 이름을 먼저 적어 주세요 ✍️"); if (nameEl) nameEl.focus(); return; }
+  const role = (posEl && posEl.value) || Object.keys(TAC_ROLE_LABEL[tac.sport])[0];
+  const num = String(numEl && numEl.value || "").replace(/\D/g, "").slice(0, 3);
+  const entry = {
+    n:name, t:"직접 입력", l:"", s:tac.sport, p:TAC_ROLE_POS[tac.sport][role] || name,
+    j:num, custom:true, ov:82,
+  };
+  const ps = tacPosOf(tac.sport, entry.p);
+  let slot = tac.sel ? tacSlotById(tac.sel) : null;
+  let swapped = null;
+  if (!slot){
+    const empty = tacAllSlots().filter(s => !tacLineup()[s.id]);
+    slot = empty.find(s => s.role === role) || empty.find(s => s.line === ps.line) || empty[0] || null;
+  }
+  if (!slot){
+    /* 자리가 다 찼으면 — 같은 줄에서 지금 가장 안 맞는 자리와 바꾼다 */
+    const same = tacAllSlots().filter(s => s.line === ps.line || s.role === role);
+    const cands = (same.length ? same : tacAllSlots()).slice().sort((a, b) => {
+      const ra = a.role === role ? 0 : 1, rb = b.role === role ? 0 : 1;   // 고른 포지션 자리를 먼저
+      if (ra !== rb) return ra - rb;
+      const pa = tacP(tacLineup()[a.id]), pb = tacP(tacLineup()[b.id]);
+      return (pa ? tacFit(pa, a).score : -1) - (pb ? tacFit(pb, b).score : -1);
+    });
+    slot = cands[0] || null;
+    if (slot) swapped = tacLineup()[slot.id];
+  }
+  if (!slot){ toast("자리를 찾지 못했어요 — 바꿀 자리를 먼저 눌러 주세요 🙂"); return; }
+  tacLineup()[slot.id] = entry;
+  tac.sel = null;
+  tacSave();
+  if (nameEl) nameEl.value = "";
+  if (numEl) numEl.value = "";
+  tacRenderAll();
+  toast(`${name} → ${slot.label} 자리에 넣었어요${swapped && swapped.n ? ` (${swapped.n}${tacJosa(swapped.n, "은/는")} 벤치로)` : ""}`);
+}
+
+/* ── 우리 팀 불러오기 ─────────────────────────────────────── */
+function tacNormTeam(s){ return String(s || "").replace(/\([^)]*\)/g, "").replace(/[\s.\-_]/g, "").toLowerCase(); }
+function tacTeamMatch(a, b){
+  const x = tacNormTeam(a), y = tacNormTeam(b);
+  if (!x || !y) return false;
+  if (x === y || y.includes(x) || x.includes(y)) return true;
+  /* '부산KCC' ↔ '부산KCC이지스' 처럼 앞부분이 같으면 같은 팀으로 본다 */
+  const n = Math.min(x.length, y.length);
+  return n >= 4 && x.slice(0, 4) === y.slice(0, 4) && (x.startsWith(y.slice(0, 4)) || y.startsWith(x.slice(0, 4)));
+}
+function tacLoadTeam(){
+  const sp = tac.sport;
+  if (!tac.loaded){ toast("선수 명단을 아직 불러오는 중이에요 — 잠깐 뒤에 다시 눌러 주세요"); return; }
+  const favs = (state.favorites || []).filter(Boolean);
+  const pool = favs.length
+    ? (tac.bySport[sp] || []).filter(e => favs.some(f => tacTeamMatch(f, e.t)))
+    : [];
+  if (!pool.length){
+    /* 저장한 우리 팀이 없거나 이 종목 선수가 없으면 — 대표 스타로 채운다 */
+    const stars = TAC_STARS[sp] || {};
+    const next = {};
+    for (const slotId of Object.keys(stars)){
+      for (const nm of stars[slotId]){
+        const e = tacFindByName(sp, nm);
+        if (e){ next[slotId] = e; break; }
+      }
+    }
+    if (!Object.keys(next).length){ toast("이 종목은 채울 선수를 찾지 못했어요"); return; }
+    tac.lineup[sp] = next;
+    tac.sel = null;
+    tacSave(); tacRenderAll();
+    toast(favs.length ? "우리 팀 선수를 찾지 못해 대표 스타로 채웠어요" : "⭐ 우리 팀을 아직 안 골라서 대표 스타로 채웠어요");
+    return;
+  }
+  const used = new Set();
+  const next = {};
+  const all = tacAllSlots();
+  all.forEach(slot => {
+    let best = null, bestScore = -1;
+    pool.forEach(e => {
+      if (used.has(e)) return;
+      const sc = tacFit(tacP(e), slot).score + (e.h ? .5 : 0);
+      if (sc > bestScore){ bestScore = sc; best = e; }
+    });
+    if (best && bestScore >= 60){ next[slot.id] = best; used.add(best); }
+  });
+  if (!Object.keys(next).length){ toast("우리 팀 선수로는 자리를 못 채웠어요"); return; }
+  tac.lineup[sp] = next;
+  tac.sel = null;
+  tacSave(); tacRenderAll();
+  const teamName = pool[0].t || favs[0];
+  const filled = Object.keys(next).length;
+  toast(`⭐ ${teamName} 선수 ${filled}명으로 채웠어요`);
+}
+
+/* ── 초기화 ───────────────────────────────────────────────── */
+function tacResetSport(){
+  const sp = tac.sport;
+  const stars = TAC_STARS[sp] || {};
+  const next = {};
+  for (const slotId of Object.keys(stars)){
+    for (const nm of stars[slotId]){
+      const e = tacFindByName(sp, nm);
+      if (e){ next[slotId] = e; break; }
+    }
+  }
+  tac.lineup[sp] = next;
+  tac.preset[sp] = sp === "축구" ? "433" : sp === "농구" ? "big" : "balance";
+  tac.sel = null;
+  tac.q = "";
+  const qi = $("#tacQuery"), sb = $("#tacSearchBox");
+  if (qi) qi.value = "";
+  if (sb) sb.classList.remove("has");
+  tacSave(); tacRenderAll();
+  toast("처음 라인업으로 되돌렸어요");
+}
+
+/* ── 자리·선수 바꾸기 ─────────────────────────────────────── */
+function tacSelectSlot(id){
+  tac.sel = tac.sel === id ? null : id;
+  tacRenderBoard();
+  const hint = $("#tacHint");
+  if (hint && tac.sel){ try { hint.scrollIntoView({block:"nearest", behavior:"smooth"}); } catch {} }
+}
+function tacPlace(entry){
+  if (!tac.sel){ toast("자리를 먼저 눌러 주세요 🙂"); return; }
+  const slot = tacSlotById(tac.sel);
+  if (!slot) return;
+  const prev = tacLineup()[slot.id];
+  tacLineup()[slot.id] = entry;
+  tac.sel = null;
+  tacSave();
+  tacRenderAll();
+  const p = tacP(entry);
+  toast(`${tacShortName(p)} → ${slot.label} 자리에 넣었어요${prev ? " (원래 선수는 벤치로)" : ""}`);
+}
+function tacChangePreset(id){
+  const S = tacCurSport();
+  if (!S.presets.some(p => p.id === id)) return;
+  tac.preset[tac.sport] = id;
+  tac.sel = null;
+  tacRefillForPreset();
+  tacSave(); tacRenderAll();
+}
+/* 자리를 바꿔도 선수는 남도록 — 새 자리에 가장 잘 맞는 선수부터 채운다 */
+function tacRefillForPreset(){
+  const players = Object.values(tacLineup()).filter(Boolean);
+  if (!players.length){ tac.lineup[tac.sport] = {}; return; }
+  const slots = tacAllSlots();
+  const next = {}, used = new Set();
+  slots.forEach(s => {
+    let best = null, bestScore = -1;
+    players.forEach(e => {
+      if (used.has(e)) return;
+      const sc = tacFit(tacP(e), s).score;
+      if (sc > bestScore){ bestScore = sc; best = e; }
+    });
+    if (best){ next[s.id] = best; used.add(best); }
+  });
+  tac.lineup[tac.sport] = next;
+}
+
+/* ── 열기 · 이벤트 ────────────────────────────────────────── */
+function tacOpen(){
+  tacLoadSaved();
+  tacPaintLock();
+  const main = $("#tacMain");
+  if (main && !main.classList.contains("hide")) tacRenderAll();
+  tacEnsureLoad();
+}
+function tacBind(){
+  if (tac.bound) return;
+  tac.bound = true;
+  const tab = $("#tab-tactics");
+  if (!tab) return;
+  tab.addEventListener("click", (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const sg = t.closest("[data-tacsport]");
+    if (sg){
+      const sp = sg.dataset.tacsport;
+      if (TAC_SPORTS[sp] && sp !== tac.sport){
+        tac.sport = sp; tac.sel = null; tac.q = "";
+        const qi = $("#tacQuery"), sb = $("#tacSearchBox");
+        if (qi) qi.value = "";
+        if (sb) sb.classList.remove("has");
+        tacRenderAll();
+        window.scrollTo({top:0, behavior:"smooth"});
+      }
+      return;
+    }
+    const pr = t.closest("[data-tacpreset]");
+    if (pr){ tacChangePreset(pr.dataset.tacpreset); return; }
+    const sl = t.closest("[data-tacslot]");
+    if (sl){ tacSelectSlot(sl.dataset.tacslot); return; }
+    const pick = t.closest("[data-tacpick]");
+    if (pick){
+      const row = $("#tacRow");
+      const list = (row && row._tacShown) || [];
+      const e = list[Number(pick.dataset.tacpick)];
+      if (e) tacPlace(e);
+      return;
+    }
+    const fx = t.closest("[data-tacfix]");
+    if (fx){
+      const f = tac.fixes.get(fx.dataset.tacfix);
+      if (f){
+        const prev = tacLineup()[f.slot.id];
+        tacLineup()[f.slot.id] = f.entry;
+        tac.sel = null;
+        tacSave(); tacRenderAll();
+        toast(`${tacShortName(f.p)}${tacJosa(tacShortName(f.p), "을/를")} ${f.slot.label} 자리에 넣었어요 — 다시 계산했어요`);
+      }
+      return;
+    }
+    const fl = t.closest("[data-tacfilter]");
+    if (fl){ tac.filter[tac.sport] = fl.dataset.tacfilter; tacRenderBench(); return; }
+  });
+
+  const q = $("#tacQuery"), sb = $("#tacSearchBox"), clr = $("#tacClear");
+  if (q){
+    q.addEventListener("input", () => {
+      tac.q = q.value;
+      if (sb) sb.classList.toggle("has", !!q.value);
+      tacRenderBench();
+    });
+    q.addEventListener("keydown", (e) => { if (e.key === "Escape"){ q.value = ""; tac.q = ""; if (sb) sb.classList.remove("has"); tacRenderBench(); } });
+  }
+  if (clr) clr.addEventListener("click", () => {
+    if (q) q.value = "";
+    tac.q = "";
+    if (sb) sb.classList.remove("has");
+    tacRenderBench();
+    if (q) q.focus();
+  });
+
+  const teamBtn = $("#tacLoadTeam"), resetBtn = $("#tacReset"), unlock = $("#tacUnlockBtn"), addBtn = $("#tacCAdd");
+  if (teamBtn) teamBtn.addEventListener("click", tacLoadTeam);
+  if (resetBtn) resetBtn.addEventListener("click", tacResetSport);
+  if (unlock) unlock.addEventListener("click", () => {
+    if (typeof openPin === "function") openPin("tactics");
+  });
+  if (addBtn) addBtn.addEventListener("click", tacAddCustom);
+  const cname = $("#tacCName"), cnum = $("#tacCNum");
+  if (cname) cname.addEventListener("keydown", (e) => { if (e.key === "Enter") tacAddCustom(); });
+  if (cnum) cnum.addEventListener("keydown", (e) => { if (e.key === "Enter") tacAddCustom(); });
+}
+
 /* ── 이벤트 연결 ─────────────────────── */
 let showTabGlobal = null;            // 부모님 확인을 거친 뒤 설정 탭을 열기 위해 바깥에 둔다
 let pvBound = false;                 // 🔍 선수 검색 입력·버튼은 한 번만 연결한다
@@ -4714,10 +6403,11 @@ function bind(){
   const showTab = (name) => {
     state.tab = name;
     $("#tabs").querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.dataset.tab === name));
-    for (const n of ["today","predict","standings","news","player","settings"]){
+    for (const n of ["today","predict","standings","news","player","settings","tactics"]){
       $(`#tab-${n}`).classList.toggle("hide", n !== name);
     }
     if (name === "player"){ pvBindOnce(); pvLoad(); }
+    if (name === "tactics"){ tacBind(); tacOpen(); }
     $("#settingsBtn").classList.toggle("on", name === "settings");
     if (name === "settings") renderSettings();
     if (name === "predict") renderPredict();
