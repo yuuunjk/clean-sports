@@ -572,6 +572,30 @@
   .pinpad button.ok[disabled]{background:#e9eef7; color:#aab6c9; box-shadow:none; cursor:default;}
   .pin-cancel{border:2px solid var(--line); background:#fff; color:var(--sub); font-weight:900;
     border-radius:999px; padding:10px 22px; min-height:46px; font-size:17px;}
+  /* ── 3×3 패턴 (학급일지와 같은 모양·조작) ── */
+  .patwrap{position:relative; width:236px; height:236px; margin:2px auto 4px; touch-action:none;
+    -webkit-user-select:none; user-select:none;}
+  .pat-svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+  .pat-svg polyline{fill:none; stroke:var(--blue); stroke-width:7; stroke-linecap:round; stroke-linejoin:round; opacity:.9;}
+  .pat-grid{position:relative; z-index:2; display:grid; grid-template-columns:repeat(3,1fr);
+    grid-template-rows:repeat(3,1fr); width:100%; height:100%; place-items:center;}
+  .pat-dot{width:54px; height:54px; border-radius:50%; display:flex; align-items:center;
+    justify-content:center; cursor:pointer;}
+  .pat-dot span{width:22px; height:22px; border-radius:50%; background:#eef3fb; border:2.5px solid #d7e3f5;
+    transition:transform .12s, background .12s, box-shadow .12s;}
+  .pat-dot.on span{width:28px; height:28px; background:var(--blue); border-color:var(--blue-dark);
+    box-shadow:0 0 0 6px rgba(47,109,224,.16);}
+  .patwrap.bad{animation:pinshake .32s;}
+  .patwrap.bad .pat-dot.on span{background:#ff9a9a; border-color:#f08383;}
+  .pinmode{display:flex; justify-content:center; gap:6px; margin:0 0 12px;}
+  .pinmode button{border:2px solid var(--line); background:#fff; color:var(--sub); border-radius:999px;
+    padding:8px 16px; min-height:42px; font-family:inherit; font-size:16px; font-weight:900; cursor:pointer;}
+  .pinmode button.on{background:#eaf2ff; border-color:#bcd4f6; color:var(--blue-dark);}
+  .verchip{display:inline-flex; align-items:center; margin-left:6px; padding:2px 9px; border-radius:999px;
+    background:#e9f2fc; color:#2c5c8f; border:1px solid #c9ddf3; font-size:14px; font-weight:900;
+    letter-spacing:.02em; vertical-align:middle;}
+  .verline{display:inline-block; margin-top:2px; padding:1px 8px; border-radius:999px;
+    background:#eef3fb; color:#7b8aa3; font-size:12.5px; font-weight:800;}
 
   /* ── 잠깐 알려 주는 말풍선 ──────────────── */
   .toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); z-index:400;
@@ -1374,7 +1398,7 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
     <!-- 설정 -->
     <section id="tab-settings" class="hide">
       <div class="panel">
-        <h3>🔄 웹앱 새로고침</h3>
+        <h3>🔄 웹앱 새로고침 <span class="verchip">v4.4.0</span></h3>
         <p class="hint">새 버전을 받아 다시 열어요. 우리 팀·승부예측 기록은 그대로 남아요.</p>
         <button class="teambtn" id="hardRefreshBtn" style="width:100%;min-height:52px;font-size:19px">🔄 웹앱 새로고침</button>
       </div>
@@ -1417,6 +1441,25 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
         <button class="ghost" id="sheetClearBtn" type="button" style="margin-top:10px">시트 연결 지우기</button>
       </div>
       <div class="panel">
+        <h3>🔒 이 기기 부모님 잠금</h3>
+        <p class="hint">이 기기에만 저장돼요. <b>4자리 비밀번호</b>나 <b>3×3 패턴</b> 중 하나를 골라 쓰면 되고,
+          <b>비상 비밀번호 1004</b>는 어떤 경우에도 늘 통해요. 구글 시트 비밀번호도 함께 인정해요.</p>
+        <div class="row"><span class="k">지금 잠금</span><span class="v" id="localLockState">설정 안 함</span></div>
+        <div class="row" style="flex-wrap:wrap;justify-content:flex-start;gap:8px">
+          <span class="k" style="flex:0 0 100%">4자리 비밀번호</span>
+          <input class="timeinput" id="localPinInput" type="text" inputmode="numeric" maxlength="4"
+                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                 placeholder="숫자 4자리" aria-label="이 기기 부모님 비밀번호 4자리" style="width:132px;letter-spacing:.18em">
+          <button class="teambtn" id="localPinSave" type="button">저장</button>
+        </div>
+        <div class="row" style="flex-wrap:wrap;justify-content:flex-start;gap:8px">
+          <span class="k" style="flex:0 0 100%">3×3 패턴</span>
+          <span class="v" id="localPatState">미등록</span>
+          <button class="teambtn" id="localPatSet" type="button">〰️ 패턴 그리기</button>
+        </div>
+        <button class="ghost" id="localLockClear" type="button" style="margin-top:8px">이 기기 잠금 지우기</button>
+      </div>
+      <div class="panel">
         <h3>📡 지금 상태</h3>
         <div class="row"><span class="k">마지막 업데이트</span><span class="v" id="sUpdated">-</span></div>
         <div class="row"><span class="k">실시간 직접 연결</span><span class="v" id="sDirect">확인 중…</span></div>
@@ -1439,7 +1482,8 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
 
   <footer>
     데이터: ESPN · K리그 · KBO · KBL · KOVO 공개 정보를 한국어로 옮겨서 보여 줘요<br>
-    기사는 앱 안에서만 읽어요. 다른 사이트로 나가는 링크는 없어요.
+    기사는 앱 안에서만 읽어요. 다른 사이트로 나가는 링크는 없어요.<br>
+    <span class="verline">오늘의 경기장 v4.4.0</span>
   </footer>
 </div>
 
@@ -1516,6 +1560,19 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
     <div class="pi-ic" aria-hidden="true">🔒</div>
     <h3 id="pinTitle">부모님 확인</h3>
     <p class="pi-sub" id="pinSub">부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요</p>
+    <!-- 패턴을 등록해 둔 기기에서만 보인다 — 비상 비번 1004는 '비번' 쪽에서 넣는다 -->
+    <div class="pinmode hide" id="pinModeTabs">
+      <button type="button" data-pinmode="pattern">〰️ 패턴</button>
+      <button type="button" data-pinmode="pin">🔢 비번</button>
+    </div>
+    <div class="patwrap hide" id="pinPatWrap">
+      <svg class="pat-svg" viewBox="0 0 236 236" aria-hidden="true"><polyline id="pinPatLine" points=""></polyline></svg>
+      <div class="pat-grid" id="pinPatGrid" role="group" aria-label="패턴 그리기">
+        <div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div>
+        <div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div>
+        <div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div>
+      </div>
+    </div>
     <!-- 이 기기에 시트가 없을 때만 보인다 — 부모 비밀번호를 읽어 올 시트 연결 -->
     <div class="pinsheet hide" id="pinSheetBox">
       <p class="pin-hint">시트 주소를 붙여 넣으면 이 기기에만 저장돼요.</p>
@@ -1553,6 +1610,25 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
 </div>
 
 <div class="toast" id="sportsToast" role="status" aria-live="polite"></div>
+
+<!-- 〰️ 3×3 패턴 등록 (설정 → 이 기기 부모님 잠금) -->
+<div class="pinwrap" id="patSetup" aria-hidden="true">
+  <div class="pinbox" role="dialog" aria-modal="true" aria-labelledby="patSetupTitle">
+    <div class="pi-ic" aria-hidden="true">〰️</div>
+    <h3 id="patSetupTitle">패턴 등록</h3>
+    <p class="pi-sub" id="patSetupStep">3×3 점 4개 이상을 이어 그려 주세요<br>같은 패턴을 한 번 더 그리면 저장돼요</p>
+    <div class="patwrap" id="patSetupWrap">
+      <svg class="pat-svg" viewBox="0 0 236 236" aria-hidden="true"><polyline id="patSetupLine" points=""></polyline></svg>
+      <div class="pat-grid" id="patSetupGrid" role="group" aria-label="패턴 그리기">
+        <div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div>
+        <div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div>
+        <div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div><div class="pat-dot"><span></span></div>
+      </div>
+    </div>
+    <div class="pin-err" id="patSetupErr" role="status" aria-live="polite"></div>
+    <button class="pin-cancel" id="patSetupCancel" type="button">취소</button>
+  </div>
+</div>
 
 <!-- 📋 감독실 — 밤 8시 55분에 문을 닫기 3분 전 알림 -->
 <div class="tacwarn" id="tacWarnModal" aria-hidden="true">
@@ -1644,6 +1720,8 @@ const SHEET_KEY = "cleanSports.sheetId.v1";  // 이 기기에만 저장하는 �
 /* 🔑 비상 비밀번호 — 시트 비밀번호가 맞지 않거나 어려울 때 늘 통하는 4자리.
    화면 문구·안내에는 절대 드러내지 않고 확인 로직에서만 쓴다 (부모 비밀번호처럼). */
 const EMERGENCY_PIN = "1004";
+/* 🔒 이 기기에서만 쓰는 부모님 잠금 (4자리 비번 또는 3×3 패턴) */
+const LOCAL_LOCK_KEY = "sports.localLock.v1";
 const NIGHT_KEY = "sports.nightUnlock";   // 이번 밤에만 유효한 해제 표시 (새로고침해도 그 밤은 열린 채로)
 
 const state = {
@@ -1669,6 +1747,7 @@ const state = {
   appEnabled: loadAppEnabled(),
   nightUnlockKey: loadNightUnlockKey(),
   parentPin: loadPinCache(),
+  localLock: loadLocalLock(),
   nightFrom: loadClockPref("sports.nightFrom", "21:00"),
   nightTo: loadClockPref("sports.nightTo", "08:00"),
   favSport: "전체",
@@ -4022,6 +4101,7 @@ function renderSettings(){
 
   /* 🔑 부모 비밀번호 시트 */
   renderSheetPanel();
+  renderLocalLockPanel();
 }
 
 /* 🌙 잠금 시간 저장 — 바로 그 판단에 반영한다 */
@@ -4822,7 +4902,7 @@ function markPinBad(){
 function showPinSheet(on){
   const box = $("#pinSheetBox");
   if (box) box.classList.toggle("hide", !on);
-  for (const sel of ["#pinField", "#pinPad"]){
+  for (const sel of ["#pinField", "#pinPad", "#pinPatWrap", "#pinModeTabs"]){
     const el = $(sel);
     if (el) el.classList.toggle("hide", !!on);
   }
@@ -4832,6 +4912,32 @@ function showPinSheet(on){
   if (cancel) cancel.textContent = on ? "닫기" : "취소";
   const err = $("#pinErr");
   if (err) err.textContent = "";
+}
+/* 4자리 비번 또는 3×3 패턴 화면을 고른다 (패턴을 등록해 둔 기기에서만 탭이 보인다) */
+function showPinMode(mode){
+  const lock = state.localLock;
+  const hasPat = !!(lock && lock.type === "pattern");
+  const patMode = mode === "pattern" && hasPat;
+  const tabs = $("#pinModeTabs");
+  if (tabs){
+    tabs.classList.toggle("hide", !hasPat);
+    tabs.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.pinmode === (patMode ? "pattern" : "pin")));
+  }
+  const wrap = $("#pinPatWrap");
+  if (wrap){
+    wrap.classList.toggle("hide", !patMode);
+    wrap.classList.remove("bad");
+    const line = $("#pinPatLine");
+    if (line) line.setAttribute("points", "");
+    wrap.querySelectorAll(".pat-dot").forEach(d => d.classList.remove("on"));
+  }
+  const field = $("#pinField");
+  if (field){ field.classList.toggle("hide", patMode); field.classList.remove("bad"); }
+  const pad = $("#pinPad");
+  if (pad) pad.classList.toggle("hide", patMode);
+  pinValue = "";
+  renderPinDots(); updatePinOk();
+  return patMode ? "pattern" : "pin";
 }
 function openPin(purpose){
   pinPurpose = (purpose === "settings") ? "settings" : (purpose === "power") ? "power"
@@ -4844,24 +4950,197 @@ function openPin(purpose){
   const title = $("#pinTitle");
   const sub = $("#pinSub");
   if (title) title.textContent = "부모님 확인";
-  if (sub) sub.innerHTML = pinPurpose === "settings"
-    ? "설정은 부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요"
-    : pinPurpose === "power"
-      ? "사용 ON/OFF 는 부모님만 바꿀 수 있어요<br>비밀번호 4자리를 눌러 주세요"
-      : pinPurpose === "tactics"
-        ? "감독실은 부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요"
-        : "부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요";
-  const field = $("#pinField");
-  if (field) field.classList.remove("bad");
   const link = $("#pinSheetLink");
   if (link) link.classList.toggle("hide", hasSheet);  // 시트가 없을 때만 연결할 길을 보여 준다
   showPinSheet(false);
-  renderPinDots(); updatePinOk();
+  const mode = showPinMode((state.localLock && state.localLock.type === "pattern") ? "pattern" : "pin");
+  if (sub){
+    const what = mode === "pattern" ? "패턴을 이어 그려 주세요" : "비밀번호 4자리를 눌러 주세요";
+    sub.innerHTML = pinPurpose === "settings" ? `설정은 부모님만 열 수 있어요<br>${what}`
+      : pinPurpose === "power" ? `사용 ON/OFF 는 부모님만 바꿀 수 있어요<br>${what}`
+      : pinPurpose === "tactics" ? `감독실은 부모님만 열 수 있어요<br>${what}`
+      : `부모님만 열 수 있어요<br>${what}`;
+  }
   const m = $("#pinModal");
   if (m){ m.classList.add("show"); m.setAttribute("aria-hidden", "false"); }
   const focusEl = $("#pinInput");
   if (focusEl) setTimeout(() => focusEl.focus({preventScroll:true}), 40);
 }
+/* ── 🔒 이 기기 부모님 잠금 (4자리 비번 · 3×3 패턴) ──
+   기기에만 저장한다. 비상 비밀번호 1004와 시트 비밀번호는 늘 함께 인정한다. */
+function loadLocalLock(){
+  try {
+    const raw = localStorage.getItem(LOCAL_LOCK_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== "object") return null;
+    if (o.type === "pin" && /^\d{4}$/.test(String(o.value || ""))) return { type: "pin", value: String(o.value) };
+    if (o.type === "pattern" && Array.isArray(o.seq) && o.seq.length >= 4
+        && o.seq.every(n => Number.isInteger(n) && n >= 0 && n <= 8)) return { type: "pattern", seq: o.seq.map(Number) };
+  } catch {}
+  return null;
+}
+function saveLocalLock(){
+  try {
+    if (!state.localLock) localStorage.removeItem(LOCAL_LOCK_KEY);
+    else localStorage.setItem(LOCAL_LOCK_KEY, JSON.stringify(state.localLock));
+  } catch {}
+}
+function patternKey(seq){ return (Array.isArray(seq) ? seq : []).join("-"); }
+function setPinError(msg){
+  const err = $("#pinErr");
+  if (err) err.textContent = msg || "";
+}
+function renderLocalLockPanel(){
+  const lock = state.localLock;
+  const st = $("#localLockState");
+  if (st) st.textContent = !lock ? "설정 안 함 — 시트 비밀번호로 열어요"
+    : lock.type === "pin" ? "4자리 비밀번호"
+    : `3×3 패턴 (${lock.seq.length}점)`;
+  const pat = $("#localPatState");
+  if (pat) pat.textContent = (lock && lock.type === "pattern") ? `등록됨 (${lock.seq.length}점)` : "미등록";
+  const input = $("#localPinInput");
+  if (input){
+    input.value = "";
+    input.placeholder = (lock && lock.type === "pin") ? "바꿀 때만 입력" : "숫자 4자리";
+  }
+  const clr = $("#localLockClear");
+  if (clr) clr.disabled = !lock;
+}
+function saveLocalPin(){
+  const input = $("#localPinInput");
+  const v = String(input ? input.value : "").replace(/\D/g, "").slice(0, 4);
+  if (v.length !== 4){ toast("⚠️ 숫자 4자리를 넣어 주세요"); if (input) input.focus({preventScroll:true}); return; }
+  state.localLock = { type: "pin", value: v };
+  saveLocalLock();
+  renderLocalLockPanel();
+  toast("🔒 이 기기 비밀번호를 저장했어요 — 비상 비밀번호 1004도 그대로 통해요");
+}
+function clearLocalLock(){
+  if (!state.localLock){ toast("지울 이 기기 잠금이 없어요"); return; }
+  if (!confirm("이 기기의 부모님 잠금을 지울까요?\n구글 시트 비밀번호는 그대로 쓰고, 비상 비밀번호 1004도 그대로 통해요.")) return;
+  state.localLock = null;
+  saveLocalLock();
+  renderLocalLockPanel();
+  toast("이 기기 잠금을 지웠어요 — 시트 비밀번호·비상 비밀번호로 열려요");
+}
+
+/* 〰️ 3×3 패턴 그리기 — 학급일지와 같은 조작 (점을 이어 그리고, 손을 떼면 판정) */
+let patSetupStep = 1, patSetupFirst = null;
+function openPatternSetup(){
+  patSetupStep = 1; patSetupFirst = null;
+  const step = $("#patSetupStep");
+  if (step) step.innerHTML = "3×3 점 4개 이상을 이어 그려 주세요<br>같은 패턴을 한 번 더 그리면 저장돼요";
+  const err = $("#patSetupErr");
+  if (err) err.textContent = "";
+  const grid = $("#patSetupGrid");
+  if (grid) grid.querySelectorAll(".pat-dot").forEach(d => d.classList.remove("on"));
+  const line = $("#patSetupLine");
+  if (line) line.setAttribute("points", "");
+  const m = $("#patSetup");
+  if (m){ m.classList.add("show"); m.setAttribute("aria-hidden", "false"); }
+}
+function closePatternSetup(){
+  const m = $("#patSetup");
+  if (m){ m.classList.remove("show"); m.setAttribute("aria-hidden", "true"); }
+  patSetupStep = 1; patSetupFirst = null;
+}
+function patternSetupDone(seq){
+  const err = $("#patSetupErr");
+  const step = $("#patSetupStep");
+  if (seq.length < 4){ if (err) err.textContent = "4개 이상 점을 이어 그려 주세요"; return; }
+  if (patSetupStep === 1){
+    patSetupFirst = seq.slice();
+    patSetupStep = 2;
+    if (step) step.innerHTML = "한 번 더 같은 패턴을 그려 주세요";
+    if (err) err.textContent = "";
+    return;
+  }
+  if (patternKey(seq) !== patternKey(patSetupFirst)){
+    patSetupStep = 1; patSetupFirst = null;
+    if (step) step.innerHTML = "처음 패턴과 달라요 — 다시 그려 주세요";
+    if (err) err.textContent = "";
+    return;
+  }
+  state.localLock = { type: "pattern", seq: seq.slice() };
+  saveLocalLock();
+  closePatternSetup();
+  renderLocalLockPanel();
+  toast("🔒 3×3 패턴을 저장했어요 — 비상 비밀번호 1004도 그대로 통해요");
+}
+function tryPatternUnlock(seq){
+  const lock = state.localLock;
+  if (!lock || lock.type !== "pattern") return;
+  const wrap = $("#pinPatWrap");
+  if (seq.length < 4){ setPinError("4개 이상 점을 이어 그려 주세요"); return; }
+  if (patternKey(seq) === patternKey(lock.seq)){ setPinError(""); applyPinUnlock(); return; }
+  setPinError("패턴이 맞지 않아요");
+  if (wrap){ wrap.classList.remove("bad"); void wrap.offsetWidth; wrap.classList.add("bad"); }
+}
+function bindPatPad(gridSel, lineSel, onDone){
+  const grid = $(gridSel), line = $(lineSel);
+  if (!grid || !line || grid.dataset.bound === "1") return;
+  grid.dataset.bound = "1";
+  const box = grid.parentElement;
+  const dots = Array.from(grid.querySelectorAll(".pat-dot"));
+  const W = 236;
+  let seq = [], drawing = false;
+  const centerOf = (i) => {
+    const br = box.getBoundingClientRect(), dr = dots[i].getBoundingClientRect();
+    if (!br.width || !br.height) return [0, 0];
+    return [((dr.left + dr.width / 2 - br.left) / br.width) * W, ((dr.top + dr.height / 2 - br.top) / br.height) * W];
+  };
+  const redraw = (px, py) => {
+    dots.forEach((d, i) => d.classList.toggle("on", seq.indexOf(i) !== -1));
+    const pts = seq.map(i => { const c = centerOf(i); return c[0].toFixed(1) + "," + c[1].toFixed(1); });
+    if (drawing && px != null && seq.length){
+      const br = box.getBoundingClientRect();
+      if (br.width && br.height)
+        pts.push((((px - br.left) / br.width) * W).toFixed(1) + "," + (((py - br.top) / br.height) * W).toFixed(1));
+    }
+    line.setAttribute("points", pts.join(" "));
+  };
+  const hitDot = (x, y) => {
+    for (let i = 0; i < dots.length; i++){
+      const r = dots[i].getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const rad = Math.max(26, r.width * 0.6);
+      if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= rad * rad) return i;
+    }
+    return -1;
+  };
+  const reset = () => {
+    seq = []; drawing = false;
+    dots.forEach(d => d.classList.remove("on"));
+    line.setAttribute("points", "");
+  };
+  box.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    try { box.setPointerCapture(e.pointerId); } catch {}
+    drawing = true; seq = [];
+    const h = hitDot(e.clientX, e.clientY);
+    if (h !== -1) seq.push(h);
+    redraw(e.clientX, e.clientY);
+  });
+  box.addEventListener("pointermove", (e) => {
+    if (!drawing) return;
+    const h = hitDot(e.clientX, e.clientY);
+    if (h !== -1 && seq.indexOf(h) === -1) seq.push(h);
+    redraw(e.clientX, e.clientY);
+  });
+  const finish = () => {
+    if (!drawing) return;
+    drawing = false;
+    redraw();
+    const out = seq.slice();
+    setTimeout(() => onDone(out), 90);
+    setTimeout(reset, 520);
+  };
+  box.addEventListener("pointerup", finish);
+  box.addEventListener("pointercancel", (e) => { if (e.pointerId != null) finish(); });
+  box.addEventListener("pointerleave", () => { if (drawing) redraw(); });
+}
+
 /* 모달 안에서 시트 주소를 저장하고 바로 비밀번호 입력으로 돌아간다 */
 function saveSheetFromModal(){
   const input = $("#pinSheetInput");
@@ -4933,6 +5212,9 @@ async function submitPin(){
   if (pinBusy || pinValue.length < 4) return;
   /* 🔑 비상 비밀번호 — 시트를 읽지 않고 곧바로 통과한다 (모바일에서 기다리지 않게) */
   if (pinValue === EMERGENCY_PIN){ applyPinUnlock(); return; }
+  /* 🔒 이 기기에 등록한 4자리 비밀번호도 바로 통과 (시트 비번과 동시에 인정) */
+  const local = state.localLock;
+  if (local && local.type === "pin" && pinValue === local.value){ applyPinUnlock(); return; }
   pinBusy = true; updatePinOk();
   const err = $("#pinErr");
   if (err) err.textContent = "확인 중…";
@@ -5004,7 +5286,7 @@ async function hardRefreshApp(){
    · 부모 비밀번호 캐시(sports.parentPin)와 이번 밤 해제 표시(sports.nightUnlock)는 뻔다 —
      비번이 파일에 적히지 않게 하고, 비번은 어차피 시트에서 다시 받아 오기 때문이다. */
 const BACKUP_APP = "sports-dashboard";
-const BACKUP_SKIP = new Set(["sports.parentPin", "sports.nightUnlock"]);
+const BACKUP_SKIP = new Set(["sports.parentPin", "sports.nightUnlock", "sports.localLock.v1"]);
 function sportsKeys(){
   const keys = [];
   try {
@@ -6629,6 +6911,7 @@ function bind(){
     state.favorites = []; saveFav();
     state.interval = 5; localStorage.setItem("sports.interval","5");
     state.liveMode = false; localStorage.setItem("sports.live","0");
+    state.localLock = null; saveLocalLock();
     setupTimer(); setupLive(); renderAll();
   };
   $("#hardRefreshBtn").onclick = hardRefreshApp;
@@ -6661,6 +6944,22 @@ function bind(){
     const input = $("#pinSheetInput");
     if (input) setTimeout(() => input.focus({preventScroll:true}), 40);
   };
+  /* 🔒 이 기기 부모님 잠금 — 4자리 비번 · 3×3 패턴 */
+  $("#localPinSave").onclick = saveLocalPin;
+  $("#localPinInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter"){ e.preventDefault(); saveLocalPin(); }
+  });
+  $("#localPatSet").onclick = openPatternSetup;
+  $("#localLockClear").onclick = clearLocalLock;
+  $("#patSetupCancel").onclick = closePatternSetup;
+  $("#patSetup").addEventListener("click", (e) => {
+    if (e.target && e.target.id === "patSetup") closePatternSetup();
+  });
+  $("#pinModeTabs").querySelectorAll("button").forEach(b => {
+    b.onclick = () => { setPinError(""); showPinMode(b.dataset.pinmode); };
+  });
+  bindPatPad("#pinPatGrid", "#pinPatLine", tryPatternUnlock);
+  bindPatPad("#patSetupGrid", "#patSetupLine", patternSetupDone);
   $("#resetPredBtn").onclick = () => {
     if (!Object.keys(state.preds).length){ alert("지울 예측 기록이 없어요."); return; }
     if (!confirm("내 승부예측 기록을 모두 지울까요? 되돌릴 수 없어요.")) return;
