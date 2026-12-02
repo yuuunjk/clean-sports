@@ -1311,7 +1311,7 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
       <div class="card tac-lock hide" id="tacLock">
         <div class="lk-ico" id="tacLockIco" aria-hidden="true">⏳</div>
         <h2 id="tacLockTitle">지금은 오늘의 공부를 마무리하는 시간이에요</h2>
-        <p class="lk-main" id="tacLockMain">남은 할 일 0개</p>
+        <p class="lk-main hide" id="tacLockMain"></p>
         <div class="lk-prog" id="tacLockProg">
           <div class="lk-bar"><i id="tacLockBar" style="width:0%"></i></div>
           <span class="lk-cnt" id="tacLockCnt">오늘의 공부 0 / 0 완료</span>
@@ -1399,7 +1399,7 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
     <!-- 설정 -->
     <section id="tab-settings" class="hide">
       <div class="panel">
-        <h3>🔄 웹앱 새로고침 <span class="verchip">v4.4.0</span></h3>
+        <h3>🔄 웹앱 새로고침 <span class="verchip">v4.4.1</span></h3>
         <p class="hint">새 버전을 받아 다시 열어요. 우리 팀·승부예측 기록은 그대로 남아요.</p>
         <button class="teambtn" id="hardRefreshBtn" style="width:100%;min-height:52px;font-size:19px">🔄 웹앱 새로고침</button>
       </div>
@@ -1484,7 +1484,7 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
   <footer>
     데이터: ESPN · K리그 · KBO · KBL · KOVO 공개 정보를 한국어로 옮겨서 보여 줘요<br>
     기사는 앱 안에서만 읽어요. 다른 사이트로 나가는 링크는 없어요.<br>
-    <span class="verline">오늘의 경기장 v4.4.0</span>
+    <span class="verline">오늘의 경기장 v4.4.1</span>
   </footer>
 </div>
 
@@ -5822,7 +5822,7 @@ function tacPaintLock(){
   if (info.reason === "night"){
     if (ico) ico.textContent = "🌙";
     if (title) title.textContent = "밤 8시 55분 이후에는 감독실이 닫혀요";
-    if (mainTxt) mainTxt.textContent = "오늘은 여기까지, 내일 다시 만나요";
+    if (mainTxt){ mainTxt.textContent = "오늘은 여기까지, 내일 다시 만나요"; mainTxt.classList.remove("hide"); }
     if (prog) prog.classList.add("hide");
     if (chips) chips.innerHTML = "";
     return;
@@ -5830,15 +5830,15 @@ function tacPaintLock(){
   if (ico) ico.textContent = "⏳";
   if (sp.state === "unknown"){
     if (title) title.textContent = "오늘의 공부 기록을 찾지 못했어요";
-    if (mainTxt) mainTxt.textContent = "";
+    if (mainTxt){ mainTxt.textContent = ""; mainTxt.classList.add("hide"); }
     if (prog) prog.classList.add("hide");
     if (chips) chips.innerHTML = "";
     return;
   }
-  const remain = Math.max(0, (sp.total || 0) - (sp.done || 0));
   if (prog) prog.classList.remove("hide");
   if (title) title.textContent = "지금은 오늘의 공부를 마무리하는 시간이에요";
-  if (mainTxt) mainTxt.textContent = `남은 할 일 ${remain}개`;
+  /* 남은 개수는 아래 진행 막대의 `오늘의 공부 N / M 완료`가 알려 주므로 따로 적지 않는다 */
+  if (mainTxt){ mainTxt.textContent = ""; mainTxt.classList.add("hide"); }
   if (bar) bar.style.width = (sp.total ? Math.round(sp.done / sp.total * 100) : 0) + "%";
   if (cnt) cnt.textContent = `오늘의 공부 ${sp.done || 0} / ${sp.total || 0} 완료`;
   if (chips){
