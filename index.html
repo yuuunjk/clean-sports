@@ -955,8 +955,10 @@
   .tac-preset.on{background:#dbeafe; border-color:#93c5fd; color:var(--blue-dark);}
 
   .tac-grid{display:grid; grid-template-columns:minmax(0,1fr) 424px; gap:16px; margin-top:16px; align-items:start;}
-  .tac-board{padding:15px 16px 14px;}
-  .tac-report{padding:15px 16px 13px;}
+  /* 경기장(왼쪽) · 선수 고르기(오른쪽) 나란히 — 위아래로 오가지 않게 (2026-12 요청) */
+  .tac-stage{display:grid; grid-template-columns:minmax(0,1fr) 392px; gap:14px; margin-top:14px; align-items:start;}
+  .tac-board{padding:14px 15px 12px;}
+  .tac-report{padding:15px 17px 14px; margin-top:14px;}
   .tac-bhead{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
   .tac-bhead h2{margin:0; font-size:20.5px; font-weight:900; letter-spacing:-.4px;}
   .tac-fitrow{display:flex; gap:5px; font-size:12.5px; font-weight:900; flex-wrap:wrap;}
@@ -967,7 +969,7 @@
 
   /* ── 경기장 · 반코트 · 다이아몬드 ───────────── */
   .tac-pitchwrap{display:flex; justify-content:center;}
-  .tac-pitch{position:relative; width:100%; max-width:560px; border-radius:18px; overflow:hidden;
+  .tac-pitch{position:relative; width:100%; max-width:470px; border-radius:18px; overflow:hidden;
     box-shadow:inset 0 0 40px rgba(0,0,0,.16), 0 6px 18px rgba(16,60,40,.18);}
   .tac-pitch.football{aspect-ratio:680/840; background:repeating-linear-gradient(90deg,#31a061 0 8.34%,#2b955a 8.34% 16.68%);}
   .tac-pitch.court{aspect-ratio:680/560; background:repeating-linear-gradient(90deg,#e3b686 0 8.34%,#dcae7d 8.34% 16.68%);}
@@ -1027,7 +1029,7 @@
   .tac-dhsel.sel{background:#5b21b6; border-color:#5b21b6; color:#fff;}
 
   /* ── 선수 고르기 ─────────────────────────── */
-  .tac-bench{margin-top:12px; padding-top:12px; border-top:2px dashed var(--line);}
+  .tac-bench{padding:14px 15px 13px; position:sticky; top:10px;}
   .tac-benchhead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
   .tac-bh-title{font-size:15px; font-weight:900;}
   .tac-bh-hint{font-size:12.5px; font-weight:800; color:#7788a6; background:#f4f8ff; border-radius:999px; padding:4px 10px;}
@@ -1066,6 +1068,57 @@
     padding:0 15px; min-height:44px; font-size:14.5px; font-weight:900; white-space:nowrap;}
   .tac-btn-add:active{transform:scale(.97);}
   .tac-cnote{margin:8px 2px 0; font-size:12px; font-weight:700; color:#8298b8; line-height:1.45;}
+  /* 내가 넣은 선수 — 기기에 남겨 두고 지울 수도 있다 */
+  .tac-mine{margin-top:9px;}
+  .tac-minehead{display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:900; color:#5d7392; margin-bottom:6px;}
+  .tac-minehead b{color:var(--blue-dark);}
+  .tac-minechips{display:flex; gap:6px; flex-wrap:wrap;}
+  .tac-minechip{display:inline-flex; align-items:center; gap:5px; background:#fff; border:2px solid #dbe7fb;
+    border-radius:999px; padding:2px 4px 2px 10px; font-size:12.5px; font-weight:900; color:#33415f;}
+  .tac-minechip small{font-size:10.5px; font-weight:800; color:#8298b8;}
+  .tac-minechip button{border:0; background:#eef4fd; color:#7a8aa8; border-radius:999px; width:22px; height:22px;
+    font-size:12px; font-weight:900; display:grid; place-items:center;}
+  .tac-minechip button:active{background:#ffe2e2; color:#b91c1c;}
+
+  /* ── 포메이션 직접 입력 ─────────────────────────── */
+  .tac-form{display:flex; align-items:center; gap:6px; flex:1 1 auto; min-width:0;}
+  .tac-form input{width:auto; flex:1 1 104px; min-width:0; min-height:38px; border:2px dashed #c7dcfa; background:#fff; border-radius:999px;
+    padding:0 12px; font-size:14px; font-weight:900; color:var(--ink); outline:none; letter-spacing:.06em;}
+  .tac-form input::placeholder{color:#a8b8d2; font-weight:800; letter-spacing:0;}
+  .tac-form input:focus{border-color:#93c5fd; box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+  .tac-form button{background:#fff; border:2px solid #c7dcfa; color:var(--blue-dark); border-radius:999px;
+    min-height:38px; padding:0 12px; font-size:13.5px; font-weight:900;}
+  .tac-form button:active{transform:scale(.97); background:#eaf3ff;}
+  .tac-formerr{font-size:12px; font-weight:800; color:#b91c1c; margin:6px 2px 0;}
+
+  /* ── 저장한 배치 (종목별 5칸) ─────────────────────────── */
+  .tac-slots{margin-top:12px; padding:14px 16px;}
+  .tac-slotshead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:9px;}
+  .tac-slotshead b{font-size:15.5px; font-weight:900;}
+  .tac-slotshead .sport{font-size:12px; font-weight:900; color:var(--blue-dark); background:#dbeafe;
+    border-radius:999px; padding:2px 9px;}
+  .tac-slotshead .grow{flex:1 1 auto;}
+  .tac-slotadd{background:var(--blue); border:2px solid var(--blue); color:#fff; border-radius:999px;
+    min-height:40px; padding:0 14px; font-size:14px; font-weight:900;}
+  .tac-slotadd:active{transform:scale(.97);}
+  .tac-slotsclose{background:#fff; border:2px solid var(--line); color:var(--sub); border-radius:999px;
+    min-height:40px; padding:0 13px; font-size:13.5px; font-weight:900;}
+  .tac-slotlist{display:grid; gap:7px;}
+  .tac-slotrow{display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:14px;
+    background:#fbfdff; border:2px solid #eef4fd; flex-wrap:wrap;}
+  .tac-slotrow.on{border-color:#93c5fd; background:#f2f8ff;}
+  .tac-slotrow .no{flex:none; width:24px; height:24px; border-radius:8px; background:#dbeafe; color:var(--blue-dark);
+    font-size:12.5px; font-weight:900; display:grid; place-items:center;}
+  .tac-slotrow .meta{flex:1 1 150px; min-width:0;}
+  .tac-slotrow .nmz{display:block; font-size:14px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tac-slotrow .sub{display:block; font-size:11.5px; font-weight:800; color:#8298b8; margin-top:1px;}
+  .tac-slotrow.empty .nmz{color:#9cb0cd;}
+  .tac-slotrow button{border-radius:999px; min-height:34px; padding:0 11px; font-size:12.5px; font-weight:900; white-space:nowrap;}
+  .tac-slotrow .go{background:#eaf3ff; border:2px solid #bfdbfe; color:var(--blue-dark);}
+  .tac-slotrow .over{background:#fff; border:2px solid var(--line); color:var(--sub);}
+  .tac-slotrow .del{background:#fff; border:2px solid #ffd9d9; color:#b91c1c;}
+  .tac-slotrow button:active{transform:scale(.97);}
+  .tac-slotnote{margin:9px 2px 0; font-size:12px; font-weight:700; color:#8298b8; line-height:1.45;}
 
   /* ── 전략 분석 리포트 ─────────────────────── */
   .tac-reptop{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;}
@@ -1105,6 +1158,32 @@
   .tac-points li b{font-weight:900; color:#16213e;}
   .tac-note{margin:11px 0 0; padding-top:9px; border-top:1px dashed var(--line);
     font-size:11.5px; font-weight:700; color:#8298b8; line-height:1.45;}
+  /* 전력 분석 — 경기장·선수 고르기 아래에 넓게, 세 칸으로 읽기 좋게 */
+  .tac-repgrid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1.15fr); gap:16px; margin-top:12px; align-items:start;}
+  .tac-repcol{min-width:0;}
+  .tac-repcol .tac-reph:first-child{margin-top:0;}
+  .tac-report .tac-meters{grid-template-columns:1fr; margin-top:0;}
+  .tac-report .tac-badge{font-size:20.5px; padding:14px 16px;}
+  .tac-report .tac-badge-sub{margin-bottom:0;}
+  /* 넓은 화면에서는 선수를 바둑판으로 — 옆으로 밀지 않아도 한눈에 보인다 */
+  @media (min-width:980px){
+    .tac-bench .tac-row{display:grid; grid-template-columns:repeat(auto-fill,minmax(80px,1fr)); gap:8px;
+      max-height:438px; overflow-y:auto; overflow-x:hidden; padding:2px 6px 6px 2px;}
+    .tac-bench .tac-row .tac-chip{width:100%; min-height:92px;}
+  }
+
+  @media (max-width:1079px){
+    .tac-stage{grid-template-columns:minmax(0,1fr) 340px;}
+  }
+  @media (max-width:979px){
+    .tac-stage{grid-template-columns:1fr;}
+    .tac-bench{position:static;}
+    .tac-pitch{max-width:420px;}
+    .tac-repgrid{grid-template-columns:1fr; gap:12px;}
+    .tac-form{width:100%; flex:1 1 100%; margin-top:4px;}
+    .tac-form input{flex:1 1 auto; width:auto; font-size:15px;}
+    .tac-cbrow.presets{gap:6px;}
+  }
 
   /* ── 잠금 화면 (오늘의 공부를 마치면 열림 · 부모 비밀번호 · 밤 8시 55분에 닫힘) ── */
   .tac-lock{display:flex; flex-direction:column; align-items:center; text-align:center;
@@ -1332,16 +1411,35 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
             </div>
             <div class="tac-actions">
               <button class="tac-btn-team" type="button" id="tacLoadTeam">⭐ 우리 팀 불러오기</button>
+              <button class="tac-btn-team" type="button" id="tacOpenSlots">💾 저장한 배치</button>
               <button class="tac-btn-reset" type="button" id="tacReset">↺ 초기화</button>
             </div>
           </div>
           <div class="tac-cbrow presets">
             <span class="tac-plabel" id="tacPresetLabel">포메이션</span>
             <div class="tac-presets" id="tacPresets"></div>
+            <div class="tac-form" id="tacFormBox">
+              <input id="tacFormInput" type="text" inputmode="numeric" maxlength="16"
+                     autocomplete="off" placeholder="직접 4-1-4-1" aria-label="축구 포메이션 직접 입력 (예: 4-1-4-1)">
+              <button type="button" id="tacFormGo">넣기</button>
+            </div>
           </div>
+          <p class="tac-formerr hide" id="tacFormErr" role="status" aria-live="polite"></p>
         </section>
 
-        <div class="tac-grid">
+        <!-- 저장한 배치 — 종목마다 5칸 -->
+        <section class="card tac-slots hide" id="tacSlotsPanel">
+          <div class="tac-slotshead">
+            <b>💾 저장한 배치</b><span class="sport" id="tacSlotsSport">축구</span>
+            <span class="grow"></span>
+            <button class="tac-slotadd" type="button" id="tacSlotAdd">＋ 지금 배치 저장</button>
+            <button class="tac-slotsclose" type="button" id="tacSlotsClose">닫기</button>
+          </div>
+          <div class="tac-slotlist" id="tacSlotList"></div>
+          <p class="tac-slotnote">칸은 다섯 개예요. <b>지금 배치 저장</b>을 누르면 빈 칸에 들어가고, 칸이 다 차면 가장 오래된 칸을 바꿔요. 불러온 뒤 선수를 바꾸고 다시 저장하면 수정돼요.</p>
+        </section>
+
+        <div class="tac-stage">
           <!-- 감독실 작전판 -->
           <section class="card tac-board">
             <div class="tac-bhead">
@@ -1360,8 +1458,10 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
               <span><i class="warn"></i>포지션 주의</span>
             </div>
             <div id="tacBat"></div>
+          </section>
 
-            <div class="tac-bench">
+          <!-- 선수 고르기 -->
+          <section class="card tac-bench">
               <div class="tac-benchhead">
                 <span class="tac-bh-title">👟 선수 고르기</span>
                 <span class="tac-bh-hint" id="tacHint">자리를 먼저 누르고, 선수를 눌러요</span>
@@ -1385,21 +1485,25 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
                   <select class="tac-in" id="tacCPos" aria-label="직접 입력 포지션"></select>
                   <button class="tac-btn-add" id="tacCAdd" type="button">넣기</button>
                 </div>
-                <p class="tac-cnote">이름과 포지션만 넣으면 돼요. 은퇴한 레전드나 명단에 없는 선수도 자리에 놓을 수 있어요.</p>
+                <p class="tac-cnote">이름과 포지션만 넣으면 돼요. 은퇴한 레전드나 명단에 없는 선수도 자리에 놓을 수 있어요.<br>
+                  여기서 넣은 선수는 <b>이 기기에 남아서</b> 다음에 또 검색해 쓸 수 있어요.</p>
+                <div class="tac-mine hide" id="tacMine">
+                  <div class="tac-minehead">📌 내가 넣은 선수 <b id="tacMineCount">0</b>명 <span style="font-weight:700;color:#9cb0cd">— ✕ 를 누르면 지워져요</span></div>
+                  <div class="tac-minechips" id="tacMineChips"></div>
+                </div>
               </details>
-            </div>
           </section>
-
-          <!-- 전략 분석 -->
-          <aside class="card tac-report" id="tacReport"></aside>
         </div>
+
+        <!-- 전략 분석 — 경기장·선수 고르기 아래에 -->
+        <aside class="card tac-report" id="tacReport"></aside>
       </div>
     </section>
 
     <!-- 설정 -->
     <section id="tab-settings" class="hide">
       <div class="panel">
-        <h3>🔄 웹앱 새로고침 <span class="verchip">v4.4.1</span></h3>
+        <h3>🔄 웹앱 새로고침 <span class="verchip">v4.5.0</span></h3>
         <p class="hint">새 버전을 받아 다시 열어요. 우리 팀·승부예측 기록은 그대로 남아요.</p>
         <button class="teambtn" id="hardRefreshBtn" style="width:100%;min-height:52px;font-size:19px">🔄 웹앱 새로고침</button>
       </div>
@@ -1484,7 +1588,7 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
   <footer>
     데이터: ESPN · K리그 · KBO · KBL · KOVO 공개 정보를 한국어로 옮겨서 보여 줘요<br>
     기사는 앱 안에서만 읽어요. 다른 사이트로 나가는 링크는 없어요.<br>
-    <span class="verline">오늘의 경기장 v4.4.1</span>
+    <span class="verline">오늘의 경기장 v4.5.0</span>
   </footer>
 </div>
 
@@ -5376,12 +5480,18 @@ function restoreSports(file){
    ========================================================= */
 const TAC_KEY = "sports.tactics.v1";          // 라인업 저장 (이 기기)
 const TAC_OPEN_KEY = "sports.tacticsOpen";    // 부모님이 열어 준 날 (YYYY-MM-DD)
+const TAC_SLOTS_KEY = "sports.tactics.slots.v1";   // 저장한 배치 (종목마다 5칸)
+const TAC_CUSTOM_KEY = "sports.tactics.custom.v1";  // 직접 입력한 선수 (종목별, 기기에 남긴다)
 const TAC_STUDY_KEY = "lukaPokemonDashboard.v1";   // 루틴 앱의 공부 기록 (같은 주소라 읽힌다)
 
 const tac = {
   sport: "축구",
   preset: {축구:"433", 농구:"big", 야구:"balance"},
+  form: {축구:"", 농구:"", 야구:""},        // 직접 입력한 포메이션 (4-1-4-1 등)
   lineup: {축구:{}, 농구:{}, 야구:{}},
+  custom: {축구:[], 농구:[], 야구:[]},        // 직접 입력한 선수 (기기 저장)
+  slots: {축구:[], 농구:[], 야구:[]},         // 저장한 배치 (최대 5칸)
+  slotsOpen: false,
   sel: null,
   filter: {축구:"전체", 농구:"전체", 야구:"전체"},
   q: "",
@@ -5513,13 +5623,32 @@ const TAC_SPORTS = {
         {id:"LF", x:23, y:35, role:"LF", line:"OF",  label:"LF"},
         {id:"CF", x:50, y:22, role:"CF", line:"OF",  label:"CF"},
         {id:"RF", x:77, y:35, role:"RF", line:"OF",  label:"RF"}
+      ]},
+      /* 투수 집중형 — 선발·중간 계투 두 명·셋업·마무리 + 포수 */
+      {id:"pitching", name:"투수 집중형", slots:[
+        {id:"SP", x:50, y:62, role:"SP", line:"P", label:"SP"},
+        {id:"RP1", x:14, y:72, role:"RP", line:"P", label:"RP"},
+        {id:"RP2", x:14, y:52, role:"RP", line:"P", label:"RP"},
+        {id:"SU", x:86, y:72, role:"SU", line:"P", label:"SU"},
+        {id:"CP", x:86, y:52, role:"CP", line:"P", label:"CP"},
+        {id:"C",  x:50, y:88, role:"C",  line:"C", label:"C"}
+      ], meters:[
+        {label:"선발 이닝",  color:"linear-gradient(90deg,#60a5fa,#2563eb)", ai:0, w:{P:.35, C:.05}, wr:{SP:1}},
+        {label:"중간·셋업",  color:"linear-gradient(90deg,#6ee7b7,#10b981)", ai:1, w:{P:.35}, wr:{RP:1, SU:1.1}},
+        {label:"구위·탈삼진", color:"linear-gradient(90deg,#67e8f9,#0ea5e9)", ai:2, w:{P:.5}, wr:{SP:.9, RP:1, SU:1, CP:1.2}},
+        {label:"마무리·위기", color:"linear-gradient(90deg,#fcd34d,#f59e0b)", ai:3, w:{P:.4, C:.2}, wr:{SU:.9, CP:1.3}}
       ]}
     ]
   }
 };
 
 /* 야구는 수비 자리 9개 + 지명타자(DH) 한 자리를 따로 둔다 */
-const TAC_DH_SLOT = {id:"DH", role:"DH", line:"DH", label:"DH"};
+const TAC_DH_SLOT = {id:"DH", role:"DH", line:"DH", label:"DH", x:76, y:88};
+/* 일반 타선에서도 불펜 두 자리(중간 계투·마무리)를 고를 수 있게 — 기록 계산에서는 뺄다 */
+const TAC_BULLPEN_SLOTS = [
+  {id:"RP", role:"RP", line:"P", label:"RP", x:13, y:68, extra:true},
+  {id:"CP", role:"CP", line:"P", label:"CP", x:87, y:68, extra:true},
+];
 
 /* 기본(스타) 라인업 — 명단에 있는 선수로 채운다. 없으면 그 자리는 비워 둔다. */
 const TAC_STARS = {
@@ -5537,7 +5666,8 @@ const TAC_ROLE_LABEL = {
   축구:{GK:"골키퍼", CB:"센터백", LB:"왼쪽 수비", RB:"오른쪽 수비", DM:"수비형 미드필더",
         CM:"중앙 미드필더", AM:"공격형 미드필더", LW:"왼쪽 윙", ST:"스트라이커", RW:"오른쪽 윙"},
   농구:{PG:"포인트 가드", SG:"슈팅 가드", SF:"스몰 포워드", PF:"파워 포워드", C:"센터"},
-  야구:{P:"투수", C:"포수", "1B":"1루수", "2B":"2루수", "3B":"3루수", SS:"유격수",
+  야구:{SP:"선발 투수", RP:"중간 계투", SU:"셋업맨", CP:"마무리 투수", P:"투수", C:"포수",
+        "1B":"1루수", "2B":"2루수", "3B":"3루수", SS:"유격수",
         LF:"좌익수", CF:"중견수", RF:"우익수", DH:"지명타자"}
 };
 const TAC_ROLE_DEFAULT = {축구:"ST", 농구:"SF", 야구:"DH"};
@@ -5545,7 +5675,8 @@ const TAC_ROLE_POS = {
   축구:{GK:"골키퍼 (GK)", CB:"수비수 (센터백)", LB:"수비수 (LB)", RB:"수비수 (RB)", DM:"수비형 미드필더 (DM)",
         CM:"중앙 미드필더 (CM)", AM:"공격형 미드필더 (AM)", LW:"공격수 (LW)", ST:"스트라이커 (ST)", RW:"공격수 (RW)"},
   농구:{PG:"포인트 가드 (PG)", SG:"슈팅 가드 (SG)", SF:"스몰 포워드 (SF)", PF:"파워 포워드 (PF)", C:"센터 (C)"},
-  야구:{P:"투수 (P)", C:"포수 (C)", "1B":"1루수 (1B)", "2B":"2루수 (2B)", "3B":"3루수 (3B)", SS:"유격수 (SS)",
+  야구:{SP:"선발 투수 (SP)", RP:"중간 계투 (RP)", SU:"셋업맨 (SU)", CP:"마무리 투수 (CP)", P:"투수 (P)",
+        C:"포수 (C)", "1B":"1루수 (1B)", "2B":"2루수 (2B)", "3B":"3루수 (3B)", SS:"유격수 (SS)",
         LF:"좌익수 (LF)", CF:"중견수 (CF)", RF:"우익수 (RF)", DH:"지명타자 (DH)"}
 };
 const TAC_FILTERS = {
@@ -5573,6 +5704,7 @@ const TAC_ATTR = {
   },
   야구:{
     byLine:{P:[.25,.32,.25,.90], C:[.72,.60,.35,.95], INF:[.88,.80,.84,.86], OF:[.80,.78,.92,.88], DH:[1,.86,.70,.30]},
+    byRole:{SP:[.86,.90,.86,.88], RP:[.70,.78,.86,.74], SU:[.74,.84,.90,.80], CP:[.80,.82,.95,.90]},
     adj:{P:[0,0,0,0], C:[0,0,0,0], "1B":[.05,-.02,-.05,0], "2B":[-.02,.02,.02,.02],
          "3B":[.05,0,0,0], SS:[-.03,.03,.03,.04], LF:[0,0,.02,0], CF:[-.02,0,.05,.04],
          RF:[.02,0,0,0], DH:[0,0,0,0]}
@@ -5594,7 +5726,7 @@ function tacOverall(e){
 }
 function tacAttrs(sport, line, role, ov){
   const pack = TAC_ATTR[sport] || TAC_ATTR.축구;
-  const base = pack.byLine[line] || [.8,.8,.8,.8];
+  const base = (pack.byRole && role && pack.byRole[role]) || pack.byLine[line] || [.8,.8,.8,.8];
   const adj = pack.adj[role] || [0,0,0,0];
   return base.map((f, i) => Math.max(5, Math.min(99, Math.round(ov * (f + adj[i])))));
 }
@@ -5638,7 +5770,12 @@ function tacPosBaseball(raw){
   const t = String(raw || "");
   if (/지명타자|\bDH\b/i.test(t)) return {line:"DH", roles:["DH"], label:"지명타자"};
   if (/포수|^C$/i.test(t.trim())) return {line:"C", roles:["C"], label:"포수"};
-  if (/투수|^P$/i.test(t.trim())) return {line:"P", roles:["P"], label:"투수"};
+  /* 투수 역할을 일반 투수보다 먼저 본다 — '선발투수'가 그냥 '투수'로 떨어지지 않게 */
+  if (/선발|^SP$/i.test(t)) return {line:"P", roles:["SP","P"], label:"선발 투수"};
+  if (/마무리|클로저|^CP$/i.test(t)) return {line:"P", roles:["CP","P"], label:"마무리 투수"};
+  if (/셋업|홀드|^SU$/i.test(t)) return {line:"P", roles:["SU","RP","P"], label:"셋업맨"};
+  if (/중간\s*계투|불펜|계투|구원|^RP$/i.test(t)) return {line:"P", roles:["RP","SU","P"], label:"중간 계투"};
+  if (/투수|^P$/i.test(t)) return {line:"P", roles:["P","SP","RP","CP","SU"], label:"투수"};
   if (/1루수|\b1B\b/i.test(t)) return {line:"INF", roles:["1B"], label:"1루수"};
   if (/2루수|\b2B\b/i.test(t)) return {line:"INF", roles:["2B"], label:"2루수"};
   if (/3루수|\b3B\b/i.test(t)) return {line:"INF", roles:["3B"], label:"3루수"};
@@ -5699,7 +5836,12 @@ function tacLoadSaved(){
     for (const sp of ["축구","농구","야구"]){
       const d = raw[sp];
       if (!d || typeof d !== "object") continue;
-      if (d.preset && TAC_SPORTS[sp].presets.some(p => p.id === d.preset)) tac.preset[sp] = d.preset;
+      if (typeof d.form === "string" && d.form) tac.form[sp] = d.form;
+      if (d.preset){
+        const known = TAC_SPORTS[sp].presets.some(p => p.id === d.preset)
+          || (d.preset === "custom" && sp === "축구" && tac.form.축구);
+        if (known) tac.preset[sp] = d.preset;
+      }
       if (d.lineup && typeof d.lineup === "object"){
         const out = {};
         for (const k of Object.keys(d.lineup)){
@@ -5710,17 +5852,147 @@ function tacLoadSaved(){
       }
     }
   } catch {}
+  tacLoadCustom();
+  tacLoadSlots();
 }
 let tacSaveTimer = null;
 function tacSave(){
   clearTimeout(tacSaveTimer);
   tacSaveTimer = setTimeout(() => {
     try { localStorage.setItem(TAC_KEY, JSON.stringify({
-      축구:{preset:tac.preset.축구, lineup:tac.lineup.축구},
-      농구:{preset:tac.preset.농구, lineup:tac.lineup.농구},
-      야구:{preset:tac.preset.야구, lineup:tac.lineup.야구},
+      축구:{preset:tac.preset.축구, form:tac.form.축구, lineup:tac.lineup.축구},
+      농구:{preset:tac.preset.농구, form:tac.form.농구, lineup:tac.lineup.농구},
+      야구:{preset:tac.preset.야구, form:tac.form.야구, lineup:tac.lineup.야구},
     })); } catch {}
   }, 250);
+}
+
+/* ── 직접 입력한 선수 — 기기에 남긴다 (2026-12 요청) ───────────
+   예전에는 자리 하나에만 들어가고 초기화하면 사라졌다. 이제는 종목별 명단에
+   쌓아 두고, 선수 고르기에서 다시 찾아 쓸 수 있다. ✕ 로 지울 수 있다. */
+function tacLoadCustom(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(TAC_CUSTOM_KEY) || "null");
+    if (!raw || typeof raw !== "object") return;
+    for (const sp of ["축구","농구","야구"]){
+      const list = raw[sp];
+      if (!Array.isArray(list)) continue;
+      tac.custom[sp] = list.filter(e => e && typeof e === "object" && e.n)
+        .map(e => ({ ...e, s: sp, custom:true, t: e.t || "직접 입력" }));
+    }
+  } catch {}
+}
+function tacSaveCustom(){
+  try {
+    localStorage.setItem(TAC_CUSTOM_KEY, JSON.stringify({
+      축구:tac.custom.축구, 농구:tac.custom.농구, 야구:tac.custom.야구,
+    }));
+  } catch {}
+}
+function tacCustomAdd(entry){
+  const sp = entry.s || tac.sport;
+  const list = tac.custom[sp] || (tac.custom[sp] = []);
+  const key = tacEntryId(entry);
+  if (!list.some(e => tacEntryId(e) === key)) list.push(entry);
+  tacSaveCustom();
+  tacApplyCustomToPool(sp);
+}
+function tacCustomRemove(id){
+  const sp = tac.sport;
+  tac.custom[sp] = (tac.custom[sp] || []).filter(e => tacEntryId(e) !== id);
+  tacSaveCustom();
+  tacApplyCustomToPool(sp);
+  tacRenderAll();
+  toast("내가 넣은 선수를 지웠어요");
+}
+/* 명단 뒤에 내 선수를 붙인다(같은 선수는 한 번만) */
+function tacApplyCustomToPool(sp){
+  if (!tac.loaded) return;
+  const base = (tac.bySport[sp] || []).filter(e => !e.custom);
+  const mine = (tac.custom[sp] || []).slice();
+  const seen = new Set(base.map(e => tacEntryId(e)));
+  tac.bySport[sp] = mine.filter(e => !seen.has(tacEntryId(e))).concat(base);
+}
+
+/* ── 저장한 배치 — 종목마다 5칸 (2026-12 요청) ───────────────
+   지금 배치(포메이션·자리·선수)를 통째로 담아 두고, 불러와서 고친 뒤 다시 저장한다. */
+const TAC_SLOT_MAX = 5;
+function tacLoadSlots(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(TAC_SLOTS_KEY) || "null");
+    if (!raw || typeof raw !== "object") return;
+    for (const sp of ["축구","농구","야구"]){
+      const list = raw[sp];
+      if (!Array.isArray(list)) continue;
+      tac.slots[sp] = list.filter(x => x && typeof x === "object" && x.lineup)
+        .slice(0, TAC_SLOT_MAX).map(x => ({
+          name: String(x.name || ""), preset: String(x.preset || ""), form: String(x.form || ""),
+          lineup: x.lineup, at: Number(x.at) || 0,
+        }));
+    }
+  } catch {}
+}
+function tacSaveSlots(){
+  try {
+    localStorage.setItem(TAC_SLOTS_KEY, JSON.stringify({
+      축구:tac.slots.축구, 농구:tac.slots.농구, 야구:tac.slots.야구,
+    }));
+  } catch {}
+}
+function tacSlotLabel(){
+  const P = tacCurPreset();
+  return P ? P.name : "";
+}
+function tacLineupCount(lineup){ return Object.keys(lineup || {}).filter(k => lineup[k]).length; }
+function tacSaveSlotTo(index){
+  const sp = tac.sport;
+  const list = tac.slots[sp] || (tac.slots[sp] = []);
+  const d = new Date();
+  const stamp = `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  const slot = {
+    name: tacSlotLabel(), preset: tac.preset[sp], form: tac.form[sp] || "",
+    lineup: JSON.parse(JSON.stringify(tac.lineup[sp] || {})), at: Date.now(),
+  };
+  const n = tacLineupCount(slot.lineup);
+  if (!n){ toast("자리에 선수가 없어요 — 먼저 배치를 만들어 주세요 🙂"); return; }
+  let i = (typeof index === "number" && index >= 0) ? index : list.findIndex(x => !x || !x.lineup);
+  if (i < 0 || i >= TAC_SLOT_MAX){
+    /* 칸이 다 찼으면 가장 오래전에 저장한 칸을 바꾼다 */
+    i = 0;
+    list.forEach((x, k) => { if ((x.at || 0) < (list[i].at || 0)) i = k; });
+  }
+  list[i] = slot;
+  tac.slots[sp] = list.slice(0, TAC_SLOT_MAX);
+  tacSaveSlots();
+  tacRenderSlots();
+  toast(`💾 ${i+1}번 칸에 저장했어요 (${slot.name} · ${n}명)`);
+}
+function tacLoadSlot(index){
+  const sp = tac.sport;
+  const slot = (tac.slots[sp] || [])[index];
+  if (!slot) return;
+  tac.lineup[sp] = {};
+  for (const k of Object.keys(slot.lineup || {})){
+    const e = slot.lineup[k];
+    if (e && typeof e === "object" && e.n) tac.lineup[sp][k] = e;
+  }
+  if (sp === "축구" && slot.preset === "custom" && slot.form) tac.form.축구 = slot.form;
+  const known = TAC_SPORTS[sp].presets.some(p => p.id === slot.preset)
+    || (slot.preset === "custom" && sp === "축구" && slot.form);
+  tac.preset[sp] = known ? slot.preset : TAC_SPORTS[sp].presets[0].id;
+  tac.sel = null;
+  tacSave(); tacRenderAll();
+  toast(`📂 ${index+1}번 배치를 불러왔어요 — 고친 뒤 다시 저장할 수 있어요`);
+}
+function tacDeleteSlot(index){
+  const sp = tac.sport;
+  const list = tac.slots[sp] || [];
+  if (!list[index]) return;
+  list.splice(index, 1);
+  tac.slots[sp] = list;
+  tacSaveSlots();
+  tacRenderSlots();
+  toast("저장한 배치를 지웠어요");
 }
 
 /* ── 오늘의 공부 · 잠금 ─────────────────────────────────────
@@ -5863,8 +6135,10 @@ async function tacEnsureLoad(){
     const score = (e) => (e.h ? 8 : 0) + (e.k ? 4 : 0) + Math.round((TAC_TIER[e.l] || 70) / 10)
       + (/[가-힣]/.test(String(e.n || "")) ? 6 : 0);      // 한글 이름을 먼저 보여 준다
     for (const sp of ["축구","농구","야구"]) by[sp].sort((a, b) => score(b) - score(a));
+    /* 직접 입력한 선수는 내 명단으로 — 검색에서 늘 맨 앞에 보이게 한다 */
     tac.bySport = by;
     tac.loaded = true;
+    for (const sp of ["축구","농구","야구"]) tacApplyCustomToPool(sp);
   } catch {
     tac.err = "선수 명단을 불러오지 못했어요.";
   }
@@ -5901,14 +6175,87 @@ function tacApplyStarsIfEmpty(){
 function tacCurSport(){ return TAC_SPORTS[tac.sport]; }
 function tacCurPreset(){
   const S = tacCurSport();
-  return S.presets.find(p => p.id === tac.preset[tac.sport]) || S.presets[0];
+  const list = tacPresetsOf(S);
+  return list.find(p => p.id === tac.preset[tac.sport]) || list[0];
+}
+/* 종목의 포메이션 묶음 — 축구는 직접 입력한 포메이션을 이어 붙인다 */
+function tacPresetsOf(S){
+  const out = S.presets.slice();
+  const custom = tacCustomPreset();
+  if (custom) out.push(custom);
+  return out;
 }
 function tacSlots(){ return tacCurPreset().slots; }
 function tacLineup(){ return tac.lineup[tac.sport]; }
-function tacAllSlots(){ return tac.sport === "야구" ? tacSlots().concat([TAC_DH_SLOT]) : tacSlots(); }
+function tacAllSlots(){
+  const base = tacSlots();
+  if (tac.sport !== "야구") return base;
+  if (tacCurPreset().id === "pitching") return base;     // 이미 투수 자리로만 짜여 있다
+  return base.concat([TAC_DH_SLOT], TAC_BULLPEN_SLOTS);
+}
 function tacSlotById(id){ return tacAllSlots().find(s => s.id === id) || null; }
 function tacPlayerAt(id){ return tacP(tacLineup()[id]); }
 function tacPlacedCount(){ return Object.keys(tacLineup()).filter(k => tacLineup()[k]).length; }
+
+/* ── 축구 포메이션 직접 입력 (4-1-4-1, 3-4-2-1 …) ───────────────
+   숫자 묶음의 합이 10(필드 플레이어)이어야 하고, 골키퍼는 따로 둔다. */
+const TAC_LINE_ROLES = {
+  DF:{2:["CB","CB"], 3:["CB","CB","CB"], 4:["LB","CB","CB","RB"], 5:["LB","CB","CB","CB","RB"], 6:["LB","CB","CB","CB","CB","RB"]},
+  MF:{1:["DM"], 2:["DM","DM"], 3:["CM","CM","CM"], 4:["LW","CM","CM","RW"], 5:["LW","CM","CM","CM","RW"], 6:["LW","CM","CM","CM","CM","RW"]},
+  AM:{1:["AM"], 2:["AM","AM"], 3:["LW","AM","RW"], 4:["LW","AM","AM","RW"], 5:["LW","AM","AM","AM","RW"]},
+  FW:{1:["ST"], 2:["ST","ST"], 3:["LW","ST","RW"], 4:["LW","ST","ST","RW"], 5:["LW","ST","ST","ST","RW"]}
+};
+function tacParseFormation(raw){
+  const text = String(raw || "").trim();
+  const nums = text.split(/[-\s.,·／\/]+/).filter(Boolean);
+  if (nums.length < 2 || nums.length > 5) return {err:"숫자 2~5묶음으로 적어 주세요 (예: 4-3-3)"};
+  if (!nums.every(n => /^\d$/.test(n))) return {err:"한 자리 숫자만 써 주세요 (예: 4-1-4-1)"};
+  const rows = nums.map(Number);
+  const sum = rows.reduce((a, b) => a + b, 0);
+  if (sum !== 10) return {err:`필드 플레이어가 ${sum}명이에요 — 10명이 되게 적어 주세요`};
+  if (rows.some(n => n < 1)) return {err:"0명인 줄은 넣을 수 없어요"};
+  const n = rows.length;
+  const ys = n === 2 ? [72, 30] : n === 3 ? [76, 50, 24] : n === 4 ? [77, 60, 42, 24] : [78, 64, 50, 36, 22];
+  const slots = [{id:"GK", x:50, y:91, role:"GK", line:"GK", label:"GK"}];
+  rows.forEach((count, i) => {
+    const row = i === 0 ? "DF" : i === n - 1 ? "FW" : (n === 3 ? "MF" : (i === n - 2 ? "AM" : "MF"));
+    const line = row === "DF" ? "DF" : row === "FW" ? "FW" : "MF";    // 기록 미터는 DF·MF·FW 세 줄로 센다
+    const roleSet = (TAC_LINE_ROLES[row] || TAC_LINE_ROLES.MF)[count] || null;
+    const roles = roleSet || Array.from({length:count}, () => (row === "FW" ? "ST" : row === "DF" ? "CB" : "CM"));
+    const gap = count === 1 ? 0 : Math.min(76 / (count - 1), 26);
+    const start = 50 - gap * (count - 1) / 2;
+    for (let k = 0; k < count; k++){
+      const role = roles[k] || "CM";
+      const label = (row === "FW" || row === "DF") ? role : (row === "AM" && role !== "LW" && role !== "RW" ? "AM" : role);
+      slots.push({id:`${row}${i+1}_${k+1}`, x: +(start + gap * k).toFixed(1), y: ys[i], role, line, label});
+    }
+  });
+  return {name: rows.join("-"), slots};
+}
+function tacCustomPreset(){
+  if (tac.sport !== "축구") return null;
+  const raw = tac.form.축구;
+  if (!raw) return null;
+  const parsed = tacParseFormation(raw);
+  if (parsed.err) return null;
+  return {id:"custom", name:parsed.name, custom:true, slots:parsed.slots};
+}
+function tacApplyFormation(raw){
+  const parsed = tacParseFormation(raw);
+  const err = $("#tacFormErr");
+  if (parsed.err){
+    if (err){ err.textContent = parsed.err; err.classList.remove("hide"); }
+    return false;
+  }
+  if (err){ err.textContent = ""; err.classList.add("hide"); }
+  tac.form.축구 = parsed.name;
+  tac.preset.축구 = "custom";
+  tac.sel = null;
+  tacRefillForPreset();
+  tacSave(); tacRenderAll();
+  toast(`✍️ ${parsed.name} 포메이션으로 자리를 만들었어요`);
+  return true;
+}
 
 /* ── 적합도 ───────────────────────────────────────────────── */
 function tacFit(p, slot){
@@ -5945,17 +6292,19 @@ function tacFit(p, slot){
 }
 
 /* ── 미터 계산 ────────────────────────────────────────────── */
+function tacMeters(){ const P = tacCurPreset(); return (P && P.meters) || tacCurSport().meters; }
 function tacMeterValues(){
-  const S = tacCurSport();
-  const slots = tacAllSlots();
+  const meters = tacMeters();
+  const slots = tacAllSlots().filter(s => !s.extra);   // 불펜 여분 자리는 기록 계산에서 뺀다
   const L = tacLineup();
-  const out = S.meters.map((m, i) => {
+  const out = meters.map((m, i) => {
+    const ai = (m.ai == null ? i : m.ai);
     let sum = 0, wsum = 0;
     slots.forEach(s => {
-      const w = m.w[s.line] || 0;
+      const w = (m.wr && m.wr[s.role] != null) ? m.wr[s.role] : (m.w[s.line] || 0);
       const p = tacP(L[s.id]);
       if (!p || w <= 0) return;
-      sum += (p.a[i] || 0) * w; wsum += w;
+      sum += (p.a[ai] || 0) * w; wsum += w;
     });
     const raw = wsum ? sum / wsum : 0;
     return {label:m.label, color:m.color, w:m.w, val: raw ? Math.min(99, Math.round(raw * 1.06 + 2)) : 0};
@@ -6034,9 +6383,78 @@ function tacRenderPresets(){
   if (lab) lab.textContent = S.presetLabel;
   const box = $("#tacPresets");
   if (!box) return;
-  box.innerHTML = S.presets.map(p =>
-    `<button class="tac-preset${p.id === tacCurPreset().id ? " on" : ""}" type="button"
-       data-tacpreset="${tacEsc(p.id)}" aria-pressed="${p.id === tacCurPreset().id ? "true" : "false"}">${tacEsc(p.name)}</button>`).join("");
+  const cur = tacCurPreset().id;
+  box.innerHTML = tacPresetsOf(S).map(p =>
+    `<button class="tac-preset${p.id === cur ? " on" : ""}" type="button"
+       data-tacpreset="${tacEsc(p.id)}" aria-pressed="${p.id === cur ? "true" : "false"}">${p.custom ? "✍️ " : ""}${tacEsc(p.name)}</button>`).join("");
+}
+/* ── 포메이션 입력칸 · 저장한 배치 · 내가 넣은 선수 그리기 ── */
+function tacRenderForm(){
+  const box = $("#tacFormBox");
+  if (!box) return;
+  box.classList.toggle("hide", tac.sport !== "축구");
+  const inp = $("#tacFormInput");
+  if (inp && document.activeElement !== inp) inp.value = tac.form.축구 || "";
+  if (tac.sport !== "축구"){
+    const err = $("#tacFormErr");
+    if (err){ err.textContent = ""; err.classList.add("hide"); }
+  }
+}
+function tacAgo(ts){
+  const t = Number(ts) || 0;
+  if (!t) return "";
+  const m = Math.floor((Date.now() - t) / 60000);
+  if (m < 1) return "방금";
+  if (m < 60) return `${m}분 전`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}시간 전`;
+  const d = Math.floor(h / 24);
+  return d < 8 ? `${d}일 전` : "오래전";
+}
+function tacRenderSlots(){
+  const panel = $("#tacSlotsPanel");
+  if (!panel) return;
+  panel.classList.toggle("hide", !tac.slotsOpen);
+  if (!tac.slotsOpen) return;
+  const nm = $("#tacSlotsSport");
+  if (nm) nm.textContent = tac.sport;
+  const box = $("#tacSlotList");
+  if (!box) return;
+  const arr = tac.slots[tac.sport] || [];
+  const rows = [];
+  for (let i = 0; i < TAC_SLOT_MAX; i++){
+    const sl = arr[i];
+    if (sl){
+      const n = tacLineupCount(sl.lineup);
+      rows.push(`<div class="tac-slotrow">
+        <span class="no">${i+1}</span>
+        <span class="meta"><span class="nmz">${tacEsc(sl.name || "배치")}</span>
+          <span class="sub">${n}명 · ${tacEsc(tacAgo(sl.at))} 저장</span></span>
+        <button class="go" type="button" data-tacslotgo="${i}">불러오기</button>
+        <button class="over" type="button" data-tacslotover="${i}">덮어쓰기</button>
+        <button class="del" type="button" data-tacslotdel="${i}">삭제</button>
+      </div>`);
+    } else {
+      rows.push(`<div class="tac-slotrow empty">
+        <span class="no">${i+1}</span>
+        <span class="meta"><span class="nmz">비어 있음</span>
+          <span class="sub">＋ 지금 배치 저장을 누르면 여기에 들어가요</span></span>
+      </div>`);
+    }
+  }
+  box.innerHTML = rows.join("");
+}
+function tacRenderMine(){
+  const box = $("#tacMine"), chips = $("#tacMineChips"), cnt = $("#tacMineCount");
+  if (!box) return;
+  const list = tac.custom[tac.sport] || [];
+  box.classList.toggle("hide", !list.length);
+  if (cnt) cnt.textContent = list.length;
+  if (!chips) return;
+  const lab = TAC_ROLE_LABEL[tac.sport] || {};
+  chips.innerHTML = list.map(e => `<span class="tac-minechip">${tacEsc(e.n)}
+      <small>${tacEsc(lab[e._r] || "")}</small>
+      <button type="button" data-tacmine="${tacEsc(tacEntryId(e))}" aria-label="${tacEsc(e.n)} 지우기">✕</button></span>`).join("");
 }
 
 function tacRenderBoard(){
@@ -6050,7 +6468,7 @@ function tacRenderBoard(){
 
   const L = tacLineup();
   let ok = 0, mid = 0, warn = 0;
-  slotsBox.innerHTML = tacSlots().map(s => {
+  slotsBox.innerHTML = tacAllSlots().map(s => {
     const p = tacP(L[s.id]);
     const fit = p ? tacFit(p, s) : {cls:"mid", label:"빈 자리"};
     if (p){ if (fit.cls === "ok") ok++; else if (fit.cls === "mid") mid++; else warn++; }
@@ -6093,7 +6511,7 @@ function tacBatOrder(){
 function tacRenderBat(){
   const box = $("#tacBat");
   if (!box) return;
-  if (tac.sport !== "야구"){ box.innerHTML = ""; return; }
+  if (tac.sport !== "야구" || tacCurPreset().id === "pitching"){ box.innerHTML = ""; return; }
   const L = tacLineup();
   const order = tacBatOrder();
   const field = {P:"투수", C:"포수", "1B":"1루수", "2B":"2루수", SS:"유격수", "3B":"3루수",
@@ -6127,11 +6545,226 @@ function tacPassFilter(e, key){
   if (f.line === "PC") return line === "P" || line === "C";
   return line === f.line;
 }
+/* ── 검색어 맞추기 — 한·영·발음 변형 (2026-12 요청) ─────────────
+   마테우스/마태우스/Matheus, 이삭/아이작/Isak, 르로이/리로이/Leroy, 사네/Sane 처럼
+   같은 선수를 다르게 적어도 찾도록 네 가지로 맞춰 본다.
+     1) 글자 그대로      : 띄어쓰기·발음기호·문장부호를 지우고 견준다
+     2) 한글 모음 통일   : ㅐ/ㅔ, ㅙ/ㅚ, ㅒ/ㅖ 를 같은 소리로 본다
+     3) 한글 ↔ 로마자    : '사네'를 sane 으로, '손흥민'을 sonheungmin 으로
+     4) 영어 → 한글      : 'Isak'을 이삭 으로 (영어만 있는 명단도 한글로 찾게)
+   그래도 없으면 첫 글자가 비슷한 이름을 한 글자 차이까지 찾는다(느린 길이라 뒤에). */
+function tacPlain(s){
+  /* NFD 로 발음기호를 떼고 NFC 로 한글을 다시 합친다 — NFKD 를 쓰면 한글이 자모로 풀려 사라진다 */
+  const t = String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC");
+  return t.toLowerCase().replace(/[^0-9a-z가-힣]/g, "");
+}
+const TAC_VOWEL_FIX = {1:5, 3:7, 10:11, 15:11};     // ㅐ→ㅔ, ㅒ→ㅖ, ㅙ→ㅚ, ㅞ→ㅚ
+function tacLooseKo(s){
+  let out = "";
+  for (const ch of String(s == null ? "" : s)){
+    const c = ch.charCodeAt(0);
+    if (c >= 0xAC00 && c <= 0xD7A3){
+      const idx = c - 0xAC00;
+      const ini = Math.floor(idx / 588), v = Math.floor(idx / 28) % 21, fin = idx % 28;   // 초성·중성·받침
+      out += String.fromCharCode(0xAC00 + (ini * 21 + (TAC_VOWEL_FIX[v] || v)) * 28 + fin);
+    } else out += ch;
+  }
+  return out;
+}
+/* 자주 다르게 적는 이름 — 사전에 없는 표기를 잇는다 (한글 → 영어 표기 키) */
+const TAC_VARIANT = {
+  "아이작":"isak", "이작":"isak", "리로이":"leroy", "레로이":"leroy", "르로이":"leroy",
+  "마태우스":"mateus", "마테우스":"mateus", "마테오":"mateo", "쿠냐":"cunha", "쿠냐스":"cunhas",
+  "사네":"sane", "자네":"sane", "이삭":"isak", "음바페":"mbappe", "엠바페":"mbappe",
+  "홀란":"haaland", "홀란드":"haaland", "비니시우스":"vinicius", "손흥민":"sonheungmin",
+  "김민재":"kimminjae", "이강인":"leekangin", "황희찬":"hwangheechang", "이정후":"jungkoolee",
+  "오타니":"ohtani", "야말":"yamal", "벨링엄":"bellingham", "메시":"messi", "호날두":"ronaldo",
+  "케인":"kane", "살라":"salah", "네이마르":"neymar", "레반도프스키":"lewandowski",
+  "더브라위너":"debruyne", "드브라위너":"debruyne", "포든":"foden", "사카":"saka",
+  "라시포드":"rashford", "반다이크":"vandijk", "알리송":"alisson", "뮐러":"muller",
+  "노이어":"neuer", "키미히":"kimmich", "무시알라":"musiala", "비르츠":"wirtz",
+  "커리":"curry", "르브론":"lebron", "조던":"jordan", "요키치":"jokic", "돈치치":"doncic",
+  "웸반야마":"wembanyama", "아데토쿤보":"antetokounmpo", "테이텀":"tatum", "저지":"judge"
+};
+const TAC_ONSET = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+const TAC_VOWELS = ["ㅏ","ㅐ","ㅑ","ㅒ","ㅓ","ㅔ","ㅕ","ㅖ","ㅗ","ㅘ","ㅙ","ㅚ","ㅛ","ㅜ","ㅝ","ㅞ","ㅟ","ㅠ","ㅡ","ㅢ","ㅣ"];
+const TAC_LATIN = {g:"ㄱ",k:"ㄱ",n:"ㄴ",d:"ㄷ",t:"ㅌ",r:"ㄹ",l:"ㄹ",m:"ㅁ",b:"ㅂ",p:"ㅍ",s:"ㅅ",j:"ㅈ",
+  ch:"ㅊ",c:"ㅋ",h:"ㅎ",f:"ㅍ",v:"ㅂ",z:"ㅈ",x:"ㅅ",q:"ㅋ","":"ㅇ"};
+/* 한글 → 로마자 (개정 로마자에 가깝게, 소리만 맞추면 된다) */
+function tacRomanize(str){
+  const s = String(str || "");
+  if (!/[가-힣]/.test(s)) return "";
+  const ini = ["g","kk","n","d","tt","r","m","b","pp","s","ss","","j","jj","ch","k","t","p","h"];
+  const vow = ["a","ae","ya","yae","eo","e","yeo","ye","o","wa","wae","oe","yo","u","wo","we","wi","yu","eu","ui","i"];
+  const fin = ["","k","k","k","n","n","n","t","l","k","m","l","l","l","p","l","m","p","p","t","t","ng","t","t","k","t","p","t"];
+  let out = "";
+  for (const ch of s){
+    const c = ch.charCodeAt(0);
+    if (c >= 0xAC00 && c <= 0xD7A3){
+      const idx = c - 0xAC00;
+      out += ini[Math.floor(idx / 588)] + vow[Math.floor(idx / 28) % 21] + fin[idx % 28];
+    } else out += ch;
+  }
+  /* 소리가 같은 글자는 하나로 — g/k, d/t, b/p, r/l, eu/u, eo/o, ae/e */
+  return out.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z]/g, "").replace(/eu/g, "u").replace(/eo/g, "o").replace(/ae/g, "e")
+    .replace(/g/g, "k").replace(/d/g, "t").replace(/b/g, "p").replace(/l/g, "r");
+}
+/* 영어 → 한글 (대충 소리대로. 검색에만 쓰고 화면에는 쓰지 않는다) */
+const TAC_CODA = ["","ㄱ","ㄲ","ㄳ","ㄴ","ㄵ","ㄶ","ㄷ","ㄹ","ㄺ","ㄻ","ㄼ","ㄽ","ㄾ","ㄿ","ㅀ","ㅁ","ㅂ","ㅄ","ㅅ","ㅆ","ㅇ","ㅈ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+function tacSyllable(onset, vowel, coda){
+  const o = Math.max(0, TAC_ONSET.indexOf(onset));
+  const v = Math.max(0, TAC_VOWELS.indexOf(vowel));
+  const c = Math.max(0, TAC_CODA.indexOf(coda || ""));
+  return String.fromCharCode(0xAC00 + (o * 21 + v) * 28 + c);
+}
+function tacHangulize(en){
+  const w = String(en || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+  if (!w) return "";
+  const digraph = [["tch","ㅊ"],["sch","ㅅ"],["ch","ㅊ"],["sh","ㅅ"],["th","ㅌ"],["ph","ㅍ"],["wh","ㅎ"],
+    ["ck","ㄱ"],["ng","ㅇ"],["qu","ㅋ"],["ll","ㄹ"],["ss","ㅅ"],["tt","ㅌ"],["pp","ㅍ"],
+    ["nn","ㄴ"],["mm","ㅁ"],["rr","ㄹ"]];
+  const toks = [];
+  let i = 0;
+  while (i < w.length){
+    let hit = null;
+    for (const [k, v] of digraph){ if (w.startsWith(k, i)){ hit = [k, v]; break; } }
+    if (hit){ toks.push({c:true, v:hit[1]}); i += hit[0].length; continue; }
+    const ch = w[i];
+    if ("aeiouy".includes(ch)) toks.push({c:false, v: ch === "y" ? "ㅣ" : ({a:"ㅏ",e:"ㅔ",i:"ㅣ",o:"ㅗ",u:"ㅜ"})[ch]});
+    else toks.push({c:true, v:TAC_LATIN[ch] || "ㅇ"});
+    i++;
+  }
+  let out = "", k = 0;
+  while (k < toks.length){
+    let onset = "ㅇ";
+    if (toks[k].c){
+      if (toks[k].v !== "ㅇ") onset = toks[k].v;
+      k++;
+    } else if (k > 0 && !toks[k].c && out === ""){
+      /* 첫 글자가 모음이면 그대로 */
+    }
+    if (k >= toks.length) break;
+    if (toks[k].c){                       /* 모음 없이 자음만 남음 — 건너뛴다 */
+      k++;
+      continue;
+    }
+    const vowel = toks[k].v;
+    k++;
+    let coda = "";
+    if (k < toks.length && toks[k].c){
+      const after = toks[k + 1];
+      if (after && !after.c){
+        /* 모음 앞 자음 하나는 다음 음절 첫소리로 (사-네). 'ng'만 받침으로 남긴다 */
+        if (toks[k].v === "ㅇ"){ coda = "ㅇ"; k++; }
+      } else {
+        coda = toks[k].v;
+        k++;
+        if (k < toks.length && toks[k].c && toks[k + 1] && toks[k + 1].c){ k++; }   // 자음 두 개 겹침
+      }
+    }
+    out += tacSyllable(onset, vowel, coda);
+  }
+  return out;
+}
+const tacKeyCache = new Map();
+function tacEntryKeys(e){
+  const id = tacEntryId(e);
+  const hit = tacKeyCache.get(id);
+  if (hit) return hit;
+  const keys = new Set();
+  for (const s of [e.n, e.e, e.k].filter(Boolean)){
+    const plain = tacPlain(s);
+    if (!plain) continue;
+    keys.add(plain);
+    keys.add(tacLooseKo(plain));
+    if (/[가-힣]/.test(s)){
+      const rom = tacRomanize(s);
+      if (rom) keys.add(rom);
+      const v = TAC_VARIANT[tacLooseKo(plain)];
+      if (v) keys.add(v);
+    } else {
+      const hg = tacHangulize(s);
+      if (hg) keys.add(hg);
+    }
+  }
+  const arr = [...keys].filter(k => k.length >= 2);
+  tacKeyCache.set(id, arr);
+  return arr;
+}
+function tacQueryKeys(q){
+  const plain = tacPlain(q);
+  const out = new Set();
+  if (!plain) return [];
+  out.add(plain);
+  out.add(tacLooseKo(plain));
+  if (/[가-힣]/.test(String(q))){
+    const rom = tacRomanize(q);
+    if (rom) out.add(rom);
+    const v = TAC_VARIANT[plain] || TAC_VARIANT[tacLooseKo(plain)];
+    if (v) out.add(v);
+  } else {
+    const hg = tacHangulize(q);
+    if (hg) out.add(hg);
+    if (hg) out.add(tacLooseKo(hg));
+  }
+  return [...out].filter(k => k.length >= 1);
+}
 function tacMatchQ(e, q){
-  const needle = String(q || "").toLowerCase().replace(/[\s·.\-_']/g, "");
-  if (!needle) return true;
-  const hay = [e.n, e.e, e.t, e.l, e.p, e.c, e.k].filter(Boolean).join(" ").toLowerCase().replace(/[\s·.\-_']/g, "");
-  return hay.includes(needle);
+  const keys = tacQueryKeys(q);
+  if (!keys.length) return true;
+  const list = tacEntryKeys(e);
+  for (const k of keys){
+    if (k.length < 2) continue;
+    for (const h of list){ if (h.includes(k)) return true; }
+  }
+  return false;
+}
+function tacMatchScore(e, q){
+  let best = 0;
+  const list = tacEntryKeys(e);
+  for (const k of tacQueryKeys(q)){
+    if (k.length < 2) continue;
+    for (const h of list){
+      /* 이름이 짧을수록 그 검색어에 더 가깝다 (마테우스 < 마테우스 쿠냐) */
+      const gap = Math.min(14, Math.max(0, h.length - k.length));
+      if (h === k) best = Math.max(best, 40 - gap);
+      else if (h.startsWith(k) || h.endsWith(k)) best = Math.max(best, 30 - gap);
+      else if (h.includes(k)) best = Math.max(best, 20 - Math.min(8, gap));
+    }
+  }
+  return best;
+}
+/* 한 글자 차이까지 — 정확히 맞는 선수가 거의 없을 때만 부른다 */
+function tacLev(a, b){
+  const m = a.length, n = b.length;
+  if (Math.abs(m - n) > 2) return 9;
+  let prev = Array.from({length:n+1}, (_, j) => j), cur = new Array(n+1);
+  for (let i = 1; i <= m; i++){
+    cur[0] = i;
+    for (let j = 1; j <= n; j++){
+      cur[j] = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+    }
+    [prev, cur] = [cur, prev];
+  }
+  return prev[n];
+}
+function tacFuzzyMatch(e, q){
+  const keys = tacQueryKeys(q).filter(k => k.length >= 2);
+  if (!keys.length) return false;
+  const list = tacEntryKeys(e);
+  for (const k of keys){
+    const maxd = k.length >= 6 ? 2 : 1;
+    for (const h of list){
+      for (let i = 0; i + k.length - 1 < h.length; i++){
+        for (const len of [k.length - 1, k.length, k.length + 1]){
+          if (len < 2 || i + len > h.length) continue;
+          if (tacLev(k, h.slice(i, i + len)) <= maxd) return true;
+        }
+      }
+    }
+  }
+  return false;
 }
 /* 종목·자리 필터가 '전체'일 때는 수비·중원·공격·골키퍼를 골고루 섞어 보여 준다 */
 function tacMixPool(pool, limit){
@@ -6181,7 +6814,22 @@ function tacRenderBench(){
   const used = new Set(Object.values(tacLineup()).map(e => tacEntryId(e)));
   const filterKey = tac.filter[tac.sport];
   const q = tac.q.trim();
-  const searched = (tac.bySport[tac.sport] || []).filter(e => tacPassFilter(e, filterKey) && tacMatchQ(e, q));
+  const pool0 = tac.bySport[tac.sport] || [];
+  let searched = pool0.filter(e => tacPassFilter(e, filterKey) && tacMatchQ(e, q));
+  /* 이름이 정확히 맞는 선수부터 — 같은 이름이 여러 명이면 짧은 이름(성이 같은 선수)이 앞에 */
+  if (q){
+    const scored = searched.map((e, i) => ({e, i, s:tacMatchScore(e, q)}));
+    scored.sort((a, b) => (b.s - a.s) || (a.i - b.i));
+    searched = scored.map(x => x.e);
+  }
+  /* 정확히 찾은 선수가 이미 라인업에 있으면 비슷한 이름을 늘어놓지 않는다 */
+  const usedExact = q ? searched.find(e => used.has(tacEntryId(e)) && tacMatchScore(e, q) >= 20) : null;
+  /* 정확히 맞는 선수가 거의 없으면 한 글자 차이까지 찾아 준다 (마태우스 → 마테우스) */
+  if (q.length >= 2 && searched.length < 6 && !usedExact){
+    const have = new Set(searched.map(e => tacEntryId(e)));
+    const fuzzy = pool0.filter(e => !have.has(tacEntryId(e)) && tacPassFilter(e, filterKey) && tacFuzzyMatch(e, q));
+    searched = searched.concat(fuzzy.slice(0, 12));
+  }
   const pool = searched.filter(e => !used.has(tacEntryId(e)));
   const LIMIT = 40;
   const shown = tacMixPool(pool, LIMIT);
@@ -6201,20 +6849,25 @@ function tacRenderBench(){
     : usedHit.length
       ? `<p class="tac-rowmsg">${tacEsc(tacShortName(tacP(usedHit[0])))}${tacJosa(tacShortName(tacP(usedHit[0])), "은/는")} 이미 라인업에 있어요 — 자리를 눌러 바꿀 수 있어요.</p>`
       : `<p class="tac-rowmsg">${q ? `‘${tacEsc(q)}’에 맞는 선수가 없어요.` : "이 자리에 넣을 선수가 더 없어요."} 직접 입력으로 넣을 수 있어요.</p>`;
+
   row._tacShown = shown;
   if (msg){
     msg.textContent = pool.length > LIMIT
       ? `${pool.length}명 중 ${LIMIT}명만 보여요 — 이름을 더 적으면 바로 찾아요`
       : (q && pool.length ? `${pool.length}명 찾았어요` : "");
+    /* 정확히 찾은 선수가 이미 라인업에 있으면 그 사실을 먼저 알려 준다 */
+    if (usedExact) msg.textContent = `${tacShortName(tacP(usedExact))}${tacJosa(tacShortName(tacP(usedExact)), "은/는")} 이미 라인업에 있어요`;
   }
 }
 
-/* ── 전략 분석 ────────────────────────────────────────────── */
+/* ── 전략 분석 ──────────────────────────────────────────────
+   선수·자리에서 뽑은 값으로 '지금 이 라인업'의 성격을 고른다. 같은 종목이라도
+   누가 어디에 있느냐에 따라 문장이 달라지게 후보를 여러 개 두고 점수로 고른다. */
 function tacByRole(roles){
-  return tacSlots().filter(s => roles.includes(s.role)).map(s => ({slot:s, p:tacPlayerAt(s.id)})).filter(x => x.p);
+  return tacAllSlots().filter(s => !s.extra && roles.includes(s.role)).map(s => ({slot:s, p:tacPlayerAt(s.id)})).filter(x => x.p);
 }
 function tacFindSlotPlayer(role){
-  const s = tacSlots().find(x => x.role === role);
+  const s = tacAllSlots().find(x => x.role === role);
   const p = s ? tacPlayerAt(s.id) : null;
   return s && p ? {slot:s, p} : null;
 }
@@ -6225,12 +6878,16 @@ function tacWarnList(){
 }
 function tacBestMeter(meters){ return meters.map((m, i) => ({m, i})).sort((a, b) => b.m.val - a.m.val)[0]; }
 function tacWorstMeter(meters){ return meters.map((m, i) => ({m, i})).sort((a, b) => a.m.val - b.m.val)[0]; }
+function tacAvg(nums){
+  const arr = (nums || []).filter(v => typeof v === "number" && isFinite(v));
+  return arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : 0;
+}
 /* 경고 자리에 넣을 '딱 맞는' 선수를 명단에서 한 명 찾는다 (1클릭 고치기) */
 function tacFixFor(slot){
   if (!slot || !tac.loaded) return null;
   const used = new Set(Object.values(tacLineup()).map(e => tacEntryId(e)));
   let best = null, bestScore = -1;
-  const pool = (tac.bySport[tac.sport] || []).slice(0, 600);   // 별점 순 앞쪽에서만 찾는다(빠르게)
+  const pool = (tac.bySport[tac.sport] || []).slice(0, 700);   // 별점 순 앞쪽에서만 찾는다(빠르게)
   for (const e of pool){
     if (used.has(tacEntryId(e))) continue;
     const p = tacP(e);
@@ -6247,175 +6904,353 @@ function tacEmptyReport(){
     strengths:[{icon:"🙂", title:"아직 비어 있는 자리가 있어요", desc:"선수 고르기에서 이름을 눌러 자리를 채워 보세요."},
                {icon:"🙂", title:"직접 입력도 돼요", desc:"명단에 없는 선수는 아래 ‘직접 입력’에 이름과 포지션을 적어 넣어요."}],
     weakness:{icon:"👀", title:"먼저 선수를 한 명 넣어 주세요", desc:"자리를 누르고 선수를 고르면 분석이 시작돼요."},
-    points:["자리를 먼저 누르고, 아래에서 선수를 눌러요.", "⭐ 우리 팀을 눌러 응원하는 팀 선수로 한 번에 채울 수 있어요.", "포메이션·라인업·타선 칩으로 모양을 바꿔 보세요."]
+    points:["자리를 먼저 누르고, 선수를 눌러요.", "⭐ 우리 팀을 눌러 응원하는 팀 선수로 한 번에 채울 수 있어요.", "포메이션·라인업·타선 칩으로 모양을 바꿔 보세요."]
   };
 }
+/* 조건에 맞는 후보 중 점수가 높은 것부터 n개 (같은 자리·같은 문장은 한 번만) */
+function tacTop(cands, n){
+  const seen = new Set(), out = [];
+  cands.filter(Boolean).sort((a, b) => (b.score || 0) - (a.score || 0)).forEach(c => {
+    const key = c.title || c.html || "";
+    if (out.length >= n || seen.has(key)) return;
+    seen.add(key);
+    out.push(c);
+  });
+  return out;
+}
 
+/* ══ 축구 ══════════════════════════════════════════════════ */
 function tacAnalyzeSoccer(meters){
+  const P = tacCurPreset();
+  const rows = {};
+  tacAllSlots().forEach(s => { if (!s.extra) rows[s.line] = (rows[s.line] || 0) + 1; });
   const wings = tacByRole(["LW","RW"]);
-  const st = tacFindSlotPlayer("ST");
+  const sts = tacByRole(["ST"]);
+  const st = sts[0] || null;
   const cbs = tacByRole(["CB"]);
-  const cms = tacByRole(["CM","DM","AM"]);
+  const fbs = tacByRole(["LB","RB"]);
+  const dms = tacByRole(["DM"]);
+  const cms = tacByRole(["CM","AM"]);
+  const ams = tacByRole(["AM"]);
   const gk = tacFindSlotPlayer("GK");
   const warns = tacWarnList();
-  const best = tacBestMeter(meters);
-  const styles = [
-    {icon:"🔥", name:"화력 폭발형", sub:"골 넣는 힘이 이 라인업의 가장 큰 무기예요."},
-    {icon:"🎯", name:"중원 장악형", sub:"공을 오래 잡고 경기를 풀어 가는 라인업이에요."},
-    {icon:"🛡️", name:"철벽 수비형", sub:"먼저 실점하지 않는 쪽으로 짜인 라인업이에요."},
-    {icon:"⚡", name:"측면 고속 역습형", sub:"양쪽 윙이 빨라서 한 번 잡으면 순식간에 골문까지 달려요."}
-  ];
-  const stl = styles[best.i] || styles[0];
-  const badge = {title:`${stl.icon} ${stl.name} ${tacCurPreset().name}`, sub:stl.sub};
+  const best = tacBestMeter(meters), worst = tacWorstMeter(meters);
+  const wingSpd = tacAvg(wings.map(w => w.p.a[3]));
+  const pass = tacAvg(cms.concat(dms).map(m => m.p.a[1]));
+  const defQ = tacAvg(cbs.map(c => c.p.a[2]));
+  const fin = st ? st.p.a[0] : 0;
+  const fbSpd = tacAvg(fbs.map(f => f.p.a[3]));
+  const nm = (x, fb) => x ? tacShortName(x.p) : fb;
 
-  const cands = [];
-  if (wings.length === 2){
-    const sp = Math.round((wings[0].p.a[3] + wings[1].p.a[3]) / 2);
-    if (sp >= 82) cands.push({score:sp + 6, icon:"⚡",
-      title:`${tacShortName(wings[0].p)}·${tacShortName(wings[1].p)} 두 윙이 빨라요`,
-      desc:`스피드 ${sp} — 상대 수비가 올라오면 등 뒤 공간을 바로 파고들어요.`});
+  /* 라인업 성격 — 조건이 맞는 것 중 점수가 가장 높은 것 */
+  const styles = [
+    (wings.length >= 2 && wingSpd >= 76) && {score: wingSpd + 8, icon:"⚡", name:"측면 고속 돌파형",
+      sub:`${nm(wings[0])}·${nm(wings[1])}${tacJosa(nm(wings[1]), "이/가")} 양쪽에서 달려요. 상대 풀백이 올라오면 등 뒤가 열려요.`},
+    (pass >= 80 && cms.length + dms.length >= 3) && {score: pass + 6, icon:"🧠", name:"중원 점유형",
+      sub:`중원 패스 ${pass} — 공을 오래 잡고 상대를 움직이게 하는 쪽이에요.`},
+    (defQ >= 80) && {score: defQ + 4, icon:"🛡️", name:"철벽 수비형",
+      sub:`센터백 수비 ${defQ} — 먼저 실점하지 않는 쪽으로 짜였어요.`},
+    (fin >= 85) && {score: fin + 5, icon:"🎯", name:"한 방 해결형",
+      sub:`${nm(st, "공격수")} 결정력 ${fin} — 한 번의 기회로 경기를 바꿔요.`},
+    (fbs.length === 2 && fbSpd >= 82) && {score: fbSpd + 2, icon:"🚀", name:"풀백 오버래핑형",
+      sub:`양쪽 수비수가 빠르게 올라와 숫자를 더해요. 대신 뒤 공간을 조심해요.`}
+  ].filter(Boolean);
+  if (!styles.length){
+    const stl2 = [{icon:"🔥", name:"화력 폭발형", sub:"골 넣는 힘이 이 라인업의 가장 큰 무기예요."},
+                  {icon:"🎯", name:"중원 장악형", sub:"공을 오래 잡고 경기를 풀어 가는 라인업이에요."},
+                  {icon:"🛡️", name:"철벽 수비형", sub:"먼저 실점하지 않는 쪽으로 짜였어요."},
+                  {icon:"⚡", name:"측면 고속 역습형", sub:"한 번 잡으면 순식간에 골문까지 달려요."}][best.i] || null;
+    if (stl2) styles.push({...stl2, score: best.m.val});
   }
-  if (st && st.p.a[0] >= 86) cands.push({score:st.p.a[0] + 2, icon:"🎯",
-    title:`${tacShortName(st.p)} 골 결정력 ${st.p.a[0]}`,
+  const stl = styles.sort((a, b) => b.score - a.score)[0] || {icon:"🔥", name:"균형형", sub:"어느 쪽으로도 손색없는 라인업이에요."};
+  const badge = {title:`${stl.icon} ${stl.name}${P && P.name ? ` · ${P.name}` : ""}`, sub: stl.sub};
+
+  /* 강점 후보 */
+  const sc = [];
+  if (wings.length === 2) sc.push({score: wingSpd + 4, icon:"⚡",
+    title:`${nm(wings[0])}·${nm(wings[1])} 두 윙의 발이 빨라요`,
+    desc:`스피드 ${wingSpd} — 상대가 올라오면 등 뒤 공간을 바로 파고들어요.`});
+  if (st) sc.push({score: fin + 2, icon:"🎯", title:`${nm(st)} 골 결정력 ${fin}`,
     desc:"골문 앞에서 좀처럼 놓치지 않아요. 크로스만 올라와도 골이 돼요."});
-  if (cbs.length >= 2){
-    const d = Math.round((cbs[0].p.a[2] + cbs[1].p.a[2]) / 2);
-    if (d >= 82) cands.push({score:d, icon:"🛡️",
-      title:`${tacShortName(cbs[0].p)}·${tacShortName(cbs[1].p)} 센터백이 든든`,
-      desc:`수비 안정 ${d} — 상대 공격수를 먼저 자리에서 밀어내요.`});
-  }
-  if (cms.length >= 2){
-    const bm = cms.slice().sort((a, b) => b.p.a[1] - a.p.a[1])[0];
-    if (bm.p.a[1] >= 84) cands.push({score:bm.p.a[1], icon:"🧠",
-      title:`${tacShortName(bm.p)}${tacJosa(tacShortName(bm.p), "이/가")} 중원의 두뇌`,
-      desc:`패스 ${bm.p.a[1]} — 공격의 방향을 이 선수가 정해요.`});
-  }
-  if (gk && gk.p.a[2] >= 84) cands.push({score:gk.p.a[2] - 5, icon:"🧤",
-    title:`골키퍼 ${tacShortName(gk.p)}${tacJosa(tacShortName(gk.p), "이/가")} 마지막 빗장`,
+  if (cbs.length >= 2) sc.push({score: defQ + 3, icon:"🛡️", title:`${nm(cbs[0])}·${nm(cbs[1])} 센터백이 든든`,
+    desc:`수비 안정 ${defQ} — 상대 공격수를 먼저 자리에서 밀어내요.`});
+  if (dms.length) sc.push({score: tacAvg(dms.map(d => d.p.a[2])) + 12, icon:"🧱",
+    title:`${nm(dms[0])}${tacJosa(nm(dms[0]), "이/가")} 수비형 미드필더로 버텨요`,
+    desc:`수비 ${dms[0].p.a[2]} — 센터백 앞에서 한 번 더 막아 주니 뒤가 편해요.`});
+  if (ams.length) sc.push({score: tacAvg(ams.map(a => a.p.a[1])), icon:"🧠",
+    title:`${nm(ams[0])}${tacJosa(nm(ams[0]), "이/가")} 공격의 열쇠`,
+    desc:`패스 ${ams[0].p.a[1]} — 마지막 한 번의 패스를 이 선수가 넣어요.`});
+  if (fbs.length === 2) sc.push({score: fbSpd, icon:"🚀", title:`${nm(fbs[0])}·${nm(fbs[1])} 풀백이 활발해요`,
+    desc:`스피드 ${fbSpd} — 수비하면서도 공격에 숫자를 보태요.`});
+  if (gk) sc.push({score: gk.p.a[2] - 2, icon:"🧤", title:`골키퍼 ${nm(gk)}${tacJosa(nm(gk), "이/가")} 마지막 빗장`,
     desc:`선방 ${gk.p.a[2]} — 골문 뒤를 믿고 수비수가 앞으로 나설 수 있어요.`});
-  cands.sort((a, b) => b.score - a.score);
-  const strengths = cands.slice(0, 2);
+  if (tacPlacedCount() >= 11) sc.push({score: 40, icon:"✅", title:"11명을 모두 채웠어요",
+    desc:"빈자리 없이 짜임새가 좋아요. 이제 선수만 바꿔 가며 비교해 봐요."});
+  if (P && P.custom) sc.push({score: 30, icon:"✍️", title:`직접 짠 ${P.name} 포메이션`,
+    desc:"내가 만든 모양으로 자리가 열렸어요. 자리를 눌러 선수를 넣어 보세요."});
+  const strengths = tacTop(sc, 3);
   while (strengths.length < 2) strengths.push({icon:"🙂", title:"아직 비어 있는 자리가 있어요", desc:"자리를 채우면 강점을 찾아 드려요."});
 
+  /* 약점 */
   let weakness;
-  if (warns.length){
+  if (!gk){
+    weakness = {icon:"⚠️", title:"골키퍼 자리가 비어 있어요", desc:"골키퍼를 넣어야 수비가 완성돼요.", fix: tacFixFor(tacAllSlots().find(s => s.line === "GK"))};
+  } else if (warns.length){
     const w = warns[0];
-    const fix = tacFixFor(w.s);
-    weakness = {icon:"⚠️", title:`포지션 주의: ${tacShortName(w.p)}${tacJosa(tacShortName(w.p), "이/가")} ${w.s.label} 자리에 있어요`,
+    weakness = {icon:"⚠️", title:`포지션 주의: ${nm(w, "선수")}${tacJosa(nm(w, "선수"), "이/가")} ${w.s.label} 자리에 있어요`,
       desc:`원래 자리는 ‘${w.p.posLabel}’. 여기서는 ${w.s.line === "FW" ? "해결사 노릇을 하기 어려워요." : "수비·연결이 느슨해질 수 있어요."}`,
-      fix};
+      fix: tacFixFor(w.s)};
+  } else if ((rows.FW || 0) >= 2 && wings.length === 0){
+    const wSlot = tacAllSlots().find(s => s.line === "MF");
+    weakness = {icon:"👀", title:"옆으로 넓히는 자리가 없어요",
+      desc:"공격수가 가운데에만 서면 상대 수비가 모여요. 윙 자리를 하나 넣으면 길이 열려요.", fix: wSlot ? tacFixFor(wSlot) : null};
+  } else if (!dms.length && ams.length >= 2){
+    const dmSlot = tacAllSlots().find(s => s.role === "DM") || tacAllSlots().find(s => s.line === "MF");
+    weakness = {icon:"👀", title:"중원에 공격 자원이 많아요",
+      desc:"공격 전환은 빠르지만, 상대가 공을 오래 돌리면 중앙이 비어요. 수비형 미드필더를 넣으면 단단해져요.",
+      fix: dmSlot ? tacFixFor(dmSlot) : null};
+  } else if ((rows.MF || 0) <= 1){
+    const mSlot = tacAllSlots().find(s => s.line === "MF");
+    weakness = {icon:"👀", title:"중원이 얇아요",
+      desc:"공격과 수비 사이가 멀어 패스가 끊기기 쉬워요. 미드필더를 한 명 더 넣어 봐요.",
+      fix: mSlot ? tacFixFor(mSlot) : null};
   } else {
-    const fwInMid = cms.filter(x => x.p.line === "FW").length;
-    const worst = tacWorstMeter(meters);
-    if (fwInMid >= 2){
-      const dmSlot = tacSlots().find(s => s.role === "DM") || tacSlots().find(s => s.line === "MF");
-      const fix = dmSlot ? tacFixFor(dmSlot) : null;
-      weakness = {icon:"👀", title:`중원에 공격 자원이 ${fwInMid}명 있어요`,
-        desc:"공격 전환은 빠르지만, 상대가 공을 오래 돌리면 중앙이 비어요. 수비형 미드필더 한 명을 넣으면 단단해져요.", fix};
-    } else {
-      weakness = {icon:"👀", title:`${worst.m.label}${tacJosa(worst.m.label, "이/가")} ${worst.m.val}점으로 가장 약해요`,
-        desc: worst.i === 0 ? "골을 넣는 힘이 조금 부족해요. 공격수 자리에 결정력 높은 선수를 넣어 보세요."
-          : worst.i === 1 ? "중원 연결이 아쉬워요. 패스가 좋은 미드필더를 넣어 보세요."
-          : worst.i === 2 ? "수비가 흔들릴 수 있어요. 수비수 자리를 단단하게 채워 보세요."
-          : "발이 느린 편이에요. 빠른 선수를 측면에 넣어 보세요."};
-      const weakSlot = tacSlots().filter(s => (meters[worst.i].w[s.line] || 0) >= 1)[0];
-      const fix = weakSlot ? tacFixFor(weakSlot) : null;
-      if (fix) weakness.fix = fix;
-    }
+    weakness = {icon:"👀", title:`${worst.m.label}${tacJosa(worst.m.label, "이/가")} ${worst.m.val}점으로 가장 약해요`,
+      desc: worst.i === 0 ? "골을 넣는 힘이 조금 부족해요. 공격수 자리에 결정력 높은 선수를 넣어 보세요."
+        : worst.i === 1 ? "중원 연결이 아쉬워요. 패스가 좋은 미드필더를 넣어 보세요."
+        : worst.i === 2 ? "수비가 흔들릴 수 있어요. 수비수 자리를 단단하게 채워 보세요."
+        : "발이 느린 편이에요. 빠른 선수를 측면에 넣어 보세요."};
+    const weakSlot = tacAllSlots().filter(s => !s.extra && (meters[worst.i].w[s.line] || 0) >= 1)[0];
+    const fix = weakSlot ? tacFixFor(weakSlot) : null;
+    if (fix) weakness.fix = fix;
   }
-  const w1 = wings[0] ? tacShortName(wings[0].p) : "윙";
-  const w2 = wings[1] ? tacShortName(wings[1].p) : "반대쪽 윙";
-  const cbN = cbs[0] ? tacShortName(cbs[0].p) : "센터백";
-  const stN = st ? tacShortName(st.p) : "공격수";
-  const points = [
-    `수비할 땐 <b>4-4-2</b>로! ${tacEsc(w1)}${tacJosa(w1, "이/가")} 미드필더 줄로 내려와 상대 풀백을 따라가요.`,
-    `${tacEsc(cbN)}${tacJosa(cbN, "이/가")} 공을 잡으면 곧바로 <b>${tacEsc(w2)}</b> 쪽 긴 패스 — 상대 왼쪽 수비가 올라와 있을 때가 기회예요.`,
-    `코너킥은 <b>${tacEsc(stN)}</b>에게! 가장 높은 곳에서 머리로 마무리해요.`
-  ];
+
+  /* 추천 포인트 — 조건이 맞는 것을 골라 4개 */
+  const w1 = nm(wings[0], "왼쪽 윙"), w2 = nm(wings[1], "오른쪽 윙");
+  const cbN = nm(cbs[0], "센터백"), stN = nm(st, "공격수");
+  const blocks = [
+    (wings.length >= 2) && {score: wingSpd, html:`수비할 땐 양쪽 윙이 미드필더 줄까지 내려와 <b>4-4-2</b>처럼 서요. ${tacEsc(w1)}${tacJosa(w1, "이/가")} 상대 오른쪽 수비를 따라가요.`},
+    (cbs.length >= 1 && wings.length >= 2 && fbSpd >= 74) && {score: 70, html:`${tacEsc(cbN)}${tacJosa(cbN, "이/가")} 공을 끊으면 곧바로 반대쪽 <b>${tacEsc(w2)}</b>에게 길게 넘겨요 — 상대가 올라온 순간이 기회예요.`},
+    (st) && {score: fin, html:`코너킥은 <b>${tacEsc(stN)}</b>에게! 가장 높은 곳에서 머리로 마무리해요.`},
+    (dms.length) && {score: 62, html:`${tacEsc(nm(dms[0], "수비형 미드필더"))}${tacJosa(nm(dms[0], "수비형 미드필더"), "은/는")} 상대 공격형 미드필더를 <b>한 명만</b> 따라다녀요. 나머지는 자리를 지켜요.`},
+    (ams.length) && {score: 64, html:`공격은 <b>${tacEsc(nm(ams[0], "공격형 미드필더"))}</b> 발끝에서 시작해요. 이 선수가 공을 잡으면 윙이 동시에 움직여요.`},
+    (gk) && {score: 58, html:`골키퍼 ${tacEsc(nm(gk, "골키퍼"))}${tacJosa(nm(gk, "골키퍼"), "은/는")} 짧게 시작해요. 상대가 압박하면 센터백에게, 아니면 풀백에게 넘겨요.`},
+    (fbs.length === 2) && {score: 60, html:`한쪽 풀백이 올라가면 반대쪽은 <b>내려서</b> 세 명이 남아요 — 역습을 막는 기본이에요.`},
+    (P && P.custom) && {score: 50, html:`직접 짠 <b>${tacEsc(P.name)}</b> 모양이에요. 자리를 눌러 선수를 옮기면 그 자리 적합도가 바로 바뀌어요.`},
+    {score: 20, html:`후반에는 체력이 떨어지는 자리부터 바꿔요 — 지금 라인업에서 가장 약한 곳은 <b>${tacEsc(worst.m.label)}</b>예요.`}
+  ].filter(Boolean);
+  const points = tacTop(blocks, 4).map(b => b.html);
   return {badge, strengths, weakness, points};
 }
 
+/* ══ 농구 ══════════════════════════════════════════════════ */
 function tacAnalyzeBasketball(meters){
-  const pg = tacFindSlotPlayer("PG"), sg = tacFindSlotPlayer("SG"), sf = tacFindSlotPlayer("SF"), cc = tacFindSlotPlayer("C");
+  const pg = tacFindSlotPlayer("PG"), sg = tacFindSlotPlayer("SG"), sf = tacFindSlotPlayer("SF");
+  const pf = tacFindSlotPlayer("PF"), cc = tacFindSlotPlayer("C");
   const nm = (x, fb) => x ? tacShortName(x.p) : fb;
-  const stars = tacSlots().map(s => ({s, p:tacPlayerAt(s.id)})).filter(x => x.p)
+  const stars = tacAllSlots().filter(s => !s.extra).map(s => ({s, p:tacPlayerAt(s.id)})).filter(x => x.p)
     .sort((a, b) => b.p.a[0] - a.p.a[0]);
   const warns = tacWarnList();
-  const best = tacBestMeter(meters);
+  const best = tacBestMeter(meters), worst = tacWorstMeter(meters);
+  const spacing = tacAvg([sg, sf].filter(Boolean).map(x => x.p.a[1]));
+  const paint = tacAvg([cc, pf].filter(Boolean).map(x => x.p.a[3]));
+  const scoring = tacAvg(stars.slice(0, 2).map(x => x.p.a[0]));
+  const pace = tacAvg([pg, sg].filter(Boolean).map(x => x.p.a[2]));
   const styles = [
-    {icon:"🔥", name:"공격 화력형", sub:"득점이 터지는 쪽으로 짜인 라인업이에요."},
-    {icon:"🎯", name:"외곽 폭격형", sub:"3점 라인이 넓게 열려 있어요."},
-    {icon:"🧠", name:"패스 연결형", sub:"공을 잘 돌려 빈 곳을 찾는 라인업이에요."},
-    {icon:"🛡️", name:"골밑 장악형", sub:"리바운드와 높이로 버티는 라인업이에요."}
-  ];
-  const stl = styles[best.i] || styles[0];
-  const badge = {title:`${stl.icon} ${stl.name} 5인`, sub:stl.sub};
-  const s1 = stars[1], s2 = stars[0];
-  const strengths = [
-    s2 ? {icon:"🎯", title:`${tacShortName(s2.p)}·${s1 ? tacShortName(s1.p) : "가드"} 두 명이 해결해요`,
-      desc:`공격력 ${s2.p.a[0]}${s1 ? `·${s1.p.a[0]}` : ""} — 한 명이 막히면 다른 한 명이 열어요.`}
-      : {icon:"🙂", title:"아직 비어 있는 자리가 있어요", desc:"선수를 넣으면 강점을 찾아 드려요."},
-    {icon:"🏀", title:"골밑과 외곽이 함께 열려요",
-      desc:`골밑(${nm(cc, "센터")})을 막으러 오면 바깥 3점(${nm(sg, "슈터")})이 열려요.`}
-  ];
-  const worst = tacWorstMeter(meters);
+    (spacing >= 80) && {score: spacing + 6, icon:"🎯", name:"외곽 폭격형",
+      sub:`외곽 슛 ${spacing} — 3점 라인이 넓게 열려 있어 골밑이 비어요.`},
+    (paint >= 80) && {score: paint + 5, icon:"🛡️", name:"골밑 장악형",
+      sub:`골밑 ${paint} — 리바운드와 높이로 버티는 라인업이에요.`},
+    (scoring >= 84) && {score: scoring + 4, icon:"🔥", name:"공격 화력형",
+      sub:`두 명이 합쳐 ${scoring} — 한 명이 막히면 다른 한 명이 열어요.`},
+    (pace >= 82) && {score: pace + 2, icon:"⚡", name:"속공 전환형",
+      sub:`가드 패스 ${pace} — 리바운드를 잡으면 상대가 서기 전에 달려요.`}
+  ].filter(Boolean);
+  const stl = styles.sort((a, b) => b.score - a.score)[0]
+    || [{icon:"🔥", name:"공격 화력형", sub:"득점이 터지는 쪽으로 짜인 라인업이에요."},
+        {icon:"🎯", name:"외곽 폭격형", sub:"3점 라인이 넓게 열려 있어요."},
+        {icon:"🧠", name:"패스 연결형", sub:"공을 잘 돌려 빈 곳을 찾는 라인업이에요."},
+        {icon:"🛡️", name:"골밑 장악형", sub:"리바운드와 높이로 버티는 라인업이에요."}][best.i]
+    || {icon:"🏀", name:"균형 5인", sub:"안팎이 고르게 갖춰진 라인업이에요."};
+  const badge = {title:`${stl.icon} ${stl.name} 5인`, sub: stl.sub};
+
+  const sc = [];
+  if (stars.length >= 2) sc.push({score: scoring + 4, icon:"🎯",
+    title:`${nm(stars[0], "에이스")}·${nm(stars[1], "파트너")} 두 명이 해결해요`,
+    desc:`공격력 ${stars[0].p.a[0]}·${stars[1].p.a[0]} — 한 명이 막히면 다른 한 명이 열어요.`});
+  if (spacing >= 76) sc.push({score: spacing, icon:"🎯", title:`바깥에서 ${nm(sg, "슈터")}${tacJosa(nm(sg, "슈터"), "이/가")} 노려요`,
+    desc:`외곽 슛 ${spacing} — 골밑을 막으러 오면 3점이 열려요.`});
+  if (paint >= 76) sc.push({score: paint, icon:"💪", title:`${nm(cc, "센터")}${tacJosa(nm(cc, "센터"), "이/가")} 골밑을 지켜요`,
+    desc:`리바운드·수비 ${paint} — 두 번째 공격 기회를 자주 잡아요.`});
+  if (pg) sc.push({score: pg.p.a[2], icon:"🧠", title:`${nm(pg)}${tacJosa(nm(pg), "이/가")} 경기를 조율해요`,
+    desc:`패스 ${pg.p.a[2]} — 누구에게 언제 줄지 이 선수가 정해요.`});
+  if (stars.length >= 5) sc.push({score: 40, icon:"✅", title:"5명을 모두 채웠어요", desc:"자리가 다 차서 교대 없이도 모양이 완성돼요."});
+  const strengths = tacTop(sc, 3);
+  while (strengths.length < 2) strengths.push({icon:"🙂", title:"아직 비어 있는 자리가 있어요", desc:"선수를 넣으면 강점을 찾아 드려요."});
+
   let weakness;
   if (warns.length){
     const w = warns[0];
-    weakness = {icon:"⚠️", title:`포지션 주의: ${tacShortName(w.p)}${tacJosa(tacShortName(w.p), "이/가")} ${w.s.label} 자리에 있어요`,
-      desc:`원래 자리는 ‘${w.p.posLabel}’. 자리가 엇갈리면 수비 위치가 꼬일 수 있어요.`, fix:tacFixFor(w.s)};
+    weakness = {icon:"⚠️", title:`포지션 주의: ${nm(w, "선수")}${tacJosa(nm(w, "선수"), "이/가")} ${w.s.label} 자리에 있어요`,
+      desc:`원래 자리는 ‘${w.p.posLabel}’. 자리가 엇갈리면 수비 위치가 꼬일 수 있어요.`, fix: tacFixFor(w.s)};
+  } else if (paint && spacing && paint - spacing >= 12){
+    const sSlot = tacAllSlots().find(s => s.role === "SG") || tacAllSlots().find(s => s.line === "G");
+    weakness = {icon:"👀", title:"바깥 슛이 아쉬워요",
+      desc:`골밑은 좋은데 3점이 ${spacing}점이에요. 상대가 골밑에 모이면 답답해져요.`, fix: sSlot ? tacFixFor(sSlot) : null};
+  } else if (spacing && paint && spacing - paint >= 12){
+    const cSlot = tacAllSlots().find(s => s.role === "C") || tacAllSlots().find(s => s.line === "C");
+    weakness = {icon:"👀", title:"골밑이 비어 있어요",
+      desc:`외곽은 좋은데 리바운드가 ${paint}점이에요. 공을 놓치면 두 번째 공격을 내줘요.`, fix: cSlot ? tacFixFor(cSlot) : null};
   } else {
     weakness = {icon:"👀", title:`${worst.m.label}${tacJosa(worst.m.label, "이/가")} ${worst.m.val}점으로 가장 약해요`,
       desc: worst.i === 3 ? "높이가 낮아 리바운드를 뺏길 수 있어요. 센터를 넣어 보세요."
         : worst.i === 2 ? "패스가 끊기면 개인기로 풀어야 해요. 가드를 보강해 보세요."
-        : "슛이 흔들리는 날이 있어요. 슈터를 한 명 더 넣어 보세요."};
-    const weakSlot = tacSlots().filter(s => (meters[worst.i].w[s.line] || 0) >= .9)[0];
+        : worst.i === 1 ? "3점이 흔들리는 날이 있어요. 슈터를 한 명 더 넣어 보세요."
+        : "득점이 한쪽에 몰려 있어요. 두 번째 해결사를 만들어 보세요."};
+    const weakSlot = tacAllSlots().filter(s => !s.extra && (meters[worst.i].w[s.line] || 0) >= .9)[0];
     const fix = weakSlot ? tacFixFor(weakSlot) : null;
     if (fix) weakness.fix = fix;
   }
-  const points = [
-    `<b>${tacEsc(nm(pg, "포인트 가드"))} ↔ ${tacEsc(nm(sf, "포워드"))} 픽앤롤</b> — ${tacEsc(nm(sf, "포워드"))}${tacJosa(nm(sf, "포워드"), "이/가")} 막으면 ${tacEsc(nm(pg, "가드"))}${tacJosa(nm(pg, "가드"), "이/가")} 3점, 안 막으면 골밑!`,
-    `${tacEsc(nm(sg, "슈터"))}${tacJosa(nm(sg, "슈터"), "은/는")} 공이 없어도 계속 움직여요. ${tacEsc(nm(sf, "포워드"))}${tacJosa(nm(sf, "포워드"), "이/가")} 스크린을 서 주면 <b>3점</b>이 열려요.`,
-    `수비 리바운드를 잡으면 ${tacEsc(nm(cc, "센터"))}에게 주지 말고 <b>바로 ${tacEsc(nm(sf, "포워드"))} 속공</b> — 상대가 서기 전에 달려요.`
-  ];
+
+  const blocks = [
+    (pg && sf) && {score: 80, html:`<b>${tacEsc(nm(pg, "포인트 가드"))} ↔ ${tacEsc(nm(sf, "포워드"))} 픽앤롤</b> — ${tacEsc(nm(sf, "포워드"))}${tacJosa(nm(sf, "포워드"), "이/가")} 막으면 ${tacEsc(nm(pg, "가드"))}${tacJosa(nm(pg, "가드"), "이/가")} 3점, 안 막으면 골밑!`},
+    (sg) && {score: 72, html:`${tacEsc(nm(sg, "슈터"))}${tacJosa(nm(sg, "슈터"), "은/는")} 공이 없어도 계속 움직여요. ${tacEsc(nm(sf, "포워드"))}${tacJosa(nm(sf, "포워드"), "이/가")} 스크린을 서 주면 <b>3점</b>이 열려요.`},
+    (cc && sf) && {score: 68, html:`수비 리바운드를 잡으면 ${tacEsc(nm(cc, "센터"))}에게 주지 말고 <b>바로 ${tacEsc(nm(sf, "포워드"))} 속공</b> — 상대가 서기 전에 달려요.`},
+    (cc && spacing >= 70) && {score: 64, html:`골밑에서 ${tacEsc(nm(cc, "센터"))}에게 넣고, 상대가 두 명 붙으면 <b>바깥으로 한 번 빼서 3점</b> — 인사이드 아웃이에요.`},
+    (pg) && {score: 58, html:`수비에서는 <b>스위치</b>를 써요. 상대가 픽을 걸면 ${tacEsc(nm(pg, "가드"))}${tacJosa(nm(pg, "가드"), "이/가")} 큰 선수와 자리를 바꿔 막아요.`},
+    {score: 20, html:`작전 타임 뒤 첫 공격은 <b>${tacEsc(nm(stars[0] && stars[0].p, "에이스"))}</b>에게 맡겨요 — 흐름을 바꾸는 한 골이 돼요.`}
+  ].filter(Boolean);
+  const points = tacTop(blocks, 4).map(b => b.html);
   return {badge, strengths, weakness, points};
 }
 
+/* ══ 야구 — 투수 집중형 ═════════════════════════════════════ */
+function tacAnalyzePitching(meters){
+  const sp = tacP(tacLineup().SP), rp1 = tacP(tacLineup().RP1), rp2 = tacP(tacLineup().RP2);
+  const su = tacP(tacLineup().SU), cp = tacP(tacLineup().CP), c = tacP(tacLineup().C);
+  const nm = (p, fb) => p ? tacShortName(p) : fb;
+  const warns = tacWarnList();
+  const worst = tacWorstMeter(meters);
+  const list = [sp, rp1, rp2, su, cp].filter(Boolean);
+  const power = tacAvg(list.map(p => p.a[2]));
+  const badge = cp
+    ? {title:`🔥 ${nm(sp, "선발")} → ${nm(cp, "마무리")} 필승조`, sub:`선발에서 마무리까지 이어지는 쪽으로 짠 투수진이에요. 구위 ${power}.`}
+    : {title:"⚾ 투수진을 짜 보세요", sub:"선발·중간 계투·셋업·마무리를 자리에 놓으면 이어지는 순서를 봐 드려요."};
+  const sc = [];
+  if (sp) sc.push({score: sp.a[0] + 4, icon:"🧢", title:`선발 ${nm(sp)} 이닝 ${sp.a[0]}`,
+    desc:"선발이 길게 버티면 불펜을 아낄 수 있어요."});
+  if (rp1 && rp2) sc.push({score: 70 + Math.round((rp1.a[2] + rp2.a[2]) / 8), icon:"🔁",
+    title:`중간 계투 ${nm(rp1)}·${nm(rp2)} 두 명이 이어요`, desc:"한 명이 흔들려도 다음 투수가 막아 줘요."});
+  if (su) sc.push({score: su.a[2] + 2, icon:"🧷", title:`셋업맨 ${nm(su)} 구위 ${su.a[2]}`,
+    desc:"8회 상대 중심 타선을 이 선수가 맡아요."});
+  if (cp) sc.push({score: cp.a[3] + 4, icon:"🔒", title:`마무리 ${nm(cp)} 위기 관리 ${cp.a[3]}`,
+    desc:"9회 한 점 차를 지키는 마지막 카드예요."});
+  if (c) sc.push({score: c.a[3] - 4, icon:"🧤", title:`포수 ${nm(c)}${tacJosa(nm(c), "이/가")} 투수진을 이끌어요`,
+    desc:"볼 배합과 사인을 맞추는 자리예요."});
+  if (list.length >= 4) sc.push({score: 40, icon:"✅", title:"필승조가 갖춰졌어요", desc:"선발·중간·셋업·마무리가 모두 있어요."});
+  const strengths = tacTop(sc, 3);
+  while (strengths.length < 2) strengths.push({icon:"🙂", title:"투수를 한 명 더 넣어 보세요", desc:"자리를 채우면 이어지는 순서를 분석해 드려요."});
+
+  let weakness;
+  if (!sp){
+    weakness = {icon:"⚠️", title:"선발 투수가 없어요", desc:"먼저 선발을 정해야 경기 계획이 서요.", fix: tacFixFor(tacAllSlots().find(s => s.role === "SP"))};
+  } else if (!cp){
+    weakness = {icon:"⚠️", title:"마무리 투수가 비었어요",
+      desc:"9회를 맡을 선수가 없으면 이기고 있어도 불안해요.", fix: tacFixFor(tacAllSlots().find(s => s.role === "CP"))};
+  } else if (warns.length){
+    const w = warns[0];
+    weakness = {icon:"⚠️", title:`포지션 주의: ${nm(w.p, "선수")}${tacJosa(nm(w.p, "선수"), "이/가")} ${w.s.label} 자리에 있어요`,
+      desc:`원래 자리는 ‘${w.p.posLabel}’. 역할이 달라질 수 있어요.`, fix: tacFixFor(w.s)};
+  } else {
+    weakness = {icon:"👀", title:`${worst.m.label}${tacJosa(worst.m.label, "이/가")} ${worst.m.val}점으로 가장 약해요`,
+      desc:"그 자리에 다른 투수를 넣어 비교해 보세요."};
+    const weakSlot = tacAllSlots().filter(s => !s.extra && (meters[worst.i].w[s.role] || meters[worst.i].w[s.line] || 0) >= .9)[0];
+    const fix = weakSlot ? tacFixFor(weakSlot) : null;
+    if (fix) weakness.fix = fix;
+  }
+  const blocks = [
+    sp && {score: 80, html:`<b>${tacEsc(nm(sp, "선발"))}</b>${tacJosa(nm(sp, "선발"), "은/는")} 6회까지 맡아요. 90개가 넘으면 무리하지 말고 바꿔요.`},
+    su && {score: 74, html:`7~8회는 <b>${tacEsc(nm(su, "셋업맨"))}</b> — 상대 중심 타선이 나오는 이닝에 가장 강한 투수를 써요.`},
+    cp && {score: 78, html:`9회는 <b>${tacEsc(nm(cp, "마무리"))}</b>. 점수 차가 3점 안이면 미리 준비해요.`},
+    (rp1 || rp2) && {score: 66, html:`선발이 흔들리면 <b>${tacEsc(nm(rp1 || rp2, "중간 계투"))}</b>부터 — 상대 타순 한 바퀴를 넘기지 않게 짧게 써요.`},
+    c && {score: 60, html:`볼 배합은 포수 <b>${tacEsc(nm(c, "포수"))}</b>에게 맡겨요. 같은 코스가 두 번 연속 나오지 않게 해요.`},
+    {score: 20, html:`상대 좌타자가 몰린 이닝에는 <b>왼손 투수</b>를 한 번 섞어 보세요.`}
+  ].filter(Boolean);
+  const points = tacTop(blocks, 4).map(b => b.html);
+  return {badge, strengths, weakness, points};
+}
+
+/* ══ 야구 — 타선 ════════════════════════════════════════════ */
 function tacAnalyzeBaseball(meters){
+  if (tacCurPreset().id === "pitching") return tacAnalyzePitching(meters);
   const order = tacBatOrder();
   const warns = tacWarnList();
   const one = order[0], two = order[1], three = order[2];
-  const badge = {title:`⚾ 테이블세터 + ${three ? tacShortName(three.p) : "해결사"} 해결사 타선`,
-    sub:`${one ? tacShortName(one.p) : "1번"}·${two ? tacShortName(two.p) : "2번"}${tacJosa(two ? tacShortName(two.p) : "2번", "이/가")} 나가면 ${three ? tacShortName(three.p) : "3번"}${tacJosa(three ? tacShortName(three.p) : "3번", "이/가")} 불러들여요.`};
-  const strengths = [
-    one && two ? {icon:"🏃", title:`${tacShortName(one.p)}·${tacShortName(two.p)}${tacJosa(tacShortName(two.p), "이/가")} 먼저 나가요`,
-      desc:`주루 ${one.p.a[2]}·${two.p.a[2]} — 테이블 세터가 밥상을 차려요.`}
-      : {icon:"🙂", title:"1·2번 타자를 채워 보세요", desc:"앞 타자가 나가야 뒷 타자의 한 방이 살아나요."},
-    three ? {icon:"💥", title:`${tacShortName(three.p)} 한 방이면 점수가 와요`,
-      desc:`장타력 ${three.p.a[0]} — 1·2번이 나가 있을 때 가장 무서워요.`}
-      : {icon:"🙂", title:"해결사 타자가 아직 없어요", desc:"3번 자리에 장타력 높은 타자를 넣어 보세요."}
-  ];
-  const worst = tacWorstMeter(meters);
+  const nm = (x, fb) => x ? tacShortName(x.p) : fb;
+  const ss = tacFindSlotPlayer("SS"), cf = tacFindSlotPlayer("CF");
+  const sp = tacFindSlotPlayer("P"), rp = tacPlayerAt("RP"), cp = tacPlayerAt("CP");
+  const best = tacBestMeter(meters), worst = tacWorstMeter(meters);
+  const speed12 = one && two ? tacAvg([one.p.a[2], two.p.a[2]]) : 0;
+  const power3 = three ? three.p.a[0] : 0;
+  const styles = [
+    (power3 >= 88) && {score: power3 + 4, icon:"💥", name:"한 방 장타형", sub:`${nm(three, "3번")}${tacJosa(nm(three, "3번"), "이/가")} 한 번 치면 점수가 와요.`},
+    (speed12 >= 84) && {score: speed12 + 5, icon:"🏃", name:"테이블세터형", sub:`${nm(one, "1번")}·${nm(two, "2번")}${tacJosa(nm(two, "2번"), "이/가")} 먼저 나가 밥상을 차려요.`},
+    (cp && rp) && {score: 76, icon:"🔒", name:"불펜 필승조형", sub:`${nm(rp, "중간")} → ${nm(cp, "마무리")}로 이어지는 뒷문이 든든해요.`},
+    (ss && cf) && {score: tacAvg([ss.p.a[3], cf.p.a[3]]) + 4, icon:"🧤", name:"수비 든든형", sub:"유격수·중견수 쪽으로 공이 가면 대부분 잡아요."}
+  ].filter(Boolean);
+  const stl = styles.sort((a, b) => b.score - a.score)[0]
+    || [{icon:"⚾", name:"균형 타선", sub:"장타와 작전이 고르게 섞인 타선이에요."},
+        {icon:"💥", name:"장타형", sub:"한 방으로 점수를 내는 쪽이에요."},
+        {icon:"🏃", name:"기동력형", sub:"발로 점수를 만드는 쪽이에요."},
+        {icon:"🧤", name:"수비형", sub:"실점을 줄이는 쪽이에요."}][best.i]
+    || {icon:"⚾", name:"균형 타선", sub:"장타와 작전이 고르게 섞였어요."};
+  const badge = {title:`${stl.icon} ${stl.name} · ${tacCurPreset().name}`, sub: stl.sub};
+
+  const sc = [];
+  if (one && two) sc.push({score: speed12 + 4, icon:"🏃",
+    title:`${nm(one)}·${nm(two)}${tacJosa(nm(two), "이/가")} 먼저 나가요`,
+    desc:`주루 ${one.p.a[2]}·${two.p.a[2]} — 테이블 세터가 밥상을 차려요.`});
+  if (three) sc.push({score: power3 + 2, icon:"💥", title:`${nm(three)} 한 방이면 점수가 와요`,
+    desc:`장타력 ${power3} — 1·2번이 나가 있을 때 가장 무서워요.`});
+  if (cp) sc.push({score: cp.a[3] + 6, icon:"🔒", title:`마무리 ${nm({p:cp})}${tacJosa(nm({p:cp}), "이/가")} 뒷문을 잠가요`,
+    desc:`위기 관리 ${cp.a[3]} — 9회 한 점 차도 지켜요.`});
+  if (rp) sc.push({score: rp.a[2] + 4, icon:"🔁", title:`중간 계투 ${nm({p:rp})}${tacJosa(nm({p:rp}), "이/가")} 이어요`,
+    desc:`구위 ${rp.a[2]} — 선발이 내려간 뒤 한 이닝을 맡아요.`});
+  if (ss) sc.push({score: ss.p.a[3] - 2, icon:"🧤", title:`유격수 ${nm(ss)} 수비 ${ss.p.a[3]}`,
+    desc:"내야 깊은 타구를 잡아 아웃으로 만들어요."});
+  if (order.length >= 9) sc.push({score: 40, icon:"✅", title:"타순 9명을 채웠어요", desc:"빈자리 없이 타순이 완성됐어요."});
+  const strengths = tacTop(sc, 3);
+  while (strengths.length < 2) strengths.push({icon:"🙂", title:"1·2번 타자를 채워 보세요", desc:"앞 타자가 나가야 뒷 타자의 한 방이 살아나요."});
+
   let weakness;
-  if (warns.length){
+  if (!sp){
+    weakness = {icon:"⚠️", title:"선발 투수가 없어요", desc:"투수 자리를 채워야 수비가 시작돼요.", fix: tacFixFor(tacAllSlots().find(s => s.line === "P"))};
+  } else if (warns.length){
     const w = warns[0];
-    weakness = {icon:"⚠️", title:`포지션 주의: ${tacShortName(w.p)}${tacJosa(tacShortName(w.p), "이/가")} ${w.s.label} 자리에 있어요`,
-      desc:`원래 자리는 ‘${w.p.posLabel}’. 송구 방향이 달라질 수 있어요.`, fix:tacFixFor(w.s)};
+    weakness = {icon:"⚠️", title:`포지션 주의: ${nm(w, "선수")}${tacJosa(nm(w, "선수"), "이/가")} ${w.s.label} 자리에 있어요`,
+      desc:`원래 자리는 ‘${w.p.posLabel}’. 송구 방향이 달라질 수 있어요.`, fix: tacFixFor(w.s)};
+  } else if (!cp && !rp){
+    weakness = {icon:"👀", title:"불펜이 비어 있어요",
+      desc:"선발이 내려간 뒤를 맡을 투수가 없어요. 중간 계투나 마무리를 넣어 보세요.",
+      fix: tacFixFor(tacAllSlots().find(s => s.role === "CP") || tacAllSlots().find(s => s.role === "RP"))};
   } else {
     weakness = {icon:"👀", title:`${worst.m.label}${tacJosa(worst.m.label, "이/가")} ${worst.m.val}점으로 가장 약해요`,
       desc: worst.i === 3 ? "수비가 흔들리면 점수를 내주기 쉬워요. 수비 좋은 선수를 넣어 보세요."
         : worst.i === 2 ? "발이 느리면 더블플레이가 잦아져요. 빠른 선수를 넣어 보세요."
         : "출루가 적으면 장타가 외롭게 돼요. 출루 높은 타자를 앞에 두세요."};
-    const weakSlot = tacAllSlots().filter(s => (meters[worst.i].w[s.line] || 0) >= .9)[0];
+    const weakSlot = tacAllSlots().filter(s => !s.extra && (meters[worst.i].w[s.line] || 0) >= .9)[0];
     const fix = weakSlot ? tacFixFor(weakSlot) : null;
     if (fix) weakness.fix = fix;
   }
-  const ss = tacFindSlotPlayer("SS");
-  const points = [
-    `1·2번이 나가면 3번 <b>${tacEsc(three ? tacShortName(three.p) : "해결사")}</b> 앞에서 승부가 갈려요 — 상대 투수가 피해 가기 어려워요.`,
-    `${tacEsc(two ? tacShortName(two.p) : "2번 타자")}${tacJosa(two ? tacShortName(two.p) : "2번 타자", "은/는")} <b>2루 도루</b>를 노려요. 상대 포수가 느릴 때가 기회예요.`,
-    `6회부터 <b>불펜</b>으로 바꾸고, 수비는 유격수 ${tacEsc(ss ? tacShortName(ss.p) : "유격수")} 쪽으로 몰아 주세요.`
-  ];
+  const blocks = [
+    three && {score: 78, html:`1·2번이 나가면 3번 <b>${tacEsc(nm(three, "해결사"))}</b> 앞에서 승부가 갈려요 — 상대 투수가 피해 가기 어려워요.`},
+    two && {score: 72, html:`${tacEsc(nm(two, "2번 타자"))}${tacJosa(nm(two, "2번 타자"), "은/는")} <b>2루 도루</b>를 노려요. 상대 포수가 느릴 때가 기회예요.`},
+    (cp || rp) && {score: 70, html:`6회부터 <b>불펜</b>으로 바꾸고, ${cp ? `9회는 ${tacEsc(nm({p:cp}, "마무리"))}` : "마무리 투수를 정해"} 두세요.`},
+    ss && {score: 62, html:`수비는 유격수 ${tacEsc(nm(ss))} 쪽으로 몰아 주세요 — 당겨 치는 타자에게 유리해요.`},
+    cf && {score: 60, html:`중견수 <b>${tacEsc(nm(cf))}</b>${tacJosa(nm(cf), "은/는")} 한 발 더 뒤에 서요. 머리 위 타구를 막아요.`},
+    {score: 20, html:`점수 차가 크면 <b>대타</b>로 어린 선수를 넣어 경험을 쌓게 해요.`}
+  ].filter(Boolean);
+  const points = tacTop(blocks, 4).map(b => b.html);
   return {badge, strengths, weakness, points};
 }
 
@@ -6436,23 +7271,32 @@ function tacRenderReport(){
     <div class="tac-reptop"><b>🧠 실시간 전략 분석</b><span class="live">● 자동 계산</span></div>
     <div class="tac-badge">${tacEsc(res.badge.title)}</div>
     <p class="tac-badge-sub">${tacEsc(res.badge.sub)}</p>
-    <div class="tac-meters">
-      ${meters.map(m => `<div class="tac-meter">
-        <div class="ml"><span>${tacEsc(m.label)}</span><b>${m.val}</b></div>
-        <div class="track"><i style="width:${m.val}%;background:${m.color}"></i></div>
-      </div>`).join("")}
-    </div>
-    <h3 class="tac-reph">💪 강점 <span class="cnt">${nStr}</span></h3>
-    ${res.strengths.map(s => `<div class="tac-insight good"><span class="ic">${s.icon}</span>
-      <div><b>${tacEsc(s.title)}</b><p>${tacEsc(s.desc)}</p></div></div>`).join("")}
-    <h3 class="tac-reph">👀 약점 · 주의</h3>
-    <div class="tac-insight warn"><span class="ic">${res.weakness.icon}</span>
-      <div><b>${tacEsc(res.weakness.title)}</b><p>${tacEsc(res.weakness.desc)}</p>
-      ${fix ? `<button class="tac-fixbtn" type="button" data-tacfix="${tacEsc(fix.slot.id)}">💡 ${tacEsc(tacShortName(fix.p))} 넣어 보기</button>` : ""}
-      </div></div>
-    <h3 class="tac-reph">📝 추천 전술 포인트</h3>
-    <ol class="tac-points">${res.points.map(p => `<li>${p}</li>`).join("")}</ol>
-    <p class="tac-note">능력치는 선수 포지션·소속 리그로 계산한 놀이용 어림값이에요(실제 기록 아님). 선수를 바꾸면 바로 다시 계산돼요.</p>`;
+    <div class="tac-repgrid">
+      <div class="tac-repcol">
+        <h3 class="tac-reph">📊 전력</h3>
+        <div class="tac-meters">
+          ${meters.map(m => `<div class="tac-meter">
+            <div class="ml"><span>${tacEsc(m.label)}</span><b>${m.val}</b></div>
+            <div class="track"><i style="width:${m.val}%;background:${m.color}"></i></div>
+          </div>`).join("")}
+        </div>
+      </div>
+      <div class="tac-repcol">
+        <h3 class="tac-reph">💪 강점 <span class="cnt">${nStr}</span></h3>
+        ${res.strengths.map(s => `<div class="tac-insight good"><span class="ic">${s.icon}</span>
+          <div><b>${tacEsc(s.title)}</b><p>${tacEsc(s.desc)}</p></div></div>`).join("")}
+        <h3 class="tac-reph">👀 약점 · 주의</h3>
+        <div class="tac-insight warn"><span class="ic">${res.weakness.icon}</span>
+          <div><b>${tacEsc(res.weakness.title)}</b><p>${tacEsc(res.weakness.desc)}</p>
+          ${fix ? `<button class="tac-fixbtn" type="button" data-tacfix="${tacEsc(fix.slot.id)}">💡 ${tacEsc(tacShortName(fix.p))} 넣어 보기</button>` : ""}
+          </div></div>
+      </div>
+      <div class="tac-repcol">
+        <h3 class="tac-reph">📝 추천 전술 포인트</h3>
+        <ol class="tac-points">${res.points.map(p => `<li>${p}</li>`).join("")}</ol>
+        <p class="tac-note">능력치는 선수 포지션·소속 리그로 계산한 놀이용 어림값이에요(실제 기록 아님). 선수를 바꾸면 바로 다시 계산돼요.</p>
+      </div>
+    </div>`;
 }
 
 function tacRenderAll(){
@@ -6460,8 +7304,11 @@ function tacRenderAll(){
   if (!main || main.classList.contains("hide")) return;
   tacRenderSeg();
   tacRenderPresets();
+  tacRenderForm();
   tacRenderBoard();
   tacRenderReport();
+  tacRenderMine();
+  tacRenderSlots();
   tacFillPosOptions();
 }
 
@@ -6487,8 +7334,9 @@ function tacAddCustom(){
   const num = String(numEl && numEl.value || "").replace(/\D/g, "").slice(0, 3);
   const entry = {
     n:name, t:"직접 입력", l:"", s:tac.sport, p:TAC_ROLE_POS[tac.sport][role] || name,
-    j:num, custom:true, ov:82,
+    j:num, custom:true, ov:82, _r:role,
   };
+  tacCustomAdd(entry);          // 기기에 남겨 두고, 검색에서도 다시 찾을 수 있게
   const ps = tacPosOf(tac.sport, entry.p);
   let slot = tac.sel ? tacSlotById(tac.sel) : null;
   let swapped = null;
@@ -6635,7 +7483,8 @@ function tacRefillForPreset(){
       const sc = tacFit(tacP(e), s).score;
       if (sc > bestScore){ bestScore = sc; best = e; }
     });
-    if (best){ next[s.id] = best; used.add(best); }
+    /* 너무 안 맞는 선수는 억지로 넣지 않는다 — 투수 집중형으로 바꾸면 야수는 빠진다 */
+    if (best && bestScore >= 60){ next[s.id] = best; used.add(best); }
   });
   tac.lineup[tac.sport] = next;
 }
@@ -6780,6 +7629,14 @@ function tacBind(){
     }
     const fl = t.closest("[data-tacfilter]");
     if (fl){ tac.filter[tac.sport] = fl.dataset.tacfilter; tacRenderBench(); return; }
+    const sgo = t.closest("[data-tacslotgo]");
+    if (sgo){ tacLoadSlot(Number(sgo.dataset.tacslotgo)); return; }
+    const sov = t.closest("[data-tacslotover]");
+    if (sov){ tacSaveSlotTo(Number(sov.dataset.tacslotover)); return; }
+    const sdl = t.closest("[data-tacslotdel]");
+    if (sdl){ tacDeleteSlot(Number(sdl.dataset.tacslotdel)); return; }
+    const mine = t.closest("[data-tacmine]");
+    if (mine){ tacCustomRemove(mine.dataset.tacmine); return; }
   });
 
   const q = $("#tacQuery"), sb = $("#tacSearchBox"), clr = $("#tacClear");
@@ -6806,6 +7663,18 @@ function tacBind(){
     if (typeof openPin === "function") openPin("tactics");
   });
   if (addBtn) addBtn.addEventListener("click", tacAddCustom);
+  /* 💾 저장한 배치 · ✍️ 포메이션 직접 입력 */
+  const openSlots = $("#tacOpenSlots"), closeSlots = $("#tacSlotsClose"), addSlot = $("#tacSlotAdd");
+  if (openSlots) openSlots.addEventListener("click", () => { tac.slotsOpen = !tac.slotsOpen; tacRenderSlots(); });
+  if (closeSlots) closeSlots.addEventListener("click", () => { tac.slotsOpen = false; tacRenderSlots(); });
+  if (addSlot) addSlot.addEventListener("click", () => tacSaveSlotTo());
+  const formGo = $("#tacFormGo"), formInput = $("#tacFormInput");
+  if (formGo) formGo.addEventListener("click", () => {
+    if (tacApplyFormation(formInput ? formInput.value : "") && formInput) formInput.blur();
+  });
+  if (formInput) formInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter"){ e.preventDefault(); tacApplyFormation(formInput.value); }
+  });
   const cname = $("#tacCName"), cnum = $("#tacCNum");
   if (cname) cname.addEventListener("keydown", (e) => { if (e.key === "Enter") tacAddCustom(); });
   if (cnum) cnum.addEventListener("keydown", (e) => { if (e.key === "Enter") tacAddCustom(); });

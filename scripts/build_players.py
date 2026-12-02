@@ -46,9 +46,9 @@ SITE = "https://site.web.api.espn.com/apis/site/v2/sports"
 INDEX_NAME = "players-index.json"
 FEATURED_NAME = "players-featured.json"
 
-MAX_PER_TEAM = 20          # 로스터에서 담을 선수 수(명단은 포지션 순서라 상위 선수가 앞에 온다)
-MAX_PER_LEAGUE = 320       # 리그 하나에서 담을 상한
-MAX_TOTAL = 4200           # 인덱스 전체 상한(파일이 너무 커지지 않게)
+MAX_PER_TEAM = 30          # 로스터에서 담을 선수 수(포지션 묶음마다 골고루 — 아래 _sample_athletes)
+MAX_PER_LEAGUE = 520       # 리그 하나에서 담을 상한
+MAX_TOTAL = 7000           # 인덱스 전체 상한(파일이 너무 커지지 않게)
 INDEX_TTL_HOURS = 20       # 이 시간이 지나면 다시 만든다
 
 # ESPN 로스터를 받을 리그 — (ESPN 경로, 리그 이름, 종목)
@@ -59,8 +59,12 @@ ROSTER_LEAGUES = [
     ("soccer/esp.1", "라리가", "축구"),
     ("soccer/ita.1", "세리에A", "축구"),
     ("soccer/ger.1", "분데스리가", "축구"),
+    ("soccer/fra.1", "리그1", "축구"),
+    ("soccer/ned.1", "에레디비시", "축구"),
+    ("soccer/por.1", "프리메이라", "축구"),
     ("soccer/tur.1", "튀르키예 쉬페르리그", "축구"),
     ("soccer/uefa.champions", "챔피언스리그", "축구"),
+    ("soccer/usa.1", "MLS", "축구"),
 ]
 
 # 한국 구단 이름 (KBO 등록 현황 표의 짧은 이름 → 정식 이름)
@@ -199,6 +203,40 @@ def clean(v):
     return re.sub(r"\s+", " ", str(v)).strip()
 
 
+# ══ 한글 이름 사전 ═════════════════════════════════════════════════
+# ESPN 은 영어 이름만 준다. 아이가 한글로 검색해도 바로 찾도록
+# scripts/players_ko.json (ESPN 표기 → 한글 이름)을 읽어 n 을 바꾸고 영어 이름은 e 에 남긴다.
+_KO_CACHE: dict[str, str] | None = None
+
+def _name_norm(v: str) -> str:
+    import unicodedata
+    s = unicodedata.normalize("NFKD", str(v or ""))
+    s = "".join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r"[^0-9a-z\uac00-\ud7a3]", "", s.lower())
+
+
+def ko_names() -> dict[str, str]:
+    global _KO_CACHE
+    if _KO_CACHE is not None:
+        return _KO_CACHE
+    out = {}
+    try:
+        with open(os.path.join(ROOT, "scripts", "players_ko.json"), encoding="utf-8") as f:
+            raw = json.load(f)
+        for k, v in raw.items():
+            if k.startswith("_") or not v:
+                continue
+            out[_name_norm(k)] = clean(v)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  한글 이름 사전을 읽지 못했어요: {exc}", flush=True)
+    _KO_CACHE = out
+    return out
+
+
+def korean_name(name: str) -> str:
+    return ko_names().get(_name_norm(name), "")
+
+
 def entry(**kw) -> dict:
     """빈 값을 뺀 짧은 키의 인덱스 한 줄."""
     out = {}
@@ -247,8 +285,10 @@ def from_leaders() -> list[dict]:
                 if key in seen:
                     continue
                 seen.add(key)
+                name = clean(row.get("player"))
+                ko = korean_name(name)
                 out.append(entry(
-                    n=row.get("player"), t=row.get("team"), l=lg.get("name"),
+                    n=ko or name, e=name if ko else "", t=row.get("team"), l=lg.get("name"),
                     s=SPORT_NORM.get(lg.get("sport"), lg.get("sport")), p=row.get("position"), a=aid,
                     h=row.get("photo"), j=row.get("jersey"), c=row.get("citizenship"),
                     ht=f'{row.get("height")}cm' if row.get("height") else "",
@@ -272,6 +312,39 @@ def _flatten(athletes: list) -> list[dict]:
     return out
 
 
+def _sample_athletes(athletes: list[dict], limit: int) -> list[dict]:
+    """로스터를 포지션 묶음마다 돌아가며 담는다.
+
+    ESPN 축구 로스터는 GK·DF·MF·FW 순서라 앞에서 limit 명만 자르면 공격수가 통째로 빠진다
+    (2026-12 사용자 지적: 르로이 사네·마테우스 쿠냐를 찾을 수 없음).
+    """
+    if len(athletes) <= limit:
+        return athletes
+    buckets: dict[str, list[dict]] = {}
+    for a in athletes:
+        pos = a.get("groupPosition") or ""
+        if not pos:
+            p = a.get("position")
+            pos = (p.get("abbreviation") if isinstance(p, dict) else str(p or "")) or "?"
+        buckets.setdefault(str(pos), []).append(a)
+    if len(buckets) <= 1:
+        return athletes[:limit]
+    out: list[dict] = []
+    idx = 0
+    while len(out) < limit:
+        added = False
+        for pos in buckets:
+            if idx < len(buckets[pos]):
+                out.append(buckets[pos][idx])
+                added = True
+                if len(out) >= limit:
+                    break
+        if not added:
+            break
+        idx += 1
+    return out
+
+
 def _team_players(espn_path: str, league_name: str, sport: str, team: dict, maps: dict) -> list[dict]:
     tid = str(team.get("id"))
     abbr = team.get("abbreviation") or ""
@@ -281,10 +354,11 @@ def _team_players(espn_path: str, league_name: str, sport: str, team: dict, maps
     except Exception:  # noqa: BLE001
         return []
     out = []
-    for p in _flatten(d.get("athletes") or [])[:MAX_PER_TEAM]:
+    for p in _sample_athletes(_flatten(d.get("athletes") or []), MAX_PER_TEAM):
         name = p.get("displayName") or p.get("fullName") or ""
         if not name:
             continue
+        ko = korean_name(name)
         pos = p.get("position")
         if isinstance(pos, dict):
             pos = pos.get("abbreviation") or pos.get("displayName") or ""
@@ -294,7 +368,7 @@ def _team_players(espn_path: str, league_name: str, sport: str, team: dict, maps
         # 상세(생년월일·키·몸무게·국적)는 앱이 선수를 열 때 ESPN에서 바로 받으므로
         # 인덱스에는 검색에 필요한 것만 담는다(파일 크기를 줄인다).
         out.append(entry(
-            n=name, t=tname, l=league_name, s=sport, p=pos,
+            n=ko or name, e=name if ko else "", t=tname, l=league_name, s=sport, p=pos,
             a=str(p.get("id") or ""), g=espn_path, h=hs,
         ))
     return out
@@ -464,9 +538,47 @@ def merge(*groups: list[dict]) -> list[dict]:
     return out
 
 
+# ══ 소스 5 — 저장소에 두는 보충 명단 (K리그1 등 ESPN 에 없는 리그) ════════
+def from_extra() -> list[dict]:
+    """scripts/players_extra.json — build_extra.py 가 K리그 공식 사이트에서 만든 명단.
+
+    ESPN 에 K리그가 없어서, 이 파일이 없으면 감독실에서 K리그 선수를 거의 찾을 수 없다.
+    """
+    try:
+        with open(os.path.join(ROOT, "scripts", "players_extra.json"), encoding="utf-8") as f:
+            d = json.load(f)
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for p in d.get("players") or []:
+        if not p.get("n"):
+            continue
+        out.append(entry(n=p.get("n"), e=p.get("e"), t=p.get("t"), l=p.get("l"),
+                         s=p.get("s"), p=p.get("p"), j=p.get("j"), c=p.get("c"),
+                         ht=p.get("ht"), w=p.get("w"), a=p.get("a"), h=p.get("h")))
+    return out
+
+
 def previous_index() -> list[dict]:
     d = read_json(INDEX_NAME, {}) or {}
     return [p for p in (d.get("players") or []) if isinstance(p, dict) and p.get("n")]
+
+
+def drop_featured_dupes(players: list[dict]) -> list[dict]:
+    """대표 프로필(손흥민·김민재…)과 같은 이름이 영어 명단에서 또 들어오면 한 줄만 남긴다."""
+    feat_names = {p.get("n") for p in players if p.get("k") and p.get("n")}
+    if not feat_names:
+        return players
+    out, seen = [], set()
+    for p in players:
+        n = p.get("n")
+        if n in feat_names:
+            if n in seen:
+                continue
+            seen.add(n)
+        out.append(p)
+    return out
+
 
 
 def build(force: bool = False) -> dict:
@@ -488,6 +600,8 @@ def build(force: bool = False) -> dict:
     print(f"    KBL 명단 {len(kbl)}명", flush=True)
     kbo = from_kbo()
     print(f"    KBO 명단 {len(kbo)}명", flush=True)
+    extra = from_extra()
+    print(f"    보충 명단(K리그 등) {len(extra)}명", flush=True)
 
     # 앞쪽 소스가 우선(같은 선수는 먼저 들어온 줄을 쓴다).
     # 예전 인덱스는 ‘이번에 한 명도 못 받은 리그’만 채워 넣는다 — 소스가 막힌 날에도
@@ -497,7 +611,7 @@ def build(force: bool = False) -> dict:
     keep_old = [e for e in old if e.get("l") not in covered] if fresh else old
     if keep_old:
         print(f"    지난 인덱스에서 채움 {len(keep_old)}명", flush=True)
-    players = merge(featured_entries(feats), fresh, keep_old)
+    players = drop_featured_dupes(merge(featured_entries(feats), extra, fresh, keep_old))
     leagues = sorted({p.get("l") for p in players if p.get("l")})
     sports = sorted({p.get("s") for p in players if p.get("s")})
     index = {

@@ -29,7 +29,7 @@
 | `data/news.json` | 안전 필터를 통과한 기사 제목 + 한국어 3줄 요약 + 원문 링크 |
 | `data/teams-ko.json` | 팀 약어 → 한국어 이름 |
 | `data/news_cache.json` | 이미 요약한 기사 캐시 (본문 재요청 방지) |
-| `data/players-index.json` | 선수 검색 명단(약 3,000명) — 이름·소속·리그·포지션·사진 (ESPN 구단 명단 + 선수 순위 + KBL·KBO) |
+| `data/players-index.json` | 선수 검색 명단(약 6,800명) — 이름·소속·리그·포지션·사진 (ESPN 구단 명단 + 선수 순위 + KBL·KBO + K리그1 + 한글 이름 사전) |
 | `data/players-featured.json` | 대표 선수 9명 상세 프로필(소개·경력·수상·시즌 기록) |
 
 지키는 선:
@@ -40,8 +40,11 @@
 
 ## 🔍 선수 검색
 
-- **인덱스**: `scripts/build_players.py`가 ESPN 구단 명단(MLB·NBA·프리미어리그·라리가·세리에A·분데스리가·튀르키예·챔피언스리그) +
-  이미 받아 둔 선수 순위(`data/leaders.json`) + KBL 명단 + KBO 등록 현황을 합쳐 만든다. `fetch_espn.py` 안에서 **20시간마다** 한 번만 다시 만든다.
+- **인덱스**: `scripts/build_players.py`가 ESPN 구단 명단(MLB·NBA·프리미어리그·라리가·세리에A·분데스리가·리그1·에레디비시·프리메이라·튀르키예·챔피언스리그·MLS) +
+  이미 받아 둔 선수 순위(`data/leaders.json`) + KBL 명단 + KBO 등록 현황 + `scripts/players_extra.json`(K리그1, `build_extra.py`가 생성)을 합쳐 만든다.
+  `fetch_espn.py` 안에서 **20시간마다** 한 번만 다시 만든다. 구단 명단은 앞에서 자르지 않고 **포지션 묶음마다 돌아가며** 담아, 공격수·불펜이 빠지지 않는다.
+- **한글 이름**: ESPN 은 영어 이름만 주므로 `scripts/players_ko.json`(영어 표기 → 한글)을 읽어 `n` 을 한글로 바꾸고 영어는 `e` 에 남긴다.
+  앱의 감독실 검색은 이 둘을 함께 보면서 한글↔로마자·발음 변형(마테우스/마태우스/Matheus)까지 맞춰 본다.
 - **대표 프로필**: `scripts/players_featured.json`(손흥민·라민 야말·엘링 홀란·오타니 쇼헤이·김하성·르브론 제임스·김도영·허훈·이승우)을 그대로 `data/players-featured.json`으로 내보낸다.
 - **명단에 없는 선수**: 앱이 그때 위키백과(`ko/en.wikipedia.org`)·ESPN 검색 API를 직접 부른다(둘 다 CORS 열려 있음).
   나무위키는 자동 요청을 403으로 막아 쓸 수 없다.
