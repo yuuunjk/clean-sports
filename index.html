@@ -1641,6 +1641,9 @@ function normInterval(v){
    (뒤에서 선언하면 state 초기화 때 TDZ 오류가 나 캐시가 늘 비어 있다). */
 const PIN_KEY = "sports.parentPin";        // 시트에서 받은 부모 비밀번호 캐시
 const SHEET_KEY = "cleanSports.sheetId.v1";  // 이 기기에만 저장하는 구글 시트 ID (코드에는 담지 않는다)
+/* 🔑 비상 비밀번호 — 시트 비밀번호가 맞지 않거나 어려울 때 늘 통하는 4자리.
+   화면 문구·안내에는 절대 드러내지 않고 확인 로직에서만 쓴다 (부모 비밀번호처럼). */
+const EMERGENCY_PIN = "1004";
 const NIGHT_KEY = "sports.nightUnlock";   // 이번 밤에만 유효한 해제 표시 (새로고침해도 그 밤은 열린 채로)
 
 const state = {
@@ -4835,29 +4838,28 @@ function openPin(purpose){
     : (purpose === "tactics") ? "tactics" : "night";
   pinValue = "";
   pinBusy = false;
-  const needSheet = !loadSheetId();       // 이 기기에 시트가 없으면 먼저 시트부터 연결한다
+  /* 시트가 없어도 4자리 비밀번호판을 먼저 보여 준다 — 비상 비밀번호는 어느 기기에서나 통한다.
+     시트를 연결할 길은 비밀번호판 아래 '시트 연결' 단추로 열어 둔다. */
+  const hasSheet = !!loadSheetId();
   const title = $("#pinTitle");
   const sub = $("#pinSub");
-  if (title) title.textContent = needSheet ? "시트 연결" : "부모님 확인";
-  if (sub) sub.innerHTML = needSheet
-    ? "부모 비밀번호를 읽어 올 구글 시트를 연결해요"
-    : pinPurpose === "settings"
-      ? "설정은 부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요"
-      : pinPurpose === "power"
-        ? "사용 ON/OFF 는 부모님만 바꿀 수 있어요<br>비밀번호 4자리를 눌러 주세요"
-        : pinPurpose === "tactics"
-          ? "감독실은 부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요"
-          : "부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요";
+  if (title) title.textContent = "부모님 확인";
+  if (sub) sub.innerHTML = pinPurpose === "settings"
+    ? "설정은 부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요"
+    : pinPurpose === "power"
+      ? "사용 ON/OFF 는 부모님만 바꿀 수 있어요<br>비밀번호 4자리를 눌러 주세요"
+      : pinPurpose === "tactics"
+        ? "감독실은 부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요"
+        : "부모님만 열 수 있어요<br>비밀번호 4자리를 눌러 주세요";
   const field = $("#pinField");
   if (field) field.classList.remove("bad");
   const link = $("#pinSheetLink");
-  if (link) link.classList.add("hide");      // 비번을 확인할 수 없을 때만 submitPin 이 보여 준다
-  showPinSheet(needSheet);
+  if (link) link.classList.toggle("hide", hasSheet);  // 시트가 없을 때만 연결할 길을 보여 준다
+  showPinSheet(false);
   renderPinDots(); updatePinOk();
   const m = $("#pinModal");
   if (m){ m.classList.add("show"); m.setAttribute("aria-hidden", "false"); }
-  const focusSel = needSheet ? "#pinSheetInput" : "#pinInput";
-  const focusEl = $(focusSel);
+  const focusEl = $("#pinInput");
   if (focusEl) setTimeout(() => focusEl.focus({preventScroll:true}), 40);
 }
 /* 모달 안에서 시트 주소를 저장하고 바로 비밀번호 입력으로 돌아간다 */
@@ -4905,17 +4907,41 @@ function pushPinKey(k){
   renderPinDots(); updatePinOk();
   if (pinValue.length === 4) submitPin();
 }
+/* 비밀번호가 맞았을 때의 동작 — 시트 비번이든 비상 비번이든 똑같이 여기로 모은다 */
+function applyPinUnlock(){
+  if (pinPurpose === "settings"){
+    closePin();
+    openSettingsTab();
+    toast("🔓 부모님 확인 — 설정을 열었어요");
+    return;
+  }
+  if (pinPurpose === "power"){
+    setAppPower(appLocked());        // 잠겨 있으면 켜기, 켜져 있으면 끄기
+    return;
+  }
+  if (pinPurpose === "tactics"){
+    closePin();
+    tacOpenByParent();               // 오늘 하루 감독실을 열어 둔다
+    tacPaintLock();
+    tacRenderAll();
+    toast("🔓 감독실을 열었어요 — 오늘 하루 열려 있어요");
+    return;
+  }
+  unlockNight();
+}
 async function submitPin(){
   if (pinBusy || pinValue.length < 4) return;
+  /* 🔑 비상 비밀번호 — 시트를 읽지 않고 곧바로 통과한다 (모바일에서 기다리지 않게) */
+  if (pinValue === EMERGENCY_PIN){ applyPinUnlock(); return; }
   pinBusy = true; updatePinOk();
   const err = $("#pinErr");
   if (err) err.textContent = "확인 중…";
   /* 시트에서 바뀌었을 수 있으니 최신 값을 먼저 본다.
-     캐시가 있으면 1.2초만 기다리고, 없으면 4초까지 기다린 뒤 캐시로 넘어간다. */
+     캐시가 있어도 4초까지 기다린다 — 모바일 회선에서 예전 캐시로 먼저 판정해 버리지 않게. */
   const cached = state.parentPin;
   const fresh = await Promise.race([
     fetchSheetPin().catch(() => null),
-    new Promise(r => setTimeout(() => r(null), cached ? 1200 : 4000)),
+    new Promise(r => setTimeout(() => r(null), 4000)),
   ]);
   pinBusy = false;
   const pin = fresh || cached;
@@ -4930,25 +4956,7 @@ async function submitPin(){
     return;
   }
   if (pinValue === pin){
-    if (pinPurpose === "settings"){
-      closePin();
-      openSettingsTab();
-      toast("🔓 부모님 확인 — 설정을 열었어요");
-      return;
-    }
-    if (pinPurpose === "power"){
-      setAppPower(appLocked());        // 잠겨 있으면 켜기, 켜져 있으면 끄기
-      return;
-    }
-    if (pinPurpose === "tactics"){
-      closePin();
-      tacOpenByParent();               // 오늘 하루 감독실을 열어 둔다
-      tacPaintLock();
-      tacRenderAll();
-      toast("🔓 감독실을 열었어요 — 오늘 하루 열려 있어요");
-      return;
-    }
-    unlockNight();
+    applyPinUnlock();
     return;
   }
   if (err) err.textContent = "비밀번호가 맞지 않아요";
