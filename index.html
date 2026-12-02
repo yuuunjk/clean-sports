@@ -1092,7 +1092,7 @@
   .tac-formerr{font-size:12px; font-weight:800; color:#b91c1c; margin:6px 2px 0;}
 
   /* ── 저장한 배치 (종목별 5칸) ─────────────────────────── */
-  .tac-slots{margin-top:12px; padding:14px 16px;}
+  .tac-saved{margin-top:12px; padding:14px 16px;}
   .tac-slotshead{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:9px;}
   .tac-slotshead b{font-size:15.5px; font-weight:900;}
   .tac-slotshead .sport{font-size:12px; font-weight:900; color:var(--blue-dark); background:#dbeafe;
@@ -1105,7 +1105,7 @@
     min-height:40px; padding:0 13px; font-size:13.5px; font-weight:900;}
   .tac-slotlist{display:grid; gap:7px;}
   .tac-slotrow{display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:14px;
-    background:#fbfdff; border:2px solid #eef4fd; flex-wrap:wrap;}
+    background:#fbfdff; border:2px solid #eef4fd; flex-wrap:wrap; text-align:left;}
   .tac-slotrow.on{border-color:#93c5fd; background:#f2f8ff;}
   .tac-slotrow .no{flex:none; width:24px; height:24px; border-radius:8px; background:#dbeafe; color:var(--blue-dark);
     font-size:12.5px; font-weight:900; display:grid; place-items:center;}
@@ -1428,7 +1428,7 @@ h1, h2, h3, h4, .brand-title, .sec-title, .team-name, .match-score, .t-name, str
         </section>
 
         <!-- 저장한 배치 — 종목마다 5칸 -->
-        <section class="card tac-slots hide" id="tacSlotsPanel">
+        <section class="card tac-saved hide" id="tacSlotsPanel">
           <div class="tac-slotshead">
             <b>💾 저장한 배치</b><span class="sport" id="tacSlotsSport">축구</span>
             <span class="grow"></span>
@@ -5957,9 +5957,13 @@ function tacSaveSlotTo(index){
   if (!n){ toast("자리에 선수가 없어요 — 먼저 배치를 만들어 주세요 🙂"); return; }
   let i = (typeof index === "number" && index >= 0) ? index : list.findIndex(x => !x || !x.lineup);
   if (i < 0 || i >= TAC_SLOT_MAX){
-    /* 칸이 다 찼으면 가장 오래전에 저장한 칸을 바꾼다 */
-    i = 0;
-    list.forEach((x, k) => { if ((x.at || 0) < (list[i].at || 0)) i = k; });
+    if (list.length < TAC_SLOT_MAX){
+      i = list.length;                       // 아직 빈 칸이 있으면 이어서 담는다
+    } else {
+      /* 칸이 다 찼으면 가장 오래전에 저장한 칸을 바꾼다 */
+      i = 0;
+      list.forEach((x, k) => { if ((x.at || 0) < (list[i].at || 0)) i = k; });
+    }
   }
   list[i] = slot;
   tac.slots[sp] = list.slice(0, TAC_SLOT_MAX);
@@ -6214,6 +6218,7 @@ function tacParseFormation(raw){
   const sum = rows.reduce((a, b) => a + b, 0);
   if (sum !== 10) return {err:`필드 플레이어가 ${sum}명이에요 — 10명이 되게 적어 주세요`};
   if (rows.some(n => n < 1)) return {err:"0명인 줄은 넣을 수 없어요"};
+  if (rows.some(n => n > 5)) return {err:"한 줄에는 5명까지 넣을 수 있어요"};
   const n = rows.length;
   const ys = n === 2 ? [72, 30] : n === 3 ? [76, 50, 24] : n === 4 ? [77, 60, 42, 24] : [78, 64, 50, 36, 22];
   const slots = [{id:"GK", x:50, y:91, role:"GK", line:"GK", label:"GK"}];
