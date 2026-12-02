@@ -6726,13 +6726,19 @@ function tacMatchScore(e, q){
   for (const k of tacQueryKeys(q)){
     if (k.length < 2) continue;
     for (const h of list){
-      /* 이름이 짧을수록 그 검색어에 더 가깝다 (마테우스 < 마테우스 쿠냐) */
+      /* 성(이름 뒤쪽)이 맞으면 가장 세게 — '이삭'은 알렉산더 이삭을 먼저 보여 준다.
+         이름이 짧을수록 그 검색어에 더 가깝다(마테우스 < 마테우스 쿠냐). */
       const gap = Math.min(14, Math.max(0, h.length - k.length));
-      if (h === k) best = Math.max(best, 40 - gap);
-      else if (h.startsWith(k) || h.endsWith(k)) best = Math.max(best, 30 - gap);
-      else if (h.includes(k)) best = Math.max(best, 20 - Math.min(8, gap));
+      /* 한글로 적은 검색어는 한글 이름과 먼저 맞춘다 (르로이 → 르로이 사네) */
+      const koBonus = (/[가-힣]/.test(k) && /[가-힣]/.test(h)) ? 8 : 0;
+      if (h === k) best = Math.max(best, 40 + koBonus);
+      else if (h.endsWith(k)) best = Math.max(best, 38 + koBonus - Math.min(10, gap * 0.5));
+      else if (h.startsWith(k)) best = Math.max(best, 30 + koBonus - Math.min(10, gap));
+      else if (h.includes(k)) best = Math.max(best, 22 + koBonus - Math.min(8, gap * 0.5));
     }
   }
+  /* 한글로 물었으면 한글 이름이 있는 선수를 앞에 (리로이 → 르로이 사네) */
+  if (best && /[가-힣]/.test(String(q)) && /[가-힣]/.test(String(e.n || ""))) best += 12;
   return best;
 }
 /* 한 글자 차이까지 — 정확히 맞는 선수가 거의 없을 때만 부른다 */
