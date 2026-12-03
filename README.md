@@ -91,6 +91,7 @@ index.html                앱 (단일 파일)
 manifest.webmanifest      PWA 매니페스트
 sw.js                     오프라인 캐시
 app-icon-*.png            앱 아이콘 (512/192/180)
+assets/fonts/             글꼴 (조선가는고딕 ChosunSg.woff · Pretendard 가변)
 scripts/fetch_espn.py      데이터 수집기(ESPN)
 scripts/make_icons.py     아이콘 생성기
 data/                     자동 생성 데이터
