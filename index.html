@@ -358,7 +358,7 @@
   .newssearch .ic{font-size:17px; flex:none; line-height:1;}
   .newssearch input{flex:1 1 auto; min-width:0; border:0; outline:none; background:transparent;
     font-family:inherit; font-size:17.5px; font-weight:600; color:var(--ink); padding:4px 0;}
-  .newssearch input::placeholder{color:#6f7f98; font-weight:700;}}
+  .newssearch input::placeholder{color:#6f7f98; font-weight:700;}
   .newssearch .clr{display:none; flex:none; width:34px; height:34px; border-radius:50%; background:#eef3fb;
     color:#5b6b8c; font-size:15px; font-weight:700; align-items:center; justify-content:center;}
   .newssearch.has .clr{display:inline-flex;}
@@ -559,7 +559,7 @@
 
   body.modal-open{overflow:hidden;}
 
-  /* ── 🌙 밤 9시 ~ 아침 8시 자동 잠금 ───────── */
+  /* ── 🌙 밤 9시 ~ 아침 9시 자동 잠금 ───────── */
   body.night-lock{overflow:hidden;}
   .nightlock{position:fixed; inset:0; z-index:200; display:none; flex-direction:column;
     align-items:center; justify-content:center; gap:13px; padding:26px 22px; text-align:center;
@@ -579,7 +579,10 @@
   .pinwrap{position:fixed; inset:0; z-index:300; display:none; padding:14px; overflow-y:auto;
     background:rgba(9,19,36,.68); backdrop-filter:blur(3px);}
   .pinwrap.show{display:flex; align-items:center; justify-content:center;}
-  .pinbox{background:#fff; border-radius:26px; width:min(94vw,382px); padding:20px 22px 16px;
+  /* 부모님 확인 · 패턴 등록 창 — 휴대폰(412px)에서도 382px 폭을 지킨다.
+     (예전에는 아래 설정 입력칸 .pincode 의 width:118px 규칙이 이 창까지 덮어써
+      '부모님 확인'과 숫자판이 118px 로 찌그러졌다 — 2026-12-04 수정) */
+  .pinbox{background:#fff; border-radius:26px; width:min(382px, calc(100vw - 24px)); padding:20px 22px 18px;
     box-shadow:0 24px 60px rgba(8,20,50,.34); text-align:center;}
   .pinbox .pi-ic{font-size:30px; line-height:1;}
   .pinbox h3{margin:6px 0 2px; font-size:24px; font-weight:700; letter-spacing:-.5px;}
@@ -685,9 +688,10 @@
   .setrow .lb{font-size:18px; font-weight:600; color:var(--ink); flex:1 1 190px; min-width:0;}
   .setrow .lb small{display:block; font-size:14.5px; font-weight:700; color:var(--sub); margin-top:2px; line-height:1.45;}
   .setrow .setrt{margin-left:auto; display:flex; align-items:center; gap:7px; flex-wrap:wrap;}
-  .pinbox{width:118px; font-family:inherit; font-size:18px; font-weight:700; letter-spacing:.16em; color:var(--ink);
-    background:#fff; border:2px solid var(--line); border-radius:12px; padding:8px 11px; min-height:46px;}
-  .pinbox:focus{outline:none; border-color:#93c5fd; box-shadow:0 0 0 3px #e8f1ff;}
+  /* 설정 안의 4자리 입력칸 — 창(.pinbox)과 이름을 나눠 둔다 */
+  .setrow .pincode{width:118px; font-family:inherit; font-size:18px; font-weight:700; letter-spacing:.16em; color:var(--ink);
+    background:#fff; border:2px solid var(--line); border-radius:12px; padding:8px 11px; min-height:46px; text-align:center;}
+  .setrow .pincode:focus{outline:none; border-color:#93c5fd; box-shadow:0 0 0 3px #e8f1ff;}
   .setrow .eye{border:2px solid var(--line); background:#fff; border-radius:999px; padding:8px 13px;
     font-size:15px; font-weight:600; color:var(--sub); min-height:44px; white-space:nowrap;}
   .setrow .eye:active{transform:scale(.97);}
@@ -939,7 +943,7 @@
     padding:6px 10px 6px 5px; min-height:44px; border-radius:14px;
     border:2px solid #eef3fb; background:#fbfdff;}
   .sm-ev .tm{font-size:15px; font-weight:700; color:var(--sub); text-align:center;
-    font-variant-numeric:tabular-nums;}}
+    font-variant-numeric:tabular-nums;}
   .sm-ev .bar{width:6px; height:26px; border-radius:4px; background:var(--blue);}
   .sm-ev.a .bar{background:var(--red);}
   .sm-ev.red .bar{background:#f59e0b;}
@@ -1366,6 +1370,204 @@ h2, h3, h4, .tac-bhead h2{letter-spacing:-.035em;}
 .tab, .chip, .subtab, .teambtn, button{letter-spacing:-.02em;}
 .meta, .sub, .venue, .match-meta, .note, .league, .plrow .nm{letter-spacing:-.005em;}
 .meta, .sub, .venue, .match-meta, .note, .chip, .fchip, .pill{font-weight:400 !important;}
+
+/* ══════════════════════════════════════════════════════════════════
+   v4.6.0 가독성 · 버튼 정렬 다듬기 (2026-12-04)
+   조선가는고딕은 굵기 400 한 가지뿐이라 작은 글씨가 가늘고 흐리게 번진다.
+   · 작은 글씨의 바탕을 13px 로 올리고, 본문 줄 간격·자간을 조금 넓힌다
+   · 팀 이름 · 점수 · 상태 배지 · 구역 제목의 위계를 크기와 굵기로 또렷하게
+   · 탭 · 칩 · 단추의 높이와 여백을 한 눈금(38 · 46 · 50px)으로 맞춘다
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  --h-xs:34px;   /* 작은 상태 배지 */
+  --h-sm:38px;   /* 머리줄 보조 단추 */
+  --h-md:46px;   /* 보조 단추 · 리그 탭 */
+  --h-lg:50px;   /* 주 메뉴 탭 · 종목 칩 */
+}
+body{font-size:20px; line-height:1.6; letter-spacing:0;}
+
+/* ── 머리줄 ─────────────────────────────── */
+header{padding:20px 0 6px;}
+.top{gap:10px 12px;}
+.brand{font-size:clamp(24px, 2.6vw, 28.5px); gap:10px; letter-spacing:-.02em;}
+.brand .appicon{width:34px; height:34px; border-radius:11px;}
+.brand small{font-size:16px; letter-spacing:0;}
+.today-label,.btn-refresh,.btn-fav,.btn-power,.livetoggle{
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-height:var(--h-sm); padding:0 13px; font-size:15px; font-weight:600;
+  letter-spacing:-.02em; line-height:1.2;}
+.today-label,.btn-fav,.btn-power,.livetoggle{font-weight:700;}
+.btn-fav .cnt{font-size:13.5px; min-width:20px; height:20px; padding:0 5px;
+  display:inline-flex; align-items:center; justify-content:center; margin-left:2px;}
+
+/* ── 주 메뉴 탭 ───────────────────────────── */
+.tabs{gap:6px; margin:14px 0 4px;}
+.tab{font-size:clamp(15px, 1.7vw, 17.5px); min-height:var(--h-lg); padding:0 8px; gap:6px;
+  letter-spacing:-.02em; line-height:1.15;}
+.tab .te{font-size:1.02em;}
+
+/* ── 종목 칩 · 상태 칩 · 리그 탭 ────────────── */
+.chips{gap:7px; padding:10px 2px 6px;}
+.chip{display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  min-height:48px; padding:0 18px; font-size:17.5px; font-weight:700; letter-spacing:-.02em;}
+.chip .num{font-size:14.5px; font-weight:600; opacity:.75;}
+#sportChips{padding:8px 0 6px; gap:6px;}
+#sportChips .chip{min-height:var(--h-lg); padding:8px 3px; font-size:clamp(15.5px, 1.5vw, 16px);
+  letter-spacing:-.03em;}
+#sportChips .chip .num{font-size:13.5px; opacity:.8;}
+.subtabs .row{gap:6px;}
+.subtab{display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  min-height:var(--h-md); padding:0 16px; font-size:17.5px; font-weight:700;
+  letter-spacing:-.02em; line-height:1.2;}
+.subtab .sc{font-size:14.5px;}
+
+/* ── 구역 제목 · 상태 배지 ─────────────────── */
+.sectitle{font-size:25px; margin:24px 0 12px; letter-spacing:-.03em;}
+.sectitle .count{display:inline-flex; align-items:center; min-height:32px; font-size:16px; font-weight:700;}
+.badge{display:inline-flex; align-items:center; gap:6px; min-height:var(--h-xs);
+  padding:0 12px; font-size:16.5px; font-weight:700; letter-spacing:-.02em;}
+
+/* ── 경기 카드 ─────────────────────────────── */
+.card{padding:16px 18px 15px;}
+.card .hd{gap:8px;}
+.league{font-size:18px; gap:7px; letter-spacing:-.01em;}
+.match{margin:14px 0 6px; gap:10px;}
+.team .name{font-size:19px; font-weight:700; line-height:1.3; letter-spacing:-.02em;}
+.team .logo{width:58px; height:58px;}
+.score{font-size:clamp(40px, 4.6vw, 46px);}
+.score .vs{font-size:25px;}
+.card .meta{gap:6px; margin-top:12px; padding-top:12px;}
+.card .meta .m1{font-size:19px; letter-spacing:-.01em;}
+.card .meta .m2{font-size:17px; font-weight:600;}
+.mytag{display:inline-flex; align-items:center; min-height:28px; font-size:15px;}
+.predbar{gap:6px; margin-top:12px; padding-top:12px;}
+.predbar .pk{min-height:var(--h-lg); font-size:17.5px; line-height:1.25;}
+.predrow .pd,.predtag{font-size:16px;}
+
+/* ── 승부예측 요약 ──────────────────────────── */
+.psum .k b{font-size:26px;}
+.psum .k span{font-size:15.5px; font-weight:600; letter-spacing:0;}
+.hrow{padding:12px 15px;}
+.hrow .hm{font-size:18px;}
+.hrow .hm small{font-size:15px;}
+
+/* ── 순위표 ─────────────────────────────── */
+table.rank th{font-size:17px; letter-spacing:-.01em;}
+.grp{font-size:14px;}
+.leadnote{font-size:15.5px; line-height:1.6;}
+.rankswitch button{min-height:48px; font-size:18px;}
+
+/* ── 소식 ─────────────────────────────────── */
+.news .sectag{font-size:15.5px;}
+.news .nf{font-size:17px;}
+.news .readbtn{min-height:44px; font-size:17px;}
+
+/* ── 선수 검색 ─────────────────────────────── */
+.pv-sec{font-size:16px;}
+.pv-sm{font-size:15px;}
+.pv-sport{font-size:13.5px; padding:3px 9px;}
+.pv-livehead{font-size:14px;}
+.pv-note{font-size:13.5px;}
+.pv-cell .k{font-size:13.5px;}
+.pv-cell .v small{font-size:13.5px;}
+.pv-kb .lb{font-size:12.5px;}
+.pv-tag,.pv-tnote{font-size:13.5px;}
+.pv-tl .y,.pv-aw .y{font-size:13px;}
+.pv-trow .tk{font-size:14px;}
+.pv-mcell .mk{font-size:12.5px;}
+.pv-tblwrap thead th{font-size:13px;}
+.pv-src{font-size:14px; line-height:1.65;}
+.pv-empty,.pv-loading{font-size:17px;}
+
+/* ── 감독실 ─────────────────────────────── */
+.tac-sg{min-height:48px; font-size:17.5px;}
+.tac-btn-team,.tac-btn-save,.tac-btn-reset{min-height:48px; font-size:16px;}
+.tac-plabel{font-size:15px;}
+.tac-preset{min-height:44px; font-size:15px;}
+.tac-fitrow{font-size:13px; gap:5px;}
+.tac-fitpill{font-size:13px; padding:3px 9px;}
+.tac-legend{font-size:13.5px;}
+.tac-slot .nm{font-size:13.5px; padding:3px 9px;}
+.tac-batcard h4{font-size:16px;}
+.tac-batcard h4 span,.tac-penhead .flow{font-size:13px;}
+.tac-batrow .no{font-size:13px;}
+.tac-batrow .nmz{font-size:15.5px;}
+.tac-batrow .pz{font-size:12.5px;}
+.tac-pencell .tag{font-size:12.5px;}
+.tac-pencell .nmz{font-size:14px;}
+.tac-pencell .role{font-size:12.5px;}
+.tac-bh-title{font-size:16px;}
+.tac-bh-hint{font-size:13px;}
+.tac-filter{min-height:38px; font-size:13.5px;}
+.tac-chip .n{font-size:13.5px;}
+.tac-chip .p{font-size:12.5px;}
+.tac-rowmsg{font-size:13.5px;}
+.tac-custom summary{font-size:14px;}
+.tac-cnote,.tac-formerr{font-size:13px;}
+.tac-minehead{font-size:13px;}
+.tac-minechip{font-size:13px;}
+.tac-minechip small{font-size:12px;}
+.tac-slotshead .sport{font-size:13px;}
+.tac-slotrow .nmz{font-size:14.5px;}
+.tac-slotrow .sub{font-size:12.5px;}
+.tac-slotrow button{min-height:36px; font-size:13px;}
+.tac-slotnote{font-size:13px;}
+.tac-reptop .live{font-size:13px;}
+.tac-reph{font-size:16.5px;}
+.tac-reph .cnt{font-size:13px;}
+.tac-badge{font-size:21px;}
+.tac-badge-sub{font-size:15.5px; line-height:1.6;}
+.tac-meter .ml{font-size:15.5px;}
+.tac-insight b{font-size:16px; line-height:1.42;}
+.tac-insight p{font-size:15px; line-height:1.6;}
+.tac-fixbtn{min-height:38px; font-size:14px;}
+.tac-points li{font-size:15.5px; line-height:1.6;}
+.tac-points li::before{width:22px; height:22px; font-size:13px; top:0;}
+.tac-note{font-size:13px; line-height:1.6;}
+.tac-disc .jn{font-size:12px;}
+.tac-lock .lk-chips .c,.tac-lock .lk-chips .more{font-size:13.5px;}
+
+/* ── 부모님 확인 창 (폭을 되찾은 뒤 속도 한 눈금 크게) ── */
+.pinbox .pi-sub{font-size:15.5px; line-height:1.45;}
+.pinfield{width:200px; height:60px;}
+.pindots span{width:21px; height:21px;}
+.pin-err{font-size:15.5px;}
+.pinpad{gap:9px; max-width:300px;}
+.pinpad button{height:54px; font-size:25px; padding:0 2px; white-space:nowrap;}
+.pinpad button.clr{font-size:15.5px; letter-spacing:-.02em;}
+.pinpad button.ok{font-size:19px;}
+.pinmode button{min-height:44px; font-size:16.5px;}
+.pin-sheetlink{display:block; margin:2px auto 0;}
+.pin-cancel{display:flex; align-items:center; justify-content:center; width:100%; min-height:48px;
+  margin-top:10px; font-size:17px;}
+
+/* ── 설정 안 작은 글씨 ─────────────────────── */
+.setrow .lb small{font-size:15px; line-height:1.5;}
+.pinsheet .pin-hint{font-size:15.5px;}
+.verline{font-size:13px;}
+
+/* ── 휴대폰 폭 맞춤 ─────────────────────── */
+@media (max-width:720px){
+  .tabs{gap:6px;}
+  .tab{font-size:15px; padding:0 7px; gap:6px; letter-spacing:-.02em;}
+  .tab .te{font-size:15px;}
+}
+@media (max-width:560px){
+  body{font-size:19px;}
+  .tabs{grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:14px 0 2px;}
+  .tab{font-size:15.5px; min-height:48px; padding:0 6px;}
+  .tab .te{display:inline-block; font-size:15px;}
+  .hd-right{flex:1 1 100%; justify-content:flex-start; gap:6px;}
+  .today-label,.btn-refresh,.btn-fav,.btn-power,.livetoggle{font-size:14.5px; padding:0 11px;}
+  .chip{font-size:16.5px; padding:0 15px; min-height:46px;}
+  #sportChips .chip{min-height:48px; padding:9px 3px;}
+  .subtab{font-size:16.5px; padding:0 14px;}
+  .sectitle{font-size:23px;}
+  .card{padding:15px 16px 14px;}
+  .team .name{font-size:18.5px;}
+  .team .logo{width:54px; height:54px;}
+  th{font-size:16.5px;}
+}
 </style>
 </head>
 <body>
@@ -1606,8 +1808,8 @@ h2, h3, h4, .tac-bhead h2{letter-spacing:-.035em;}
         <div class="row"><span class="k">시작</span>
           <input class="timeinput" id="nightFromInput" type="time" step="60" value="21:00" aria-label="잠금 시작 시각"></div>
         <div class="row"><span class="k">끝</span>
-          <input class="timeinput" id="nightToInput" type="time" step="60" value="08:00" aria-label="잠금 끝 시각"></div>
-        <div class="row"><span class="k">지금 설정</span><span class="v" id="nightRangeLabel">21:00 ~ 08:00</span></div>
+          <input class="timeinput" id="nightToInput" type="time" step="60" value="09:00" aria-label="잠금 끝 시각"></div>
+        <div class="row"><span class="k">지금 설정</span><span class="v" id="nightRangeLabel">21:00 ~ 09:00</span></div>
         <button class="teambtn" id="nightSaveBtn" style="width:100%;min-height:52px;font-size:19px;margin-top:10px">🌙 잠금 시간 저장</button>
         <p class="hint" id="nightRangeState" style="margin-top:9px;margin-bottom:0"></p>
       </div>
@@ -1633,7 +1835,7 @@ h2, h3, h4, .tac-bhead h2{letter-spacing:-.035em;}
         <div class="setrow">
           <div class="lb">잠금 비밀번호<small>숫자 4자리 · 저장한 번호는 👀 보기로 볼 수 있어요</small></div>
           <div class="setrt">
-            <input class="pinbox" id="localPinInput" type="password" inputmode="numeric" maxlength="4"
+            <input class="pincode" id="localPinInput" type="password" inputmode="numeric" maxlength="4"
                    autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
                    placeholder="숫자 4자리" aria-label="이 기기 부모님 비밀번호 4자리">
             <button class="eye" id="localPinEye" type="button" aria-pressed="true" title="비밀번호 보기" aria-label="비밀번호 보기">👀 보기</button>
@@ -1733,12 +1935,12 @@ h2, h3, h4, .tac-bhead h2{letter-spacing:-.035em;}
   </div>
 </div>
 
-<!-- 🌙 밤 9시 ~ 아침 8시 자동 잠금 — 아이가 앱의 어느 것도 누를 수 없다 -->
+<!-- 🌙 밤 9시 ~ 아침 9시 자동 잠금 — 아이가 앱의 어느 것도 누를 수 없다 -->
 <div class="nightlock" id="nightLock" role="dialog" aria-modal="true"
      aria-labelledby="nightLockTitle" aria-hidden="true">
   <div class="nl-ico" aria-hidden="true">🔒</div>
   <h2 id="nightLockTitle">지금은 사용 시간이 아니에요</h2>
-  <p id="nightLockMsg">🌙 밤 9시 ~ 아침 8시는 잠금 시간이에요<br>아침 8시가 되면 저절로 열려요</p>
+  <p id="nightLockMsg">🌙 밤 9시 ~ 아침 9시는 잠금 시간이에요<br>아침 9시가 되면 저절로 열려요</p>
   <button class="nl-btn" id="nightUnlockBtn" type="button">부모님 확인</button>
   <div class="nl-clock" id="nightLockClock"></div>
 </div>
@@ -1913,6 +2115,18 @@ const EMERGENCY_PIN = "1004";
 const LOCAL_LOCK_KEY = "sports.localLock.v1";
 const NIGHT_KEY = "sports.nightUnlock";   // 이번 밤에만 유효한 해제 표시 (새로고침해도 그 밤은 열린 채로)
 
+/* 🌙 2026-12-04 (v4.6.0): 아침 잠금 끝을 8시 → 9시로 옮겼다.
+   기기에 남은 예전 기본값(07:00·08:00)은 한 번만 09:00 으로 옮기고,
+   부모님이 직접 고른 다른 시각은 그대로 둔다(sports.nightTo.v460 키로 한 번만). */
+(function migrateNightEnd(){
+  try {
+    if (localStorage.getItem("sports.nightTo.v460")) return;
+    const saved = String(localStorage.getItem("sports.nightTo") || "").trim();
+    if (!saved || saved === "07:00" || saved === "08:00") localStorage.setItem("sports.nightTo", "09:00");
+    localStorage.setItem("sports.nightTo.v460", "1");
+  } catch {}
+})();
+
 const state = {
   tab: "today",
   sport: "전체",
@@ -1938,7 +2152,7 @@ const state = {
   parentPin: loadPinCache(),
   localLock: loadLocalLock(),
   nightFrom: loadClockPref("sports.nightFrom", "21:00"),
-  nightTo: loadClockPref("sports.nightTo", "08:00"),
+  nightTo: loadClockPref("sports.nightTo", "09:00"),
   favSport: "전체",
   directOK: null,
   teamsKo: null,
@@ -4734,9 +4948,9 @@ async function refreshDirect(){
 }
 
 /* =========================================================
-   🌙 밤 9시 ~ 아침 8시 자동 잠금
-   · 21:00 ~ 07:59 에는 앱 전체를 덮는 잠금 화면이 뜨고, 08:00 이 되면 저절로 폴린다.
-   · 잠금 중에는 실시간(1분)·자동 새로고침 타이머를 멈춘다(잠금 해제·아침 8시에 재개).
+   🌙 밤 9시 ~ 아침 9시 자동 잠금
+   · 21:00 ~ 08:59 에는 앱 전체를 덮는 잠금 화면이 뜨고, 09:00 이 되면 저절로 폴린다.
+   · 잠금 중에는 실시간(1분)·자동 새로고침 타이머를 멈춘다(잠금 해제·아침 9시에 재개).
    · 부모님이 '부모님 확인' 을 누르고 구글 시트의 부모 비밀번호를 맞히면
      '그 밤 구간' 동안만 열린다(localStorage 에 밤 구간 키를 적어 두고, 다음날 21:00 은 새 구간).
    · 비밀번호는 dashboard/index.html 과 같은 시트('오늘의 공부 리스트' 의 '비밀번호' 열)에서
@@ -4745,9 +4959,9 @@ async function refreshDirect(){
      localStorage(cleanSports.sheetId.v1)에만 남는다(공개 저장소에 ID 가 노출되지 않게).
    ========================================================= */
 const NIGHT_FROM_KEY = "sports.nightFrom";   // 잠금 시작 (기본 21:00)
-const NIGHT_TO_KEY = "sports.nightTo";       // 잠금 끝 (기본 08:00)
+const NIGHT_TO_KEY = "sports.nightTo";       // 잠금 끝 (기본 09:00)
 const NIGHT_DEFAULT_FROM = "21:00";
-const NIGHT_DEFAULT_TO = "08:00";
+const NIGHT_DEFAULT_TO = "09:00";
 const SHEET_TAB = "오늘의 공부 리스트";
 
 /* ── 🔑 시트 ID 는 기기별 설정 ──
@@ -4798,7 +5012,7 @@ function nightRange(){
     to: padTime(state.nightTo) || NIGHT_DEFAULT_TO,
   };
 }
-/* '21:00' → '밤 9시', '08:00' → '아침 8시' (분이 있으면 '밤 9시 30분') */
+/* '21:00' → '밤 9시', '09:00' → '아침 9시' (분이 있으면 '밤 9시 30분') */
 function friendlyClock(hhmm){
   const p = padTime(hhmm) || NIGHT_DEFAULT_FROM;
   const [h, m] = p.split(":").map(Number);
@@ -5037,7 +5251,7 @@ function updateNightClock(){
   const hh = String(now.getHours()).padStart(2,"0");
   const mm = String(now.getMinutes()).padStart(2,"0");
   if (!nightHours(now)){ el.textContent = ""; return; }
-  const B = toMin(range.to) ?? 8 * 60;
+  const B = toMin(range.to) ?? 9 * 60;
   /* 끝나는 시각까지 남은 시간 — 자정을 넘기는 구간도 그대로 계산된다 */
   const endAt = new Date(now.getTime());
   endAt.setHours(Math.floor(B / 60), B % 60, 0, 0);
