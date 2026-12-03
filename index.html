@@ -4976,7 +4976,7 @@ function renderNightLock(){
   document.body.classList.toggle("night-open", opened);
   const el = $("#nightLock");
   if (el) el.setAttribute("aria-hidden", locked ? "false" : "true");
-  if (locked){ stopTimers(); closeArticle(); }
+  if (locked){ stopTimers(); closeArticle(); tacFlush(); }   // 잠금 화면이 덮기 전에 감독실 배치를 기기에 쓴다
   renderPower();
   updateNightClock();
 }
@@ -5536,6 +5536,11 @@ function applyRestoredState(){
   renderNightLock();
   tidyFavorites();
   renderAll();
+  /* 복원한 백업에는 감독실 배치도 들어 있으니 메모리도 그 값으로 다시 맞춘다 */
+  tacDirty = false;
+  tac.loadedOnce = true;
+  tacLoadSaved();
+  tacRenderAll();
   setupTimer(); setupLive();
 }
 function restoreSports(file){
@@ -5595,7 +5600,7 @@ const tac = {
   q: "",
   idx: [], bySport: {}, loaded:false, loading:false, err:"",
   cache: new Map(), fixes: new Map(),
-  bound:false, painted:false,
+  bound:false, painted:false, loadedOnce:false,
 };
 
 /* ── 종목 정의 ─────────────────────────────────────────────
@@ -5929,6 +5934,8 @@ function tacLoadSaved(){
   try {
     const raw = JSON.parse(localStorage.getItem(TAC_KEY) || "null");
     if (!raw || typeof raw !== "object") return;
+    /* 마지막에 보던 종목도 그대로 — 다음 날 어제 하던 종목으로 바로 이어진다 */
+    if (TAC_SPORTS[raw.sport]) tac.sport = raw.sport;
     for (const sp of ["축구","농구","야구"]){
       const d = raw[sp];
       if (!d || typeof d !== "object") continue;
@@ -5952,16 +5959,29 @@ function tacLoadSaved(){
   tacLoadSlots();
 }
 let tacSaveTimer = null;
-function tacSave(){
-  clearTimeout(tacSaveTimer);
-  tacSaveTimer = setTimeout(() => {
-    try { localStorage.setItem(TAC_KEY, JSON.stringify({
-      축구:{preset:tac.preset.축구, form:tac.form.축구, lineup:tac.lineup.축구},
-      농구:{preset:tac.preset.농구, form:tac.form.농구, lineup:tac.lineup.농구},
-      야구:{preset:tac.preset.야구, form:tac.form.야구, lineup:tac.lineup.야구},
-    })); } catch {}
-  }, 250);
+let tacDirty = false;                 // 아직 기기에 쓰지 않은 변경이 있나
+/* 지금 배치를 통째로 담는다 — 종목까지 함께 (다음 날 보던 종목·포메이션·자리 그대로) */
+function tacSnapshot(){
+  return {
+    v: 2, savedAt: Date.now(), sport: tac.sport,
+    축구:{preset:tac.preset.축구, form:tac.form.축구, lineup:tac.lineup.축구},
+    농구:{preset:tac.preset.농구, form:tac.form.농구, lineup:tac.lineup.농구},
+    야구:{preset:tac.preset.야구, form:tac.form.야구, lineup:tac.lineup.야구},
+  };
 }
+/* 바로 기기에 쓴다 — 잠금 직전·앱을 닫을 때처럼 미룰 수 없을 때 */
+function tacSaveNow(){
+  clearTimeout(tacSaveTimer); tacSaveTimer = null;
+  try { localStorage.setItem(TAC_KEY, JSON.stringify(tacSnapshot())); tacDirty = false; } catch {}
+}
+/* 배치·종목·포메이션·직접 입력 선수가 바뀌면 0.25초 뒤 저장한다 (잦은 변경은 한 번에 모아서) */
+function tacSave(){
+  tacDirty = true;
+  clearTimeout(tacSaveTimer);
+  tacSaveTimer = setTimeout(tacSaveNow, 250);
+}
+/* 아직 저장하지 않은 변경이 있으면 지금 쓴다 (감독실 문 닫힘·앱 전환·화면 꺼짐) */
+function tacFlush(){ if (tacDirty) tacSaveNow(); }
 
 /* ── 직접 입력한 선수 — 기기에 남긴다 (2026-12 요청) ───────────
    예전에는 자리 하나에만 들어가고 초기화하면 사라졌다. 이제는 종목별 명단에
@@ -6185,6 +6205,8 @@ function tacPaintLock(){
   const info = tacLockInfo();
   const lock = $("#tacLock"), main = $("#tacMain");
   if (!lock || !main) return;
+  /* 문이 닫히는 순간 — 짜 둔 배치를 미루지 않고 바로 기기에 쓴다 */
+  if (info.locked) tacFlush();
   lock.classList.toggle("hide", !info.locked);
   main.classList.toggle("hide", !!info.locked);
   if (!info.locked) return;
@@ -6194,7 +6216,7 @@ function tacPaintLock(){
   if (info.reason === "night"){
     if (ico) ico.textContent = "🌙";
     if (title) title.textContent = "밤 8시 55분 이후에는 감독실이 닫혀요";
-    if (mainTxt){ mainTxt.textContent = "오늘은 여기까지, 내일 다시 만나요"; mainTxt.classList.remove("hide"); }
+    if (mainTxt){ mainTxt.textContent = "짜 둔 배치는 그대로 저장해 뒀어요 · 내일 이어서 해요"; mainTxt.classList.remove("hide"); }
     if (prog) prog.classList.add("hide");
     if (chips) chips.innerHTML = "";
     return;
@@ -7665,11 +7687,12 @@ function tacTick(){
   const wasOpen = !!lock && lock.classList.contains("hide");
   tacPaintLock();
   if (wasOpen && lock && !lock.classList.contains("hide")){
-    if (tacClosedByTime() && !tacParentOpenedToday()) toast("🌙 밤 8시 55분 — 감독실 문을 닫았어요");
+    if (tacClosedByTime() && !tacParentOpenedToday()) toast("🌙 감독실을 닫았어요 · 배치는 저장해 뒀어요");
   }
 }
 function tacOpen(){
-  tacLoadSaved();
+  /* 기기 저장은 처음 한 번만 읽는다 — 탭을 오갈 때 방금 놓은 선수가 예전 저장값으로 덮이지 않게 */
+  if (!tac.loadedOnce){ tac.loadedOnce = true; tacLoadSaved(); }
   tacPaintLock();
   tacMaybeWarn();                    // 밤 8시 52~54분에 탭을 열면 바로 알려 준다
   const main = $("#tacMain");
@@ -7697,6 +7720,7 @@ function tacBind(){
         if (qi) qi.value = "";
         if (sb) sb.classList.remove("has");
         tacRenderAll();
+        tacSave();                       // 보던 종목도 기억한다 (다음 날 그 종목으로 이어서)
         window.scrollTo({top:0, behavior:"smooth"});
       }
       return;
@@ -7788,6 +7812,7 @@ function pvBindOnce(){ if (!pvBound){ pvBound = true; pvBind(); } }
 function openSettingsTab(){ if (showTabGlobal) showTabGlobal("settings"); }
 function bind(){
   const showTab = (name) => {
+    if (state.tab === "tactics" && name !== "tactics") tacFlush();   // 감독실을 떠나기 전에 저장
     state.tab = name;
     $("#tabs").querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x.dataset.tab === name));
     for (const n of ["today","predict","standings","news","player","settings","tactics"]){
@@ -8017,8 +8042,9 @@ function bind(){
     if (/^\d$/.test(e.key)){ e.preventDefault(); pushPinKey(e.key); }
   });
   window.addEventListener("resize", () => requestAnimationFrame(() => { alignLeagueSubtabs(); alignSubtabs("todayStateTabs", "sportChips"); }));
+  window.addEventListener("pagehide", tacFlush);      // 앱을 닫거나 새로고침하기 직전에도 저장
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) return;
+    if (document.hidden){ tacFlush(); return; }   // 화면을 끄거나 앱을 가리기 직전 저장
     if (appLocked()){ nightWasLocked = true; renderNightLock(); return; }
     renderNightLock();
     if (state.tab === "tactics") tacRefreshLock();
