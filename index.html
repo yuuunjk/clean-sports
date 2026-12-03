@@ -1555,12 +1555,12 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
 @media (max-width:560px){
   body{font-size:19px;}
   .tabs{grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:14px 0 2px;}
-  .tab{font-size:15.5px; min-height:48px; padding:0 6px;}
+  .tab{font-size:15.5px; min-height:var(--h-lg); padding:0 6px;}
   .tab .te{display:inline-block; font-size:15px;}
   .hd-right{flex:1 1 100%; justify-content:flex-start; gap:6px;}
   .today-label,.btn-refresh,.btn-fav,.btn-power,.livetoggle{font-size:14.5px; padding:0 11px;}
   .chip{font-size:16.5px; padding:0 15px; min-height:46px;}
-  #sportChips .chip{min-height:48px; padding:9px 3px;}
+  #sportChips .chip{min-height:var(--h-lg); padding:9px 3px;}
   .subtab{font-size:16.5px; padding:0 14px;}
   .sectitle{font-size:23px;}
   .card{padding:15px 16px 14px;}
@@ -5048,7 +5048,7 @@ function isoDate(d){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 }
 function minutesOfDay(d){ return d.getHours() * 60 + d.getMinutes(); }
-/* 잠금 시간 안인가 — 자정을 넘기는 구간(21:00~08:00)과 같은 날 구간(13:00~15:00) 모두 처리 */
+/* 잠금 시간 안인가 — 자정을 넘기는 구간(21:00~09:00)과 같은 날 구간(13:00~15:00) 모두 처리 */
 function nightHours(now){
   const d = now || kstNow();
   const A = toMin(nightRange().from), B = toMin(nightRange().to);
