@@ -42,5 +42,12 @@ def run_next_games(started: float) -> None:
 if __name__ == "__main__":
     started = time.time()
     sys.argv[0] = TARGET
-    runpy.run_path(TARGET, run_name="__main__")
+    # fetch_espn.py는 마지막에 sys.exit(main())을 부른다 — 그 SystemExit을 그대로 두면
+    # 다음 경기 수집까지 가지 못하고 여기서 끝난다. 코드만 받아 두고 이어서 실행한다.
+    code = 0
+    try:
+        runpy.run_path(TARGET, run_name="__main__")
+    except SystemExit as exc:
+        code = exc.code if isinstance(exc.code, int) else (0 if exc.code is None else 1)
     run_next_games(started)
+    sys.exit(code)

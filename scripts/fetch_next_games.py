@@ -17,7 +17,8 @@ ESPN(해외축구·NBA·NFL·MLB) + K리그·KBL·V리그 공식 JSON에서
    아무것도 받지 않고 끝난다(파일도 그대로 둔다). 워크플로가 5분마다 돌아도 실제 수집은
    한 시간에 두 번이다(API 부하 1/6).
    - 파일이 없으면(첫 실행) 바로 만든다.
-   - `--force`, 또는 환경변수 NEXT_GAMES_FORCE=1(워크플로의 수동 실행)이면 바로 만든다.
+   - `--force`, 환경변수 NEXT_GAMES_FORCE=1, 또는 GitHub Actions 수동 실행
+     (GITHUB_EVENT_NAME=workflow_dispatch)이면 바로 만든다.
    - GitHub Actions는 매번 새로 체크아웃해서 파일 mtime이 항상 '방금'이므로
      mtime 대신 파일 **안의 `updated`**를 본다(커밋되어 런 사이에 이어진다).
 
@@ -56,7 +57,10 @@ def budget_ok(limit: float = DEADLINE) -> bool:
 def forced() -> bool:
     if "--force" in sys.argv[1:]:
         return True
-    return str(os.environ.get("NEXT_GAMES_FORCE") or "").strip().lower() in ("1", "true", "yes")
+    if str(os.environ.get("NEXT_GAMES_FORCE") or "").strip().lower() in ("1", "true", "yes"):
+        return True
+    # GitHub Actions의 수동 실행 — 워크플로에 단계를 두지 않아도 바로 다시 만든다
+    return str(os.environ.get("GITHUB_EVENT_NAME") or "") == "workflow_dispatch"
 
 
 def existing_updated() -> datetime | None:
