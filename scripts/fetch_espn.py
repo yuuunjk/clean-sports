@@ -1861,6 +1861,8 @@ def stat_text(value, kind="int"):
         return f"{num:.2f}"
     if kind == "avg1":
         return f"{num:.1f}"
+    if kind == "pct":                 # 0~1 비율 → 61.0%
+        return f"{num * 100:.1f}%" if num <= 1 else f"{num:.1f}%"
     return str(int(round(num)))
 
 
@@ -2819,7 +2821,7 @@ def build_leaders(now: datetime) -> None:
                     # 골키퍼 카드 — 득점·도움 대신 선방 기록을 세운다
                     tiles = [
                         {"k": "세이브", "v": (own.get(aid) or {}).get("saves") or stats.get("saves")},
-                        {"k": "선방률", "v": stats.get("savePct")},
+                        {"k": "선방률", "v": stat_text(stats.get("savePct"), "pct")},
                         {"k": "무실점", "v": stats.get("cleanSheet")},
                         {"k": "경기", "v": stats.get("appearances")},
                     ]
