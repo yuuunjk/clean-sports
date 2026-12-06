@@ -557,6 +557,145 @@
     background:#fff8e3; border:2px solid #f4e2b0; border-radius:16px; padding:11px 14px; text-align:center;
     line-height:1.45; word-break:keep-all;}
 
+
+  /* ══ 🗓 팀 상세 창 — 순위·오늘 경기에서 팀을 누르면 그 팀의 다음 경기 ══ */
+  #teamModal{padding:16px 12px 20px;}
+  #teamModal .sheet{max-width:640px; padding:0; overflow:hidden;}
+  .tg-top{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 18px 0;}
+  .tg-tag{font-size:14.5px; font-weight:700; color:var(--blue-dark); background:#e2efff; border-radius:999px; padding:4px 12px; white-space:nowrap;}
+  .tg-x{border:2px solid var(--line); background:#fff; color:var(--sub); font-weight:700; border-radius:999px; padding:6px 13px; min-height:40px; font-size:16px;}
+  .tg-x:active{transform:scale(.97);}
+  .tg-hero{display:flex; align-items:center; gap:13px; padding:10px 18px 0;}
+  .tg-crest{width:62px; height:62px; flex:none; border-radius:18px; background:#f5f9ff; border:2px solid #e7effc;
+    display:grid; place-items:center; overflow:hidden;}
+  .tg-crest img{width:46px; height:46px; object-fit:contain;}
+  .tg-crest .ini{font-size:25px; font-weight:700; color:#9fb3d1;}
+  .tg-id{flex:1 1 auto; min-width:0;}
+  .tg-name{margin:0; font-size:29px; line-height:1.16; letter-spacing:-.7px; font-weight:700;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tg-sub{margin-top:2px; font-size:15.5px; font-weight:600; color:var(--sub);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tg-fav{flex:none; background:#fff; border:2px solid var(--line); border-radius:999px; padding:8px 12px;
+    font-size:15.5px; font-weight:700; color:var(--sub); min-height:44px; white-space:nowrap;}
+  .tg-fav.on{background:#fff3c9; border-color:var(--fav-line); color:#7a5200;}
+  .tg-fav:active{transform:scale(.97);}
+  .tg-chips{display:flex; flex-wrap:wrap; gap:6px; padding:10px 18px 0;}
+  .tg-chip{font-size:15.5px; font-weight:700; color:#33466b; background:#f2f7ff;
+    border:1.5px solid #e2edfc; border-radius:999px; padding:2px 10px;}
+  .tg-chip.rank{background:#e8f1ff; border-color:#c9ddff; color:var(--blue-dark);}
+  .tg-form{display:flex; align-items:center; gap:5px; padding:9px 18px 0; font-size:15px; font-weight:600; color:var(--sub);}
+  .tg-form .lbl{margin-right:3px;}
+  .tg-form i{width:19px; height:19px; border-radius:50%; display:inline-grid; place-items:center;
+    font-style:normal; font-size:11.5px; font-weight:700; color:#fff; letter-spacing:0;}
+  .tg-form i.W{background:var(--green);} .tg-form i.L{background:#e0574a;} .tg-form i.D{background:#b9c4d6;}
+  /* 가장 가까운 다음 경기 */
+  .tg-next{margin:12px 18px 0; border:2px solid #cfe0ff; border-radius:20px; padding:12px 15px 13px;
+    background:linear-gradient(180deg,#f3f8ff,#ffffff);}
+  .tg-nexthead{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .tg-nexthead b{font-size:16.5px; font-weight:700; letter-spacing:-.3px; color:#3d5378;}
+  .tg-dday{font-size:15.5px; font-weight:700; border-radius:999px; padding:2px 11px; white-space:nowrap;}
+  .tg-dday.today{background:#ffd9e4; color:#b3124f;}
+  .tg-dday.soon{background:#ffe9ad; color:#7a5200;}
+  .tg-dday.later{background:#e9eff9; color:#5d7392;}
+  .tg-whenline{display:flex; align-items:baseline; gap:5px; margin-top:6px; color:var(--sub); font-weight:600; font-size:15.5px;}
+  .tg-whenline b{font-size:20px; color:var(--ink); letter-spacing:-.3px;}
+  .tg-whenline em{font-style:normal; font-size:18px; font-weight:700; color:var(--blue-dark);}
+  .tg-whenline .moon{font-size:13px; font-style:normal;}
+  .tg-whenline .kst{font-size:12.5px; font-weight:600; color:#8794ab; margin-left:3px;}
+  .tg-face{display:flex; align-items:center; gap:9px; margin-top:8px;}
+  .tg-face .side{flex:1 1 0; min-width:0; display:flex; align-items:center; gap:8px;}
+  .tg-face .side.away{justify-content:flex-end;}
+  .tg-face img{width:32px; height:32px; object-fit:contain; flex:none;}
+  .tg-face .nm{font-size:20px; font-weight:700; letter-spacing:-.3px; line-height:1.18;
+    word-break:keep-all; overflow-wrap:anywhere;}
+  .tg-face .vs{flex:none; font-size:14px; font-weight:700; color:#9aa9c2;}
+  .tg-where{margin-top:7px; font-size:15px; font-weight:600; color:#5d7392;}
+  /* 앞으로의 일정 · 최근 경기 — 줄마다 같은 열 */
+  .tg-sec{display:flex; align-items:center; gap:7px; padding:13px 18px 7px; font-size:17.5px; font-weight:700; letter-spacing:-.3px;}
+  .tg-sec .cnt{margin-left:auto; font-size:14px; font-weight:700; color:#8794ab;}
+  .tg-list{margin:0 18px; border:2px solid var(--line); border-radius:16px; overflow:hidden;}
+  .tg-row{display:grid; grid-template-columns:132px 22px minmax(0,1fr) auto; align-items:center; gap:9px;
+    width:100%; padding:10px 13px; border-bottom:1.5px solid #f0f5fc; background:#fff; text-align:left; font-size:17px;}
+  .tg-row:last-child{border-bottom:0;}
+  .tg-when{display:inline-flex; align-items:baseline;}
+  .tg-date{display:inline-block; width:74px; font-weight:700; color:#33466b; white-space:nowrap;}
+  .tg-date .wd{font-weight:600; color:#8794ab; font-size:14.5px; margin-left:2px;}
+  .tg-time{display:inline-block; width:58px; text-align:right; font-weight:700; color:var(--blue-dark); white-space:nowrap;}
+  .tg-time .moon{font-size:11px; margin-right:2px;}
+  .tg-ha{font-size:15px; text-align:center;}
+  .tg-opp{display:flex; align-items:center; gap:7px; min-width:0;}
+  .tg-opp img{width:22px; height:22px; object-fit:contain; flex:none;}
+  .tg-opp .nm{font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tg-comp{font-size:13.5px; font-weight:600; color:#8794ab; white-space:nowrap; text-align:right;
+    max-width:124px; overflow:hidden; text-overflow:ellipsis;}
+  .tg-rrow{display:grid; grid-template-columns:74px 36px minmax(0,1fr) auto; align-items:center; gap:8px;
+    padding:9px 13px; border-bottom:1.5px solid #f0f5fc; background:#fff; font-size:16.5px;}
+  .tg-rrow:last-child{border-bottom:0;}
+  .tg-res{width:26px; height:26px; border-radius:50%; display:grid; place-items:center; justify-self:center;
+    font-size:13px; font-weight:700; color:#fff;}
+  .tg-res.W{background:var(--green);} .tg-res.L{background:#e0574a;} .tg-res.D{background:#b9c4d6;}
+  .tg-rrow .mid{display:flex; align-items:center; gap:7px; min-width:0;}
+  .tg-rrow .mid img{width:23px; height:23px; object-fit:contain; flex:none;}
+  .tg-rrow .mid .nm{font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tg-rrow .score{font-size:17px; line-height:1.2; font-weight:700; color:#33466b;
+    white-space:nowrap; font-variant-numeric:tabular-nums;}
+  /* 일정이 없을 때 */
+  .tg-empty{margin:12px 18px 0; padding:18px 16px 19px; border:2px dashed var(--line); border-radius:18px;
+    text-align:center; background:#fbfdff;}
+  .tg-empty .ic{font-size:26px; display:block; margin-bottom:4px;}
+  .tg-empty b{display:block; font-size:18px; letter-spacing:-.3px;}
+  .tg-empty p{margin:5px 0 0; font-size:15px; font-weight:600; color:var(--sub); line-height:1.45; word-break:keep-all;}
+  .tg-foot{margin:14px 18px 0; padding-top:10px; border-top:1px dashed var(--line);
+    font-size:13px; font-weight:600; color:#8794ab; line-height:1.5;}
+  /* 순위표의 팀 줄 — 누르면 팀 상세가 열린다 */
+  tr.teamrow{cursor:pointer;}
+  tr.teamrow:hover td{background:#f7fbff;}
+  tr.teamrow:hover.fav td{background:#fff2c4;}
+  tr.teamrow:active td{background:#eef6ff;}
+  tr.teamrow:focus-visible{outline:3px solid #93c5fd; outline-offset:-3px;}
+  td.teamcell .chev{color:#b9c6dc; font-weight:700; margin-left:5px; font-size:18px;}
+  /* 오늘 경기 카드의 팀 이름·엠블럼 — 누르면 팀 상세가 열린다 */
+  button.team.tgopen{border:0; background:none; padding:0; font-family:inherit; color:inherit; cursor:pointer;}
+  button.team.tgopen:active .logo{transform:scale(.94);}
+  button.team.tgopen:focus-visible{outline:3px solid #93c5fd; outline-offset:2px; border-radius:14px;}
+  button.team.tgopen .logo{transition:transform .12s ease;}
+  @media (max-width:560px){
+    #teamModal{padding:10px 8px 16px;}
+    #teamModal .sheet{border-radius:22px;}
+    .tg-top{padding:14px 14px 0;}
+    .tg-hero{padding:10px 14px 0; gap:10px;}
+    .tg-crest{width:52px; height:52px; border-radius:15px;}
+    .tg-crest img{width:38px; height:38px;}
+    .tg-name{font-size:24px;}
+    .tg-sub{font-size:14px;}
+    .tg-fav{padding:7px 10px; font-size:14px; min-height:40px;}
+    .tg-chips{padding:9px 14px 0; gap:5px;}
+    .tg-chip{font-size:14px; padding:2px 9px;}
+    .tg-form{padding:8px 14px 0; font-size:14px;}
+    .tg-form i{width:17px; height:17px; font-size:10.5px;}
+    .tg-next{margin:10px 14px 0; padding:11px 13px 12px;}
+    .tg-whenline b{font-size:18px;}
+    .tg-whenline em{font-size:16.5px;}
+    .tg-face .nm{font-size:17px;}
+    .tg-face img{width:28px; height:28px;}
+    .tg-sec{padding:13px 14px 6px; font-size:16.5px;}
+    .tg-list{margin:0 14px;}
+    .tg-row{grid-template-columns:auto 20px minmax(0,1fr); grid-template-areas:"when ha opp" "comp comp comp";
+      row-gap:3px; column-gap:8px; padding:10px 12px; font-size:16px;}
+    .tg-when{grid-area:when;}
+    .tg-date{width:auto; margin-right:8px;}
+    .tg-time{width:auto; text-align:left;}
+    .tg-ha{grid-area:ha;}
+    .tg-opp{grid-area:opp;}
+    .tg-comp{grid-area:comp; text-align:left; max-width:none; font-size:13px;}
+    .tg-rrow{grid-template-columns:70px 30px minmax(0,1fr); grid-template-areas:"date res mid" "comp comp comp";
+      row-gap:3px; padding:9px 12px; font-size:15.5px;}
+    .tg-rrow .tg-date{grid-area:date;}
+    .tg-res{grid-area:res;}
+    .tg-rrow .mid{grid-area:mid;}
+    .tg-rrow .tg-comp{grid-area:comp;}
+  }
+
   body.modal-open{overflow:hidden;}
 
   /* ── 🌙 밤 9시 ~ 아침 9시 자동 잠금 ───────── */
@@ -1792,7 +1931,7 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
     <!-- 설정 -->
     <section id="tab-settings" class="hide">
       <div class="panel">
-        <h3>🔄 웹앱 새로고침 <span class="verchip">v4.6.0</span></h3>
+        <h3>🔄 웹앱 새로고침 <span class="verchip">v4.7.0</span></h3>
         <p class="hint">새 버전을 받아 다시 열어요. 우리 팀·승부예측 기록은 그대로 남아요.</p>
         <button class="teambtn" id="hardRefreshBtn" style="width:100%;min-height:52px;font-size:19px">🔄 웹앱 새로고침</button>
       </div>
@@ -1883,7 +2022,7 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
   <footer>
     데이터: ESPN · K리그 · KBO · KBL · KOVO 공개 정보를 한국어로 옮겨서 보여 줘요<br>
     기사는 앱 안에서만 읽어요. 다른 사이트로 나가는 링크는 없어요.<br>
-    <span class="verline">오늘의 경기장 v4.6.0</span>
+    <span class="verline">오늘의 경기장 v4.7.0</span>
   </footer>
 </div>
 
@@ -1941,6 +2080,28 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
     <div class="favpick" id="favBody"></div>
     <div class="fp-picked" id="favPicked">아직 고른 팀이 없어요</div>
     <button class="btn-close-all" id="favDone">다 골랐어요</button>
+  </div>
+</div>
+
+<!-- 🗓 팀 상세 창 — 순위·오늘 경기에서 팀을 누르면 그 팀의 다음 경기 일정 -->
+<div class="modal" id="teamModal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tgName">
+    <div class="tg-top">
+      <span class="tg-tag">🗓 팀 일정</span>
+      <button class="tg-x" id="tgClose" type="button">✕ 닫기</button>
+    </div>
+    <div class="tg-hero">
+      <div class="tg-crest" id="tgCrest" aria-hidden="true"></div>
+      <div class="tg-id">
+        <h2 class="tg-name" id="tgName">팀</h2>
+        <div class="tg-sub" id="tgSub"></div>
+      </div>
+      <button class="tg-fav" id="tgFav" type="button" aria-pressed="false">☆ 우리 팀</button>
+    </div>
+    <div class="tg-chips" id="tgChips"></div>
+    <div class="tg-form" id="tgForm"></div>
+    <div id="tgBody"></div>
+    <p class="tg-foot">🕘 시간은 모두 한국 시간이에요 · 일정 출처 ESPN · K리그 · KBL · KOVO</p>
   </div>
 </div>
 
@@ -2168,6 +2329,7 @@ const state = {
   koTeams: null,
   directTimer: null,
   directGames: null,
+  nextGames: null,
   newsFlat: [],
 };
 
@@ -2568,14 +2730,16 @@ async function loadAll(){
     getJSON("./data/teams-ko.json"),
     getJSON("./data/ko-teams.json"),
     getJSON("./data/leaders.json"),
+    getJSON("./data/next-games.json"),
   ]);
-  const [t, s, n, k, kk, ld] = results;
+  const [t, s, n, k, kk, ld, ng] = results;
   if (k.status === "fulfilled" && k.value) state.teamsKo = k.value;
   if (kk.status === "fulfilled" && kk.value) state.koTeams = kk.value;
   if (t.status === "fulfilled") state.today = t.value;
   if (s.status === "fulfilled") state.standings = s.value;
   if (n.status === "fulfilled") state.news = n.value;
   if (ld && ld.status === "fulfilled" && ld.value) state.leaders = ld.value;
+  if (ng && ng.status === "fulfilled" && ng.value) state.nextGames = ng.value;
 
   const failed = results.filter(r => r.status === "rejected").length;
   if (failed >= 2){
@@ -2681,16 +2845,17 @@ function teamNameSize(name, narrow){
   const base = n <= 4 ? 20 : n <= 6 ? 18.5 : n <= 8 ? 17 : 16;
   return narrow ? Math.max(14, base - 2.5) : base;
 }
-function teamBlock(t, win, lose, narrow){
+function teamBlock(t, win, lose, narrow, leagueKey){
   if (!t || !t.name) return "";
   const logo = t.emblem
     ? `<span class="logo" data-initial="${esc(initial(t.name))}"><img src="${esc(t.emblem)}" alt="" loading="lazy" onerror="this.remove()"></span>`
     : `<span class="logo" data-initial="${esc(initial(t.name))}"></span>`;
-  const cls = ["team", win ? "win" : "", lose ? "lose" : ""].filter(Boolean).join(" ");
-  return `<div class="${cls}">
+  const cls = ["team", "tgopen", win ? "win" : "", lose ? "lose" : ""].filter(Boolean).join(" ");
+  return `<button type="button" class="${cls}" data-team="${esc(t.name)}" data-lg="${esc(leagueKey || "")}"
+      data-emblem="${esc(t.emblem || "")}" aria-label="${esc(t.name)} 다음 경기 일정 보기">
       ${logo}
       <span class="name" style="font-size:${teamNameSize(t.name, narrow)}px">${esc(t.name)}</span>
-    </div>`;
+    </button>`;
 }
 function gameCard(g){
   const fav = isFav(g.home?.name, g.league) || isFav(g.away?.name, g.league);
@@ -2723,7 +2888,7 @@ function gameCard(g){
   }
   const match = (!g.away || !g.away.name)
     ? `<div class="event-title">${esc(g.home?.name || g.leagueName)}</div>`
-    : `<div class="match">${teamBlock(g.home, homeWin, homeLose, wideScore)}${middle}${teamBlock(g.away, awayWin, awayLose, wideScore)}</div>`;
+    : `<div class="match">${teamBlock(g.home, homeWin, homeLose, wideScore, g.league)}${middle}${teamBlock(g.away, awayWin, awayLose, wideScore, g.league)}</div>`;
 
   const when = `${dayLabel(g.date)}${g.time || ""}`.trim();
   const m1 = g.state === "live"
@@ -2914,9 +3079,10 @@ function renderStandings(){
   const rows = lg.rows.map(r => {
     const fav = isFav(r.team, lg.id);
     const last5 = (r.last5 || "").split("").map(c => `<i class="${c}"></i>`).join("");
-    return `<tr class="${fav?"fav":""}">
+    return `<tr class="teamrow ${fav?"fav":""}" data-team="${esc(r.team)}" data-lg="${esc(lg.id)}"
+        role="button" tabindex="0" aria-label="${esc(r.team)} 다음 경기 일정 보기">
       <td class="rank">${esc(r.rank)}</td>
-      <td class="teamcell">${r.emblem?`<img class="emb" src="${esc(r.emblem)}" alt="" loading="lazy" onerror="this.remove()">`:""}${esc(r.team)} ${fav?"⭐":""}${groupTag(r.group)}</td>
+      <td class="teamcell">${r.emblem?`<img class="emb" src="${esc(r.emblem)}" alt="" loading="lazy" onerror="this.remove()">`:""}${esc(r.team)} ${fav?"⭐":""}${groupTag(r.group)}<span class="chev" aria-hidden="true">›</span></td>
       <td>${r.games ?? "-"}</td>
       <td>${r.w ?? "-"}</td>
       <td>${r.d ?? "-"}</td>
@@ -4741,6 +4907,236 @@ function openFavPicker(){
 function closeFavPicker(){
   const m = $("#favModal");
   if (!m) return;
+  m.classList.remove("show");
+  m.setAttribute("aria-hidden", "true");
+  if (!$("#articleModal").classList.contains("show")) document.body.classList.remove("modal-open");
+}
+
+/* ══ 🗓 팀 상세 창 ══════════════════════════════════════════════
+   순위 → 팀 순위의 팀 줄, 오늘 경기 카드의 팀 이름/엠블럼을 누르면
+   그 팀의 다음 경기 일정과 최근 결과를 한 창에서 보여 준다.
+   일정은 data/next-games.json(팀 이름 → 앞으로의 경기·최근 결과)에서 읽는다. */
+const TG_WD = ["일", "월", "화", "수", "목", "금", "토"];
+let tgState = null;
+
+function tgIso(d){
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function tgToday(){ return tgIso(kstNow()); }
+/* 오늘에서 며칠 뒤인가 — 0이면 오늘, 음수는 지난 경기 */
+function tgDaysAway(dateStr){
+  const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const a = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  const now = kstNow();
+  const b = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((a - b) / 86400000);
+}
+function tgDday(dateStr){
+  const n = tgDaysAway(dateStr);
+  if (n === null) return "";
+  if (n <= 0) return "오늘";
+  return `D-${n}`;
+}
+function tgDdayClass(dateStr){
+  const n = tgDaysAway(dateStr);
+  return n === null ? "later" : n <= 0 ? "today" : n <= 3 ? "soon" : "later";
+}
+function tgDateParts(dateStr){
+  const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return {md: esc(dateStr || ""), wd: ""};
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  return {md: `${Number(m[2])}.${String(m[3]).padStart(2, "0")}`, wd: TG_WD[d.getUTCDay()] || ""};
+}
+function tgLongDate(dateStr){
+  const m = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return esc(dateStr || "");
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  return `${Number(m[2])}월 ${Number(m[3])}일 (${TG_WD[d.getUTCDay()] || ""})`;
+}
+function tgTime(dateStr, time){
+  const t = String(time || "");
+  if (!/^\d{2}:\d{2}$/.test(t)) return `<span class="nx">시간 미정</span>`;
+  const night = Number(t.slice(0, 2)) < 6;
+  return `${night ? '<span class="moon">🌙</span>' : ""}${esc(t)}`;
+}
+/* 종목 묶음 — 이름이 같은 팀이 종목을 넘나들 수 있어서(디트로이트 = NBA·NFL)
+   '종목|팀이름'으로 일정을 나눠 담았다. 리그 이름표에서 종목을 알아낸다. */
+const TG_FAMILY = {
+  "eng.1": "soccer", "esp.1": "soccer", "ger.1": "soccer", "ita.1": "soccer",
+  "tur.1": "soccer", "uefa.champions": "soccer", "kleague.1": "soccer", "kleague.2": "soccer",
+  "fifa.world": "soccer", "fifa.worldq.afc": "soccer", "afc.asian.cup": "soccer",
+  "nba": "basketball", "kbl": "basketball",
+  "nfl": "football", "mlb": "baseball", "kbo": "baseball",
+  "kovo": "volleyball", "kovo.m": "volleyball", "kovo.w": "volleyball",
+};
+function tgFamily(leagueKey){
+  const k = String(leagueKey || "").trim();
+  if (TG_FAMILY[k]) return TG_FAMILY[k];
+  const raw = k.replace(/^(soccer|basketball|baseball|football|hockey)\//, "");
+  return TG_FAMILY[raw] || "";
+}
+/* 팀 이름으로 일정 묶음 찾기 — 띄어쓰기·옛 이름이 달라도 같은 팀으로 본다 */
+function tgFindTeam(name, leagueKey){
+  const pool = state.nextGames && state.nextGames.teams;
+  if (!pool || !name) return null;
+  const fam = tgFamily(leagueKey);
+  if (fam && pool[`${fam}|${name}`]) return pool[`${fam}|${name}`];
+  const c = compactTeam(fixTeamName(name));
+  const split = (k) => k.includes("|") ? k.split("|") : ["", k];
+  for (const k of Object.keys(pool)){
+    const [f, nm] = split(k);
+    if (fam && f && f !== fam) continue;
+    if (compactTeam(nm) === c || favMatch(nm, name, "")) return pool[k];
+  }
+  for (const k of Object.keys(pool)){
+    const [, nm] = split(k);
+    if (compactTeam(nm) === c) return pool[k];
+  }
+  return null;
+}
+function tgFindRow(name, leagueKey){
+  const leagues = state.standings && state.standings.leagues ? state.standings.leagues : [];
+  const scope = leagueKey ? leagues.filter(l => l.id === leagueKey) : [];
+  const list = scope.length ? scope : leagues;
+  for (const lg of list){
+    const rows = lg.rows || [];
+    const exact = rows.find(r => r.team === name);
+    if (exact) return {row: exact, lg};
+    const loose = rows.find(r => compactTeam(fixTeamName(r.team, lg.id)) === compactTeam(name) || favMatch(name, r.team, lg.id));
+    if (loose) return {row: loose, lg};
+  }
+  return {row: null, lg: scope[0] || null};
+}
+function tgRecordText(row){
+  const d = row.d;
+  const hasD = d !== null && d !== undefined && Number(d) > 0;
+  return `${row.w ?? "-"}승${hasD ? ` ${d}무` : ""} ${row.l ?? "-"}패`;
+}
+function tgFormHTML(recent){
+  const five = (recent || []).slice(0, 5).reverse();      // 오래된 → 최신
+  if (!five.length) return "";
+  const label = five.length >= 5 ? "최근 5경기" : `최근 ${five.length}경기`;
+  const dots = five.map(g => {
+    const r = g.result;
+    if (!r) return "";
+    const lbl = r === "W" ? "승" : r === "L" ? "패" : "무";
+    return `<i class="${r}" title="${esc(g.date)} ${esc(g.opp || "")}">${lbl}</i>`;
+  }).join("");
+  return dots ? `<span class="lbl">${label}</span>${dots}` : "";
+}
+function tgRowHTML(g){
+  const {md, wd} = tgDateParts(g.date);
+  return `<div class="tg-row">
+      <span class="tg-when"><span class="tg-date">${md}<span class="wd">(${esc(wd)})</span></span><span class="tg-time">${tgTime(g.date, g.time)}</span></span>
+      <span class="tg-ha" aria-label="${g.home ? "홈" : "원정"}">${g.home ? "🏠" : "✈️"}</span>
+      <span class="tg-opp">${g.oppEmblem ? `<img src="${esc(g.oppEmblem)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="nm">${esc(g.opp || "")}</span></span>
+      <span class="tg-comp">${esc(g.comp || "")}</span>
+    </div>`;
+}
+function tgRecentHTML(g){
+  const {md, wd} = tgDateParts(g.date);
+  const r = g.result || "";
+  const lbl = r === "W" ? "승" : r === "L" ? "패" : r === "D" ? "무" : "·";
+  const sc = g.score && g.score.me !== null && g.score.me !== undefined
+    && g.score.opp !== null && g.score.opp !== undefined
+    ? `${g.score.me} : ${g.score.opp}` : "";
+  return `<div class="tg-rrow">
+      <span class="tg-date">${md}<span class="wd">(${esc(wd)})</span></span>
+      <span class="tg-res ${esc(r)}">${lbl}</span>
+      <span class="mid">${sc ? `<span class="score">${esc(sc)}</span>` : ""}${g.oppEmblem ? `<img src="${esc(g.oppEmblem)}" alt="" loading="lazy" onerror="this.remove()">` : ""}<span class="nm">${esc(g.opp || "")}</span></span>
+      <span class="tg-comp">${esc(g.comp || "")}</span>
+    </div>`;
+}
+function tgPaintFav(){
+  const b = $("#tgFav");
+  if (!b || !tgState) return;
+  const on = isFav(tgState.name, tgState.leagueKey);
+  b.classList.toggle("on", on);
+  b.textContent = on ? "⭐ 우리 팀" : "☆ 우리 팀";
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.setAttribute("aria-label", on ? "우리 팀에서 빼기" : "우리 팀으로 고르기");
+}
+function tgRender(name, ctx){
+  ctx = ctx || {};
+  const data = tgFindTeam(name, ctx.leagueKey);
+  const found = tgFindRow(name, ctx.leagueKey);
+  const row = found.row, lg = found.lg;
+  const leagueKey = ctx.leagueKey || (lg && lg.id) || (data && data.league) || "";
+  const leagueName = ctx.leagueName || (lg && lg.name) || (data && data.leagueName) || "";
+  const season = (lg && lg.season) || (data && data.season) || "";
+  const emblem = ctx.emblem || (row && row.emblem) || (data && data.emblem) || "";
+  const today = tgToday();
+  const next = ((data && data.next) || []).filter(g => (g.date || "") >= today);
+  const recent = ((data && data.recent) || []).slice(0, 3);
+
+  tgState = {name, leagueKey};
+
+  /* 상단 — 엠블럼 · 이름 · 리그 · 순위/승무패 · 우리 팀 */
+  $("#tgName").textContent = name || "팀";
+  $("#tgSub").textContent = [leagueName, season ? `${season} 시즌` : ""].filter(Boolean).join(" · ");
+  $("#tgCrest").innerHTML = emblem
+    ? `<img src="${esc(emblem)}" alt="" onerror="this.remove()">`
+    : `<span class="ini">${esc(initial(name))}</span>`;
+  const chips = [];
+  if (row){
+    const grp = row.group ? `${row.group} ` : "";
+    chips.push(`<span class="tg-chip rank">${esc(grp)}${esc(row.rank)}위</span>`);
+    chips.push(`<span class="tg-chip">${esc(tgRecordText(row))}</span>`);
+  }
+  $("#tgChips").innerHTML = chips.join("");
+  $("#tgForm").innerHTML = tgFormHTML(recent);
+  tgPaintFav();
+
+  /* 몸통 — 다음 경기 → 앞으로의 일정 → 최근 경기 */
+  let html = "";
+  if (next.length){
+    const g0 = next[0];
+    html += `<section class="tg-next">
+        <div class="tg-nexthead"><b>다음 경기</b><span class="tg-dday ${tgDdayClass(g0.date)}">${tgDday(g0.date)}</span></div>
+        <div class="tg-whenline"><b>${esc(tgLongDate(g0.date))}</b><em>${tgTime(g0.date, g0.time)}</em><span class="kst">한국 시간</span></div>
+        <div class="tg-face">
+          <span class="side">${emblem ? `<img src="${esc(emblem)}" alt="" onerror="this.remove()">` : ""}<span class="nm">${esc(name)}</span></span>
+          <span class="vs">vs</span>
+          <span class="side away"><span class="nm">${esc(g0.opp || "")}</span>${g0.oppEmblem ? `<img src="${esc(g0.oppEmblem)}" alt="" onerror="this.remove()">` : ""}</span>
+        </div>
+        <div class="tg-where">${g0.home ? "🏠 홈" : "✈️ 원정"} · 🏆 ${esc(g0.comp || "")}</div>
+      </section>`;
+    const rest = next.slice(1, 4);
+    if (rest.length){
+      html += `<div class="tg-sec"><b>앞으로의 일정</b><span class="cnt">${rest.length}경기 더</span></div>
+        <div class="tg-list">${rest.map(tgRowHTML).join("")}</div>`;
+    }
+  } else {
+    const offseason = /MLB|KBO/.test(leagueName);
+    html += `<section class="tg-empty">
+        <span class="ic">🗓</span>
+        <b>다음 경기 일정이 아직 없어요</b>
+        <p>${offseason
+          ? "2026 시즌이 끝났어요. 다음 시즌은 2027년 3월에 다시 시작해요."
+          : "일정이 올라오면 여기에서 바로 볼 수 있어요."}</p>
+      </section>`;
+  }
+  if (recent.length){
+    html += `<div class="tg-sec"><b>최근 경기</b><span class="cnt">${recent.length}경기</span></div>
+      <div class="tg-list">${recent.map(tgRecentHTML).join("")}</div>`;
+  }
+  $("#tgBody").innerHTML = html;
+}
+function openTeamModal(name, ctx){
+  if (!name) return;
+  tgRender(name, ctx);
+  const m = $("#teamModal");
+  if (!m) return;
+  m.classList.add("show");
+  m.setAttribute("aria-hidden", "false");
+  m.scrollTop = 0;
+  document.body.classList.add("modal-open");
+  $("#tgClose").focus({preventScroll: true});
+}
+function closeTeamModal(){
+  const m = $("#teamModal");
+  if (!m || !m.classList.contains("show")) return;
   m.classList.remove("show");
   m.setAttribute("aria-hidden", "true");
   if (!$("#articleModal").classList.contains("show")) document.body.classList.remove("modal-open");
@@ -8104,6 +8500,41 @@ function bind(){
   $("#powerBtn").onclick = () => openPin("power");
   /* ⭐ 우리 팀 버튼 — 바로 옆에서 팀을 고른다 */
   $("#favBtn").onclick = openFavPicker;
+  /* 🗓 팀 상세 — 오늘 경기 카드의 팀, 순위표의 팀 줄을 누르면 열린다 */
+  $("#todayBody").addEventListener("click", (e) => {
+    const t = e.target && e.target.closest ? e.target.closest(".team[data-team]") : null;
+    if (!t) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openTeamModal(t.dataset.team, {leagueKey: t.dataset.lg, emblem: t.dataset.emblem});
+  });
+  const tgBody = $("#standingsBody");
+  if (tgBody){
+    const openFromRow = (tr) => openTeamModal(tr.dataset.team, {leagueKey: tr.dataset.lg});
+    tgBody.addEventListener("click", (e) => {
+      const tr = e.target && e.target.closest ? e.target.closest("tr.teamrow") : null;
+      if (tr) openFromRow(tr);
+    });
+    tgBody.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const tr = e.target && e.target.closest ? e.target.closest("tr.teamrow") : null;
+      if (!tr) return;
+      e.preventDefault();
+      openFromRow(tr);
+    });
+  }
+  $("#tgClose").onclick = closeTeamModal;
+  $("#teamModal").addEventListener("click", (e) => {
+    if (e.target && e.target.id === "teamModal") closeTeamModal();
+  });
+  $("#tgFav").onclick = () => {
+    if (!tgState) return;
+    toggleFavTeam(tgState.name, tgState.leagueKey);
+    tgPaintFav();
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeTeamModal();
+  });
   /* 🔍 주요 소식 키워드 검색 */
   const newsSearch = $("#newsSearch");
   const newsBox = $("#newsSearchBox");
