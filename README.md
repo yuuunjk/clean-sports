@@ -30,7 +30,17 @@
 | `data/teams-ko.json` | 팀 약어 → 한국어 이름 |
 | `data/news_cache.json` | 이미 요약한 기사 캐시 (본문 재요청 방지) |
 | `data/players-index.json` | 선수 검색 명단(약 6,800명) — 이름·소속·리그·포지션·사진 (ESPN 구단 명단 + 선수 순위 + KBL·KBO + K리그1 + 한글 이름 사전) |
-| `data/players-featured.json` | 대표 선수 9명 상세 프로필(소개·경력·수상·시즌 기록) |
+| `data/players-featured.json` | 대표 선수 16명 상세 프로필(소개·경력·수상·시즌 기록) |
+| `data/leaders.json` | 리그별 선수 순위 — 카드 팝업에 쓰는 사진·신상·`salary`(최근 연봉)까지 |
+
+## 💰 최근 연봉 (선수 카드)
+
+- **NBA·NFL** — ESPN core athlete 의 `contracts`(계약)에서 지금 시즌 salary(USD)를 받는다(`scripts/fetch_espn.py`).
+  지금 시즌 계약이 없으면 1년 전 계약까지 쓰고, 그보다 오래된 계약뿐이면 넣지 않는다. 7일 동안 `leaders-cache.json` 에 보관한다.
+- **KBL** — 스탯 서버 시즌 명단의 `basePay`·`yearPay` 는 2026-27 시즌 전원 0 이라 개인 연봉을 주지 않는다.
+  KBL이 선수 등록 마감 때 공시한 **보수(연봉+인센티브)** 중 공개된 값(리그 TOP5·구단 TOP3)만 `KBL_SALARY` 표로 두고 쓴다.
+- **MLB·해외축구·K리그** — 믿을 만한 계약 자료가 없어 `salary` 는 `null`. 카드에서는 그 줄을 아예 그리지 않는다.
+- 표기 — 달러는 `4,950만 달러`(약 1,400원/달러로 환산한 `약 693억원`을 함께), 원은 `8억원`. KBL 은 `최근 보수`로 적고 `연봉+인센티브`임을 밝힌다.
 
 지키는 선:
 

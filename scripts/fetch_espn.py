@@ -539,6 +539,47 @@ def kbl_name(raw: str) -> str:
     return KBL_TEAMS_KO.get(n) or KBL_TEAMS_KO.get(n.replace(" ", "")) or n
 
 
+# ── KBL 연봉 (KBL 공시 보수) ────────────────────────────────
+# KBL 스탯 서버의 시즌 선수 명단(/api/players)에는 basePay·yearPay 칸이 있지만
+# 2026-27(시즌코드 49) 624명 전원이 0.0 이다 — 개인 연봉을 API로는 주지 않는다.
+# 그래서 KBL이 선수 등록을 마감하며 공시한 2026-27 보수(연봉+인센티브) 중
+# **공개된 값**(리그 TOP5 + 10개 구단 TOP3)만 표로 둔다. 외국 선수는 공시 대상이 아니라 없다.
+# 출처: KBL 「2026-2027 KBL 선수등록 마감 결과 안내」(2026-06-30) —
+#       서울신문·스포츠조선·톱스타뉴스·바스켓코리아 보도로 교차 확인.
+# 다음 시즌 공시가 나오면 이 표를 갈아 끼운다(표에 없는 선수는 null → 카드에서 줄을 숨긴다).
+KBL_SALARY_SEASON = "2026-27"
+KBL_SALARY = {
+    ("고양 소노", "이정현"): 720_000_000, ("고양 소노", "최승욱"): 420_000_000,
+    ("고양 소노", "이재도"): 400_000_000,
+    ("서울 SK", "안영준"): 750_000_000, ("서울 SK", "김낙현"): 470_000_000,
+    ("서울 SK", "오재현"): 290_000_000,
+    ("수원 KT", "김선형"): 600_000_000, ("수원 KT", "하윤기"): 500_000_000,
+    ("수원 KT", "한희원"): 270_000_000,
+    ("부산 KCC", "허훈"): 800_000_000, ("부산 KCC", "허웅"): 550_000_000,
+    ("부산 KCC", "최준용"): 450_000_000,
+    ("안양 정관장", "변준형"): 800_000_000, ("안양 정관장", "박지훈"): 500_000_000,
+    ("안양 정관장", "김종규"): 400_000_000,
+    ("창원 LG", "양홍석"): 750_000_000, ("창원 LG", "양준석"): 400_000_000,
+    ("창원 LG", "정인덕"): 350_000_000, ("창원 LG", "유기상"): 350_000_000,
+    ("원주 DB", "강상재"): 650_000_000, ("원주 DB", "이정현"): 400_000_000,
+    ("원주 DB", "정효근"): 360_000_000,
+    ("울산 현대모비스", "이승현"): 650_000_000, ("울산 현대모비스", "서명진"): 450_000_000,
+    ("울산 현대모비스", "조한진"): 300_000_000,
+    ("대구 한국가스공사", "정성우"): 400_000_000, ("대구 한국가스공사", "박준영"): 400_000_000,
+    ("대구 한국가스공사", "김국찬"): 370_000_000,
+    ("서울 삼성", "이대성"): 300_000_000, ("서울 삼성", "한호빈"): 250_000_000,
+    ("서울 삼성", "이근휘"): 230_000_000,
+}
+
+
+def kbl_salary(team: str, name: str) -> dict | None:
+    """KBL 공시 보수 — 같은 이름이 두 구단에 있어 팀까지 함께 본다."""
+    amount = KBL_SALARY.get((team, (name or "").strip()))
+    if not amount:
+        return None
+    return {"amount": amount, "currency": "KRW", "kind": "comp", "season": KBL_SALARY_SEASON}
+
+
 def kr_get_json(url: str, extra_headers: dict | None = None) -> dict | list:
     headers = dict(KR_HEADERS)
     headers.update(extra_headers or {})
@@ -1564,6 +1605,9 @@ LEADER_CACHE = "leaders-cache.json"
 CORE_SEASON = "https://sports.core.api.espn.com/v2/sports"
 CARD_TTL = 14 * 86400          # 등번호·키·몸무게·나이·국적
 KBL_BIO_TTL = 24 * 3600        # KBL 선수 신상(시즌 명단 1회 요청 → 하루 보관)
+SALARY_TTL = 7 * 86400         # 선수 연봉(계약은 시즌 중 거의 바뀌지 않는다)
+SALARY_MISS_TTL = 24 * 3600    # 연봉이 없는 선수는 하루에 한 번만 다시 본다
+FX_USD_KRW = 1400              # 카드의 '약 ○○억원' 환산에 쓰는 대략 환율(정확한 환율이 아니라 어림값)
 STATS_TTL = 24 * 3600          # 시즌 기록(해외축구 선수 상세)
 PHOTO_TTL = 30 * 86400         # 유럽축구 위키백과 사진 매칭 결과 (실패도 30일 기억)
 TEAM_TTL = 30 * 86400          # 팀 이름·엠블럼·팀 색
@@ -1993,6 +2037,69 @@ def _card_row(row: dict, profile: dict, team: dict, stats4: list) -> dict:
     out.pop("_soccer", None)
     out.pop("stats", None)
     return out
+
+
+# ── 선수 연봉 (ESPN 계약) ──────────────────────────────────
+# ESPN core athlete 의 `contracts` 는 시즌별 계약 $ref 목록이고, 각 계약
+# (`/athletes/{id}/contracts/{연도}`)에 그 시즌 salary(USD)가 들어 있다. NBA 는 전 선수가 채워져 있고,
+# MLB·NFL 은 옛 계약만 있거나 아예 없어서 대부분 null 이 된다. 해외축구·K리그·KBL 은 ESPN 에
+# 계약 자료가 없다(KBL 은 아래 KBL_SALARY 표를 쓴다).
+#   · 연도는 그 시즌의 마지막 해다(2026-27 시즌 → 2027). 지금 시즌 계약이 없으면 1년 전 계약까지 본다.
+#   · 그보다 오래된 계약(예: MLB 2017)은 '최근 연봉'이 아니라서 버린다.
+def _salary_season(sport_path: str, year: int) -> str:
+    return f"{year - 1}-{str(year)[2:]}" if sport_path == "basketball/nba" else str(year)
+
+
+def _salary_field(entry, sport_path: str) -> dict | None:
+    """캐시 한 줄 → 카드에 싣는 salary 필드(연봉이 없으면 None)."""
+    if not isinstance(entry, dict) or not entry.get("amount"):
+        return None
+    year = entry.get("year")
+    out = {"amount": int(entry["amount"]), "currency": "USD", "kind": "salary"}
+    if year:
+        out["season"] = _salary_season(sport_path, int(year))
+    return out
+
+
+def espn_salary(sport_path: str, aid: str, season_year: int, cache: dict) -> dict | None:
+    """선수의 지금 시즌 연봉(USD) — leaders-cache.json 의 `salaries` 에 7일 보관한다."""
+    if not aid:
+        return None
+    store = cache.get("salaries")
+    if not isinstance(store, dict):
+        store = cache["salaries"] = {}
+    key = f"{sport_path}:{aid}"
+    hit = store.get(key)
+    if isinstance(hit, dict):
+        if _fresh(hit, SALARY_TTL if hit.get("amount") else SALARY_MISS_TTL):
+            return _salary_field(hit, sport_path)
+        if not budget_ok(START, 240):
+            return _salary_field(hit, sport_path)   # 예산이 바닥나면 지난 값을 그대로 쓴다
+    entry: dict = {"t": _ts()}
+    sport, _, league = sport_path.partition("/")
+    base = f"{CORE_SEASON}/{sport}/leagues/{league}/athletes/{aid}/contracts"
+    try:
+        listing = _core_ref(f"{base}?lang=en&region=us")
+        years = []
+        for item in listing.get("items") or []:
+            match = re.search(r"/contracts/(\d{4})", item.get("$ref") or "")
+            if match:
+                years.append(int(match.group(1)))
+        years = [y for y in sorted(set(years), reverse=True) if y <= season_year]
+        if years and season_year - years[0] <= 1:
+            data = _core_ref(f"{base}/{years[0]}?lang=en&region=us")
+            salary = data.get("salary")
+            if isinstance(salary, (int, float)) and salary > 0 and salary < 1_000_000_000:
+                entry.update({"amount": int(salary), "year": years[0]})
+            else:
+                entry["miss"] = True
+        else:
+            entry["miss"] = True      # 지금 시즌 계약이 없거나 너무 옛 계약뿐이다
+    except Exception as exc:  # noqa: BLE001
+        print(f"  연봉 조회 실패 {key}: {str(exc)[:40]}", flush=True)
+        entry["miss"] = True
+    store[key] = entry
+    return _salary_field(entry, sport_path)
 
 
 # ── 해외축구 시즌 기록 ──────────────────────────────────────
@@ -2505,6 +2612,7 @@ def kbl_leaders(cache: dict) -> dict | None:
                 "color": KBL_COLOR.get(team_name, ""), "altColor": "",
                 "en": item.get("ename") or "",
                 "stats4": tiles[:4],
+                "salary": kbl_salary(team_name, item.get("kname") or ""),
             })
         if out:
             cats.append({"key": key, "name": label, "rows": out})
@@ -2580,6 +2688,7 @@ def kbl_leaders_legacy(leagues: list, cache: dict) -> None:
                     "color": KBL_COLOR.get(team_name, ""), "altColor": "",
                     "en": player.get("ename") or "",
                     "stats4": tiles[:4],
+                    "salary": kbl_salary(team_name, player.get("pname") or ""),
                 })
             if rows:
                 cats.append({"key": key, "name": labels[key], "rows": rows})
@@ -2636,8 +2745,10 @@ def build_leaders(now: datetime) -> None:
                 base.update({"id": r.get("id"), "photo": r.get("photo"), "jersey": r.get("jersey"),
                              "posShort": r.get("posShort"), "position": r.get("position")})
                 base["value"] = stat_text(r["value"], kind)
-                out_rows.append(_card_row(base, dict(prof, pos=prof.get("pos") or pos_ko(
-                    sport_type, r.get("posShort"), r.get("position"))), team, tiles))
+                card = _card_row(base, dict(prof, pos=prof.get("pos") or pos_ko(
+                    sport_type, r.get("posShort"), r.get("position"))), team, tiles)
+                card["salary"] = espn_salary(cfg["espn"], str(r.get("id") or ""), used_season, cache)
+                out_rows.append(card)
             cats.append({"key": sort, "name": label, "season": str(used_season), "rows": out_rows})
         if cats:
             label = f"{season - 1}-{str(season)[2:]}" if cfg["id"] == "nba" else str(season)

@@ -859,6 +859,15 @@
     text-shadow:0 2px 8px rgba(0,0,0,.42);}
   .pc1-stat .k{display:block; margin-top:3px; font-size:15.5px; font-weight:600; letter-spacing:.01em;
     color:rgba(255,255,255,.86);}
+  /* 최근 연봉 한 줄 — salary 가 있는 선수만. 없으면 이 줄 자체를 그리지 않는다. */
+  .pc1-pay{display:flex; align-items:baseline; gap:8px; margin-top:8px; min-width:0;
+    padding:6px 11px 7px; border-radius:12px; background:rgba(255,255,255,.10);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);}
+  .pc1-pay .k{flex:none; font-size:13.5px; font-weight:700; letter-spacing:.02em; color:rgba(255,255,255,.76);}
+  .pc1-pay .v{font-size:20px; font-weight:700; letter-spacing:-.4px; color:#fff; white-space:nowrap;
+    text-shadow:0 2px 8px rgba(0,0,0,.42);}
+  .pc1-pay .w{min-width:0; font-size:13.5px; font-weight:600; color:rgba(255,255,255,.72);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .pc1-meta{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:11px; min-width:0;}
   .pc1-chips{display:flex; align-items:center; gap:5px; flex-wrap:wrap; min-width:0;}
   .pc1-chip{display:inline-flex; align-items:center; gap:4px; padding:5px 9px; border-radius:9px;
@@ -2987,6 +2996,34 @@ function pcJerseySVG(row, t){
   </svg>`;
 }
 
+/* ── 최근 연봉 표기 ─────────────────────────
+   데이터 한 줄: {amount, currency, kind, season}
+   · NBA·NFL — 달러 계약 연봉(kind="salary") → '4,950만 달러' + '약 693억원'(대략 1,400원/달러)
+   · KBL   — 원 단위 공시 보수(kind="comp") → '8억원' + '연봉+인센티브'
+   값이 없는 선수는 이 줄을 아예 그리지 않는다. */
+const PC_FX_USD_KRW = 1400;
+function pcWonText(n){
+  const won = Math.max(0, Math.round(Number(n) || 0));
+  const eok = Math.floor(won / 1e8);
+  const man = Math.round((won % 1e8) / 1e4).toLocaleString("ko-KR");
+  if (eok && man !== "0") return `${eok}억 ${man}만원`;
+  return eok ? `${eok}억원` : `${man}만원`;
+}
+function pcPayValue(s){
+  if (!s || !Number(s.amount)) return "";
+  if (s.currency === "USD") return `${Math.round(Number(s.amount) / 1e4).toLocaleString("ko-KR")}만 달러`;
+  return pcWonText(s.amount);
+}
+function pcPayNote(s){
+  if (!s) return "";
+  if (s.currency === "USD"){
+    const eok = Math.round(Number(s.amount) * PC_FX_USD_KRW / 1e8);
+    return eok ? `약 ${eok.toLocaleString("ko-KR")}억원` : "";
+  }
+  return s.kind === "comp" ? "연봉+인센티브" : "";
+}
+function pcPayLabel(s){ return s && s.kind === "comp" ? "최근 보수" : "최근 연봉"; }
+
 function pcCardHTML(row, lg, cat){
   const t = pcTheme(row);
   const name = row.player || "";
@@ -3001,6 +3038,10 @@ function pcCardHTML(row, lg, cat){
   if (row.age) chips.push(`${esc(row.age)}세`);
   const medal = row.rank === 1 ? "🥇" : row.rank === 2 ? "🥈" : row.rank === 3 ? "🥉" : "";
   const rarity = (medal && cat) ? `<div class="pc1-rarity">${medal} ${esc(cat.name)} ${esc(row.rank)}위</div>` : "";
+  const pay = row.salary && Number(row.salary.amount) ? row.salary : null;
+  const payRow = pay
+    ? `<div class="pc1-pay"><span class="k">${esc(pcPayLabel(pay))}</span><span class="v">${esc(pcPayValue(pay))}</span>${pcPayNote(pay) ? `<span class="w">${esc(pcPayNote(pay))}</span>` : ""}</div>`
+    : "";
   const figure = row.photo
     ? `<figure class="pc1-shot">
          <img class="pc1-photo" src="${esc(row.photo)}" alt="${esc(name)}" loading="eager" referrerpolicy="no-referrer">
@@ -3020,7 +3061,7 @@ function pcCardHTML(row, lg, cat){
           ${row.emblem ? `<div class="pc1-crest"><img src="${esc(row.emblem)}" alt="" onerror="this.remove()"></div>` : ""}
         </div>
         ${rarity}
-        <div class="pc1-stage${row.photo ? " has-photo" : ""}">
+        <div class="pc1-stage${row.photo ? " has-photo" : ""}" style="bottom:${pay ? 242 : 204}px">
           <span class="pc1-halo"></span>
           <div class="pc1-numghost">${esc(row.jersey || "")}</div>
           ${row.photo ? "" : (row.emblem ? `<img class="pc1-crestghost" src="${esc(row.emblem)}" alt="">` : "")}
@@ -3031,6 +3072,7 @@ function pcCardHTML(row, lg, cat){
             ${stats.length ? stats.map(s => `<div class="pc1-stat"><span class="v">${esc(s.v)}</span><span class="k">${esc(s.k)}</span></div>`).join("")
                            : `<div class="pc1-stat"><span class="v">${esc(row.value ?? "-")}</span><span class="k">${esc(cat ? cat.name : "기록")}</span></div>`}
           </div>
+          ${payRow}
           <div class="pc1-meta">
             <div class="pc1-chips">${chips.map(c => `<span class="pc1-chip">${c}</span>`).join("")}</div>
             <span class="pc1-team">${esc(row.team || "")} ${flag}</span>
@@ -3474,6 +3516,8 @@ function pvRenderDetail(p){
       ${pvInfoCell("데뷔", esc(p.debut))}
       ${pvInfoCell("리그", esc(p.league))}
       ${pvInfoCell("국적", (p.flagImg ? `<img class="flg" src="${esc(p.flagImg)}" alt=""> ` : "") + esc(p.nation))}
+      ${p.salary && Number(p.salary.amount) ? pvInfoCell(pcPayLabel(p.salary), esc(pcPayValue(p.salary)),
+        p.salary.currency === "USD" ? ` · ${pcPayNote(p.salary)}` : ` · ${p.salary.season || ""} ${p.salary.kind === "comp" ? "KBL 공시" : ""}`.trimEnd()) : ""}
     </div>
   </article>
 
