@@ -1657,7 +1657,7 @@ SOCCER_CFG = [
     ("ita.1", "세리에A"), ("fra.1", "리그1"), ("tur.1", "튀르키예 쉬페르리그"),
     ("uefa.champions", "챔피언스리그"),
 ]
-SOCCER_CATS = [("goals", "득점"), ("assists", "도움")]
+SOCCER_CATS = [("goals", "득점"), ("assists", "도움"), ("saves", "세이브")]
 
 # 카드 하단 스탯 3칸에 쓸 기록 — 리그(그리고 MLB·NFL은 부문)별로 고른다.
 STAT4_CFG = {
@@ -2798,7 +2798,7 @@ def build_leaders(now: datetime) -> None:
             if prof.get("name"):
                 athletes[aid] = prof["name"]
                 soccer_players[aid] = {"id": aid, "name": prof["name"], "age": prof.get("age")}
-        # 이 리그에서 그 선수가 올린 득점·도움 (카드 스탯에 그대로 사용)
+        # 이 리그에서 그 선수가 올린 득점·도움·세이브 (카드 스탯에 그대로 사용)
         own = {}
         for key, _ in SOCCER_CATS:
             for entry in recent.get(key) or []:
@@ -2815,12 +2815,21 @@ def build_leaders(now: datetime) -> None:
                 team_name, logo, team = team_info(tid, slug)
                 prof = profiles.get(f"soccer:{slug}:{aid}") or {}
                 stats = _soccer_stats(slug, year, aid, sstats) if aid else {}
-                tiles = [
-                    {"k": "득점", "v": (own.get(aid) or {}).get("goals") or stats.get("totalGoals")},
-                    {"k": "도움", "v": (own.get(aid) or {}).get("assists") or stats.get("goalAssists")},
-                    {"k": "슈팅", "v": stats.get("totalShots")},
-                    {"k": "경기", "v": stats.get("appearances")},
-                ]
+                if key == "saves":
+                    # 골키퍼 카드 — 득점·도움 대신 선방 기록을 세운다
+                    tiles = [
+                        {"k": "세이브", "v": (own.get(aid) or {}).get("saves") or stats.get("saves")},
+                        {"k": "선방률", "v": stats.get("savePct")},
+                        {"k": "무실점", "v": stats.get("cleanSheet")},
+                        {"k": "경기", "v": stats.get("appearances")},
+                    ]
+                else:
+                    tiles = [
+                        {"k": "득점", "v": (own.get(aid) or {}).get("goals") or stats.get("totalGoals")},
+                        {"k": "도움", "v": (own.get(aid) or {}).get("assists") or stats.get("goalAssists")},
+                        {"k": "슈팅", "v": stats.get("totalShots")},
+                        {"k": "경기", "v": stats.get("appearances")},
+                    ]
                 row = _card_row({
                     "rank": pos, "player": prof.get("name") or athletes.get(aid, ""),
                     "team": team_name, "emblem": logo, "value": stat_text(entry.get("value"), "int"),
