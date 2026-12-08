@@ -2297,6 +2297,52 @@ const NIGHT_KEY = "sports.nightUnlock";   // 이번 밤에만 유효한 해제 �
   } catch {}
 })();
 
+/* 🔄 새로고침(아래로 잡아당기기)해도 보던 화면 그대로 — 탭·종목·경기 상태·리그·소식 구역·선수 검색
+   조건을 이 기기에 남겼다가 다시 열 때 되살린다. 부모님 확인이 필요한 설정 탭은 되살리지 않는다.
+   (잠금·비밀번호와는 무관한 '보던 자리'만 기억한다 — 잠금은 늘 지금 상태를 따른다) */
+const VIEW_KEY = "sports.view.v1";
+function loadSavedView(){
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) || "null");
+    return (v && typeof v === "object") ? v : null;
+  } catch { return null; }
+}
+const savedView = loadSavedView();
+function saveView(){
+  try {
+    localStorage.setItem(VIEW_KEY, JSON.stringify({
+      tab: state.tab,
+      sport: state.sport,
+      todayState: state.todayState,
+      standingSport: state.standingSport,
+      league: state.league,
+      newsRegion: state.newsRegion,
+      newsLeague: state.newsLeague,
+      newsQuery: state.newsQuery,
+      pvSport: pv.sport,
+      pvLeague: pv.league,
+      pvQ: pv.q
+    }));
+  } catch {}
+}
+/* 되살릴 수 있는 값인지 확인하고 state 에 앉힌다 — 모르는 값이면 기본 자리로 */
+function restoreView(){
+  const v = savedView;
+  if (!v) return;
+  const TABS = ["today","predict","standings","news","player","tactics"];   // 설정(settings)은 부모님 확인 뒤에만
+  if (TABS.includes(v.tab)) state.tab = v.tab;
+  if (typeof v.sport === "string" && SPORTS.includes(v.sport)) state.sport = v.sport;
+  if (TODAY_STATES.includes(v.todayState)) state.todayState = v.todayState;
+  if (typeof v.standingSport === "string") state.standingSport = v.standingSport;
+  if (typeof v.league === "string") state.league = v.league;
+  if (typeof v.newsRegion === "string") state.newsRegion = v.newsRegion;
+  if (typeof v.newsLeague === "string") state.newsLeague = v.newsLeague;
+  if (typeof v.newsQuery === "string" && v.newsQuery.length <= 40) state.newsQuery = v.newsQuery;
+  if (typeof v.pvSport === "string") pv.sport = v.pvSport;
+  if (typeof v.pvLeague === "string") pv.league = v.pvLeague;
+  if (typeof v.pvQ === "string" && v.pvQ.length <= 40) pv.q = v.pvQ;
+}
+
 const state = {
   tab: "today",
   sport: "전체",
@@ -2817,7 +2863,7 @@ function renderStateChips(){
   el.innerHTML = TODAY_STATES.map(s =>
     `<button class="subtab ${state.todayState===s?"on":""}" data-st="${s}">${s}<span class="sc">${counts[s]}</span></button>`).join("");
   el.querySelectorAll(".subtab").forEach(b => {
-    b.onclick = () => { state.todayState = b.dataset.st; renderStateChips(); renderToday(); };
+    b.onclick = () => { state.todayState = b.dataset.st; renderStateChips(); renderToday(); saveView(); };
   });
   requestAnimationFrame(() => alignSubtabs("todayStateTabs", "sportChips"));
 }
@@ -2835,7 +2881,7 @@ function renderSportChips(){
       <span class="ic" aria-hidden="true">${s === "전체" ? "🏟️" : (SPORT_EMOJI[s]||"🏅")}</span><span class="lb">${esc(s)}</span><span class="num">${counts[s]||0}</span>
     </button>`).join("");
   $("#sportChips").querySelectorAll(".chip").forEach(btn => {
-    btn.onclick = () => { state.sport = btn.dataset.sport; renderSportChips(); renderStateChips(); renderToday(); };
+    btn.onclick = () => { state.sport = btn.dataset.sport; renderSportChips(); renderStateChips(); renderToday(); saveView(); };
   });
 }
 /** 오늘 경기 카드의 팀 한 칸 — 이긴 팀 로고는 컬러, 진 팀 로고는 흑백(무승부는 둘 다 컬러) */
@@ -2983,6 +3029,7 @@ function setRankMode(mode){
   if (mode === state.rankMode) return;
   state.rankMode = mode;
   try { localStorage.setItem("sports.rankMode", mode); } catch {}
+  saveView();
   if (mode === "player" && !leaderLeague()){
     /* 지금 리그에 선수 기록이 없으면 같은 종목에서 기록이 있는 리그로 옮겨 준다 */
     const pool = state.leaders?.leagues || [];
@@ -3011,15 +3058,17 @@ function renderStandingChips(){
     b.onclick = () => {
       state.standingSport = b.dataset.sport;
       state.league = leagues.find(l => l.sport === state.standingSport)?.id;
-      renderStandingChips(); renderStandings();
+      renderStandingChips(); renderStandings(); saveView();
     };
   });
   const mine = leagues.filter(l => l.sport === state.standingSport);
+  /* 새로고침으로 되살린 리그가 지금 순위 자료에 없으면 그 종목 첫 리그로 바꾼다 */
+  if (!mine.some(l => l.id === state.league)) state.league = mine.length ? mine[0].id : null;
   $("#leagueChips").innerHTML = mine.map(l => `
     <button class="subtab ${state.league===l.id?"on":""}" data-id="${esc(l.id)}">${esc(l.name)}</button>
   `).join("");
   $("#leagueChips").querySelectorAll(".subtab").forEach(b => {
-    b.onclick = () => { state.league = b.dataset.id; renderStandingChips(); renderStandings(); };
+    b.onclick = () => { state.league = b.dataset.id; renderStandingChips(); renderStandings(); saveView(); };
   });
   const tabs = $("#leagueTabs");
   if (tabs){
@@ -3395,7 +3444,7 @@ function renderNewsChips(){
       ${r === "한국 스포츠" ? "🇰🇷" : r === "해외 스포츠" ? "🌍" : "📰"} ${esc(r)}
     </button>`).join("");
   $("#newsChips").querySelectorAll(".chip").forEach(b => {
-    b.onclick = () => { state.newsRegion = b.dataset.r; state.newsLeague = "전체"; renderNewsChips(); renderNews(); };
+    b.onclick = () => { state.newsRegion = b.dataset.r; state.newsLeague = "전체"; renderNewsChips(); renderNews(); saveView(); };
   });
 
   const mine = state.newsRegion === "전체" ? [] : sections.filter(s => regionOf(s) === state.newsRegion);
@@ -3405,7 +3454,7 @@ function renderNewsChips(){
     <button class="chip ${state.newsLeague===l?"on":""}" data-l="${esc(l)}">${esc(l)}</button>
   `).join("") : "";
   $("#newsLeagueChips").querySelectorAll(".chip").forEach(b => {
-    b.onclick = () => { state.newsLeague = b.dataset.l; renderNewsChips(); renderNews(); };
+    b.onclick = () => { state.newsLeague = b.dataset.l; renderNewsChips(); renderNews(); saveView(); };
   });
 }
 function renderNews(){
@@ -3543,13 +3592,13 @@ function pvRenderChips(){
       ${sp === "전체" ? "🏅" : (sp === "축구" ? "⚽" : sp === "야구" ? "⚾" : sp === "농구" ? "🏀" : "🏈")} ${esc(sp)}
     </button>`).join("");
   $("#playerSportChips").querySelectorAll(".chip").forEach(b => {
-    b.onclick = () => { pv.sport = b.dataset.ps; pv.league = "전체"; pvRenderChips(); pvRenderResults(); };
+    b.onclick = () => { pv.sport = b.dataset.ps; pv.league = "전체"; pvRenderChips(); pvRenderResults(); saveView(); };
   });
   $("#playerLeagueChips").innerHTML = pv.sport === "전체" ? "" : leagues.map(l => `
     <button class="chip ${pv.league === l ? "on" : ""}" data-pl="${esc(l)}">${l === "전체" ? "모든 리그" : esc(l)}</button>
   `).join("");
   $("#playerLeagueChips").querySelectorAll(".chip").forEach(b => {
-    b.onclick = () => { pv.league = b.dataset.pl; pvRenderChips(); pvRenderResults(); };
+    b.onclick = () => { pv.league = b.dataset.pl; pvRenderChips(); pvRenderResults(); saveView(); };
   });
 }
 
@@ -4312,6 +4361,7 @@ function pvBind(){
     pv.q = e.target.value.trim();
     box.classList.toggle("has", !!pv.q);
     pvRenderResults();
+    saveView();
     clearTimeout(pv.timer);
     /* 명단에 있으면 목록에서 바로 고르고, 없거나 영어 어중간한 일치뿐이면 450ms 뒤 자동으로 위키백과·ESPN 검색 */
     const q = pv.q, list = pvFiltered();
@@ -4328,7 +4378,7 @@ function pvBind(){
     else if (pv.q) pvLiveFind(pv.q);
   });
   $("#playerClear").onclick = () => {
-    input.value = ""; pv.q = ""; box.classList.remove("has"); pvRenderResults(); input.focus();
+    input.value = ""; pv.q = ""; box.classList.remove("has"); pvRenderResults(); saveView(); input.focus();
   };
   $("#playerBack").onclick = () => {
     $("#tab-player").classList.remove("detail-open");
@@ -5671,6 +5721,7 @@ function setAppPower(on){
   toast(k ? `🟢 사용 ON — ${friendlyClock(nightRange().to)}까지 사용할 수 있어요` : "🟢 사용 ON — 이제 사용할 수 있어요!");
   if (wasLocked){
     loadAll().catch(()=>{}); setupTimer(); setupLive(); if (state.liveMode) probeDirect();
+    applyRestoredView();
   }
 }
 function updateNightClock(){
@@ -5718,6 +5769,7 @@ function nightTick(){
     loadAll().catch(()=>{});
     setupTimer(); setupLive();
     if (state.liveMode) refreshDirect().catch(()=>{});
+    applyRestoredView();
   }
 }
 
@@ -6119,6 +6171,7 @@ function unlockNight(){
   toast(`🔓 부모님 확인 — ${friendlyClock(nightRange().to)}까지 사용할 수 있어요`);
   loadAll().catch(()=>{});
   setupTimer(); setupLive(); if (state.liveMode) probeDirect();
+  applyRestoredView();
 }
 
 /* 🔄 웹앱 새로고침 — 서비스 워커·캐시를 비우고 새 버전을 받아 다시 연다.
@@ -8482,6 +8535,7 @@ function bind(){
     if (name === "predict") renderPredict();
     if (name === "standings") requestAnimationFrame(alignLeagueSubtabs);
     if (name === "today") requestAnimationFrame(() => alignSubtabs("todayStateTabs", "sportChips"));
+    saveView();
     window.scrollTo({top:0, behavior:"smooth"});
   };
   showTabGlobal = showTab;
@@ -8545,13 +8599,14 @@ function bind(){
       state.newsQuery = newsSearch.value;
       newsBox.classList.toggle("has", !!newsSearch.value.trim());
       renderNews();
+      saveView();
     };
     newsSearch.onkeydown = (e) => {
       if (e.key === "Escape"){ newsSearch.value = ""; state.newsQuery = ""; newsBox.classList.remove("has"); renderNews(); }
     };
     $("#newsSearchClear").onclick = () => {
       newsSearch.value = ""; state.newsQuery = "";
-      newsBox.classList.remove("has"); renderNews(); newsSearch.focus();
+      newsBox.classList.remove("has"); renderNews(); saveView(); newsSearch.focus();
     };
   }
   $("#favClose").onclick = closeFavPicker;
@@ -8745,7 +8800,15 @@ function bind(){
 }
 
 /* ── 시작 ─────────────────────────────── */
+/* 되살린 탭을 한 번만 화면에 올린다 (잠금 중이면 열린 뒤에) */
+let viewApplied = false;
+function applyRestoredView(){
+  if (viewApplied || appLocked()) return;
+  viewApplied = true;
+  if (showTabGlobal) showTabGlobal(state.tab);
+}
 (async function start(){
+  restoreView();                        // 값 확인은 SPORTS·TODAY_STATES 가 준비된 여기서 한다
   bind();
   $("#todayLabel").textContent = fmtToday();
   renderNightLock();
@@ -8756,6 +8819,7 @@ function bind(){
     setupLive();
     if (state.liveMode) probeDirect();   // 켜 둔 사람만 연결을 확인한다 (처음엔 저장된 데이터)
     fetchSheetPin().catch(()=>{});        // 밤에 바로 쓸 수 있게 비밀번호를 미리 받아 둔다
+    applyRestoredView();                 // 새로고침 전에 보던 탭으로 (잠금 중이면 열린 뒤에 올린다)
   }
   setInterval(nightTick, 20000);
   setInterval(tacTick, 15000);          // 감독실 닫힘 전 알림과 8시 55분 자동 닫힘
