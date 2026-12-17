@@ -2,7 +2,8 @@
    - 앱 껍데기(index.html, 아이콘, 매니페스트): 캐시 먼저 (빠른 실행)
    - data/*.json: 네트워크 먼저 (늘 새 데이터), 실패할 때만 캐시
 */
-const VERSION = "sports-v4.7.0-r3";
+/* r4 — 🏠 2026-12-18 — 보던 탭·화면 기억(localStorage)을 sessionStorage 로 옮겨, 앱을 끝까지 닫았다 새로 열면 기본 홈 화면부터 연다 (같은 창 새로고침은 그대로). 화면 버전 그대로, 캐시만 올림 */
+const VERSION = "sports-v4.7.0-r4";
 const SHELL = [
   "./",
   "./index.html",
