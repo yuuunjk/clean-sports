@@ -698,21 +698,6 @@
 
   body.modal-open{overflow:hidden;}
 
-  /* ── 🌙 밤 9시 ~ 아침 9시 자동 잠금 ───────── */
-  body.night-lock{overflow:hidden;}
-  .nightlock{position:fixed; inset:0; z-index:200; display:none; flex-direction:column;
-    align-items:center; justify-content:center; gap:13px; padding:26px 22px; text-align:center;
-    background:linear-gradient(180deg,#101d33 0%,#0a1220 100%); color:#fff;
-    overscroll-behavior:contain;}
-  body.night-lock .nightlock{display:flex;}
-  .nightlock .nl-ico{font-size:clamp(54px,9vh,86px); line-height:1; filter:drop-shadow(0 6px 16px rgba(0,0,0,.45));}
-  .nightlock h2{margin:0; font-size:clamp(21px,3.2vh,30px); font-weight:700; letter-spacing:-.5px;}
-  .nightlock p{margin:0; font-size:clamp(15px,2.05vh,19px); font-weight:600; color:#c7daf0; line-height:1.62;}
-  .nightlock .nl-btn{margin-top:10px; border:2px solid #8fd0ff; border-radius:999px;
-    background:rgba(255,255,255,.13); color:#eaf7ff; font-family:inherit; font-weight:700;
-    font-size:19px; padding:13px 34px; min-height:54px;}
-  .nightlock .nl-btn:active{transform:scale(.97);}
-  .nightlock .nl-clock{font-size:15px; font-weight:600; color:#8ea7c6; letter-spacing:-.2px;}
 
   /* ── 부모님 확인 (비밀번호 4자리 · 구글 시트 비밀번호) ── */
   .pinwrap{position:fixed; inset:0; z-index:300; display:none; padding:14px; overflow-y:auto;
@@ -1716,6 +1701,251 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
   .team .logo{width:54px; height:54px;}
   th{font-size:16.5px;}
 }
+
+  /* =========================================================
+     🌙 잠금 화면 — 2단 스튜디오 (work/lock-mocks/sports.html 이식 · r6 · 2026-12-26)
+     왼쪽: 웰컴 일러스트 + 안내 / 오른쪽: 잔디·우드 프레임 + 비밀번호·패턴 + 스텔스 키패드 + 3×3 패턴
+     모든 규칙을 #nightLock 으로 스코프해 앱의 다른 .tab · .panel · .key 등과 충돌하지 않게 한다.
+     키패드는 눌러도 색·배경·크기가 바뀌지 않고 미세한 translateY 눌림만 있다(스텔스).
+     ========================================================= */
+@font-face{font-family:'TMW'; src:url('./assets/fonts/TmoneyRoundWindRegular.woff') format('woff'); font-weight:400; font-display:swap;}
+@font-face{font-family:'TMW'; src:url('./assets/fonts/TmoneyRoundWindExtraBold.woff') format('woff'); font-weight:800; font-display:swap;}
+#nightLock{--ink:#26432f; --sub:#55744f;
+  --focus:#3f9a55;
+  --scene-bg:
+    radial-gradient(760px 560px at 0% 0%, rgba(184,226,156,.66) 0%, rgba(184,226,156,0) 62%),
+    radial-gradient(720px 540px at 100% 100%, rgba(252,224,158,.55) 0%, rgba(252,224,158,0) 62%),
+    radial-gradient(560px 460px at 100% 0%, rgba(255,251,235,.92) 0%, rgba(255,251,235,0) 62%),
+    linear-gradient(150deg,#fdf9ee 0%, #faf4e3 50%, #f5eed9 100%);
+  --grain:rgba(66,128,78,.10);
+  --frame-bg:
+    repeating-linear-gradient(93deg, rgba(255,255,255,.10) 0 2px, rgba(255,255,255,0) 2px 17px),
+    linear-gradient(155deg,#e3b37b 0%, #d19c61 46%, #bf874c 100%);
+  --frame-shadow:0 34px 56px -26px rgba(92,58,20,.56), 0 12px 22px -12px rgba(92,58,20,.26),
+                 inset 0 2px 0 rgba(255,255,255,.42), inset 0 -3px 0 rgba(110,64,26,.26);
+  --panel-bg:linear-gradient(180deg,#fffefa 0%, #fcf8ec 100%);
+  --panel-ring:rgba(110,182,112,.42);
+  --emblem-bg:radial-gradient(circle at 35% 28%, #fffbe9, #e8f5d8 70%, #d2ebbf);
+  --emblem-shadow:inset 0 0 0 2.5px #c5e2ab, 0 4px 0 #a9cf8f, 0 8px 14px rgba(70,130,70,.22);
+  --locksvg:#3a8a4f;
+  --tab-bg:#eaf2dd; --tab-line:#d6e3c4; --tab-ink:#7c9a70;
+  --tab-on-bg:linear-gradient(180deg,#61ba72 0%, #3f9c58 100%);
+  --tab-on-shadow:0 3px 0 #2c7a42, 0 6px 12px rgba(45,120,65,.28);
+  --dot-bg:#f8f4e6; --dot-ring:#d9e3c7;
+  --dot-on-bg:radial-gradient(circle at 34% 28%, #a2e29c 0%, #4dab62 48%, #328c4c 100%);
+  --dot-on-shadow:inset 0 -2px 0 rgba(30,90,50,.35), 0 3px 8px rgba(55,140,80,.42);
+  --key-bg:linear-gradient(180deg,#ffffff 0%, #fdfaf1 72%, #f8f2e2 100%);
+  --key-ink:#2b4a35; --key-edge:#d9e2c9;
+  --key-shadow:0 4px 0 var(--key-edge), 0 9px 16px -6px rgba(70,100,55,.26), inset 0 1px 0 #fff;
+  --soft-bg:linear-gradient(180deg,#eff6e2 0%, #e0eed0 100%);
+  --soft-ink:#4c7b42; --soft-edge:#c6dbb0;
+  --del-bg:linear-gradient(180deg,#fff0e3 0%, #fbe0cc 100%);
+  --del-ink:#b9633a; --del-edge:#eec5ab;
+  --patbox-bg:radial-gradient(circle at 50% 42%, #ffffff 0%, #fcf8ed 70%, #f7f1e0 100%);
+  --patbox-ring:#dbe4c9;
+  --patdot-bg:#fffdf6; --patdot-ring:#d6e1c2;
+  --patdot-on-bg:radial-gradient(circle at 35% 30%, #a2e29c, #4dab62 62%, #328c4c);
+  --accent:#3f9c58;
+  --foot-ink:#8aa17a; --err:#c9503f;}
+#nightLock *{box-sizing:border-box; min-width:0;}
+#nightLock{font-family:'Pretendard','Noto Sans CJK KR',sans-serif !important; color:var(--ink); font-size:15px; line-height:1.3;
+  -webkit-font-smoothing:antialiased; user-select:none; -webkit-user-select:none;
+  background:#fbf6e9;}
+#nightLock button{font-family:inherit !important; color:inherit; border:0; background:none; cursor:pointer; padding:0; -webkit-tap-highlight-color:transparent;}
+#nightLock button:focus-visible{outline:3px solid var(--focus); outline-offset:3px;}
+#nightLock h1, #nightLock h2, #nightLock p{margin:0;}
+#nightLock [hidden]{display:none !important;}
+#nightLock svg{display:block;}
+#nightLock .nlscene{position:fixed; inset:0; overflow:hidden;
+  display:grid; grid-template-columns:minmax(0,1fr) 452px; gap:36px; align-items:center;
+  padding:0 56px 0 64px;
+  background:var(--scene-bg);}
+#nightLock .nlscene::before{content:''; position:absolute; inset:0; pointer-events:none; opacity:.55;
+  background-image:radial-gradient(var(--grain) 1px, transparent 1.2px);
+  background-size:22px 22px;
+  mask-image:linear-gradient(120deg, rgba(0,0,0,.7), rgba(0,0,0,.15) 55%, rgba(0,0,0,.5));
+  -webkit-mask-image:linear-gradient(120deg, rgba(0,0,0,.7), rgba(0,0,0,.15) 55%, rgba(0,0,0,.5));}
+#nightLock .nlwelcome{position:relative; z-index:2; justify-self:center; width:100%; max-width:700px;
+  display:flex; flex-direction:column; align-items:center; text-align:center;}
+#nightLock .nlbrand{display:flex; align-items:center; gap:14px;}
+#nightLock .nllogo{width:58px; height:58px; border-radius:18px; flex:none;
+  background:linear-gradient(160deg,#fffdf4 0%, #e6f4d4 100%);
+  border:3px solid #b9dd9e;
+  box-shadow:0 4px 0 #8fc077, 0 10px 18px rgba(55,110,60,.25);
+  display:flex; align-items:center; justify-content:center;}
+#nightLock .nllogo svg{width:38px; height:38px;}
+#nightLock .nlbrand h1{font-family:'JoseonGaneGothic','Pretendard',sans-serif !important; font-weight:400; font-size:40px; line-height:1.05;
+  color:#22422f; letter-spacing:-.4px; display:flex; align-items:center; gap:10px; white-space:nowrap;}
+#nightLock .nlbrand h1 i{width:9px; height:9px; border-radius:50%; display:inline-block; flex:none;}
+#nightLock .nlbrand h1 i.nld1{background:#4fb165;}
+#nightLock .nlbrand h1 i.nld2{background:#f6bd45;}
+#nightLock .nlbrand h1 i.nld3{background:#f08572;}
+#nightLock .nlart{width:640px; max-width:100%; height:auto; margin-top:4px;}
+#nightLock .nlcopies{display:flex; flex-direction:column; align-items:center; max-width:660px; margin-top:0;}
+#nightLock .nleyebrow{display:inline-flex; align-items:center; gap:6px; height:31px; padding:0 15px 0 11px; border-radius:999px;
+  background:#e8f3da; color:#3c7a4a; font-family:'TMW',sans-serif !important; font-size:13.5px; font-weight:800; letter-spacing:.1px;
+  box-shadow:inset 0 0 0 1.5px #cfe3bb;}
+#nightLock .nleyebrow svg{width:14px; height:14px;}
+#nightLock .nlcopies h2{font-family:'JoseonGaneGothic','Pretendard',sans-serif !important; font-weight:400; font-size:33px; line-height:1.2;
+  color:#22422f; margin-top:9px; letter-spacing:-.4px;}
+#nightLock .nlcopies p{margin-top:7px; font-size:15.5px; font-weight:700; color:var(--sub); line-height:1.62; letter-spacing:-.1px;}
+#nightLock .nlstudio{position:relative; z-index:2; justify-self:end; width:452px;}
+#nightLock .nlframe{position:relative; padding:11px; border-radius:46px;
+  background:var(--frame-bg);
+  box-shadow:var(--frame-shadow);}
+#nightLock .nlframe::after{content:''; position:absolute; inset:5px; border-radius:42px; pointer-events:none;
+  box-shadow:inset 0 0 0 2px rgba(126,198,120,.55);}
+#nightLock .nlpanel{position:relative; border-radius:36px; padding:27px 34px 18px; text-align:center; overflow:hidden;
+  background:var(--panel-bg);
+  border:2px solid #fffaf0;
+  box-shadow:inset 0 0 0 2px var(--panel-ring), 0 2px 0 rgba(255,255,255,.8);}
+#nightLock .nlpanel::before{content:''; position:absolute; left:0; right:0; top:0; height:12px;
+  background:repeating-linear-gradient(90deg, #83cb7e 0 24px, #69b96d 24px 48px);}
+#nightLock .nlpanel::after{content:''; position:absolute; left:0; right:0; top:12px; height:6px;
+  background:linear-gradient(180deg, rgba(50,110,55,.20), rgba(50,110,55,0));}
+#nightLock .nlemblem{width:58px; height:58px; margin:0 auto; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--emblem-bg);
+  box-shadow:var(--emblem-shadow);}
+#nightLock .nlemblem svg{width:26px; height:26px;}
+#nightLock .nlpanel h2{font-family:'JoseonGaneGothic','Pretendard',sans-serif !important; font-weight:400; font-size:30px; line-height:1.2; color:#22422f; margin-top:10px; letter-spacing:-.3px;}
+#nightLock .nlpanelsub{margin-top:3px; font-size:13.5px; font-weight:800; color:#7d9682;}
+#nightLock .nltabs{display:inline-flex; margin-top:14px; padding:4px; gap:3px; border-radius:999px;
+  background:var(--tab-bg); box-shadow:inset 0 0 0 1.5px var(--tab-line), inset 0 2px 4px rgba(60,100,50,.09);}
+#nightLock .nltab{display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  width:126px; height:40px; border-radius:999px; white-space:nowrap;
+  font-family:'TMW',sans-serif !important; font-size:15px; font-weight:800; color:var(--tab-ink); letter-spacing:-.1px;}
+#nightLock .nltab svg{width:17px; height:17px; flex:none;}
+#nightLock .nltab.on{background:var(--tab-on-bg); color:#fff; box-shadow:var(--tab-on-shadow);}
+#nightLock .nltab:active:not(.on){transform:translateY(1px);}
+#nightLock .nldots{display:flex; justify-content:center; align-items:center; gap:18px; height:26px; margin-top:14px;}
+#nightLock .nldots span{width:20px; height:20px; border-radius:50%; background:var(--dot-bg);
+  box-shadow:inset 0 0 0 2.5px var(--dot-ring), 0 2px 0 #fff;}
+#nightLock .nldots span.on{width:22px; height:22px; background:var(--dot-on-bg); box-shadow:var(--dot-on-shadow);}
+#nightLock .nlpad{display:grid; grid-template-columns:repeat(3, 114px); gap:10px 9px; justify-content:center;
+  margin:14px auto 0; width:360px;}
+#nightLock .nlkey{position:relative; height:66px; border-radius:21px;
+  background:var(--key-bg); color:var(--key-ink);
+  font-family:'JoseonGaneGothic','Pretendard',sans-serif !important; font-size:29px; line-height:1;
+  box-shadow:var(--key-shadow);}
+#nightLock .nlkey:active{transform:translateY(3px); box-shadow:0 1px 0 var(--key-edge), inset 0 1px 0 #fff;}
+#nightLock .nlkey.nlkey-soft{font-family:'TMW',sans-serif !important; font-size:14.5px; font-weight:800; letter-spacing:-.2px; color:var(--soft-ink);
+  background:var(--soft-bg); box-shadow:0 4px 0 var(--soft-edge), 0 9px 16px -6px rgba(95,120,60,.2);}
+#nightLock .nlkey.nlkey-soft:active{box-shadow:0 1px 0 var(--soft-edge);}
+#nightLock .nlkey.nlkey-del{display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  font-family:'TMW',sans-serif !important; font-size:14.5px; font-weight:800; letter-spacing:-.2px; color:var(--del-ink);
+  background:var(--del-bg); box-shadow:0 4px 0 var(--del-edge), 0 9px 16px -6px rgba(190,100,60,.2);}
+#nightLock .nlkey.nlkey-del svg{width:19px; height:19px; flex:none;}
+#nightLock .nlkey.nlkey-del:active{box-shadow:0 1px 0 var(--del-edge);}
+#nightLock .nlpatbox{position:relative; width:292px; height:292px; margin:14px auto 0; border-radius:34px;
+  background:var(--patbox-bg);
+  box-shadow:inset 0 0 0 2px var(--patbox-ring), 0 6px 16px -8px rgba(70,100,55,.24);
+  touch-action:none; cursor:pointer;}
+#nightLock .nlpatbox svg.nlpatsvg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+#nightLock #nlPatLine{stroke:var(--accent);}
+#nightLock .nlpatgrid{position:relative; z-index:2; width:100%; height:100%; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr);}
+#nightLock .nlpatdot{display:flex; align-items:center; justify-content:center;}
+#nightLock .nlpatdot i{width:26px; height:26px; border-radius:50%; background:var(--patdot-bg); box-shadow:inset 0 0 0 3px var(--patdot-ring), 0 3px 6px rgba(70,100,55,.18); pointer-events:none;}
+#nightLock .nlpatdot.on i{width:34px; height:34px; background:var(--patdot-on-bg); box-shadow:inset 0 -2px 0 rgba(30,90,50,.35), 0 4px 10px rgba(55,140,80,.4);}
+#nightLock .nlpatint{margin-top:10px; font-size:13px; font-weight:800; color:#8ba27d;}
+#nightLock .nl-err{min-height:20px; margin-top:5px; font-size:13.5px; font-weight:800; color:var(--err);}
+#nightLock .nl-foot{display:flex; align-items:center; justify-content:center; gap:5px; min-height:18px;
+  font-family:'TMW',sans-serif !important; font-size:12.5px; font-weight:800; color:var(--foot-ink); letter-spacing:-.1px;}
+#nightLock .nl-foot svg{width:13px; height:13px;}
+@media (max-width:900px){#nightLock .nlscene{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:18px 18px 20px;}
+#nightLock .nlwelcome{max-width:560px;}
+#nightLock .nlbrand{gap:11px;}
+#nightLock .nllogo{width:48px; height:48px; border-radius:15px;}
+#nightLock .nllogo svg{width:32px; height:32px;}
+#nightLock .nlbrand h1{font-size:31px;}
+#nightLock .nlart{width:360px; margin-top:2px;}
+#nightLock .nleyebrow{height:27px; font-size:12.5px;}
+#nightLock .nlcopies h2{font-size:25px; margin-top:6px;}
+#nightLock .nlcopies p{font-size:13.5px; margin-top:4px;}
+#nightLock .nlstudio{width:100%; max-width:460px;}
+#nightLock .nlframe{padding:8px; border-radius:38px;}
+#nightLock .nlpanel{padding:20px 18px 11px; border-radius:31px;}
+#nightLock .nlemblem{width:46px; height:46px;}
+#nightLock .nlemblem svg{width:21px; height:21px;}
+#nightLock .nlpanel h2{font-size:25px; margin-top:6px;}
+#nightLock .nlpanelsub{font-size:12.5px;}
+#nightLock .nltabs{margin-top:10px; padding:3px;}
+#nightLock .nltab{width:112px; height:36px; font-size:14px;}
+#nightLock .nldots{height:22px; margin-top:11px; gap:16px;}
+#nightLock .nldots span{width:18px; height:18px;}
+#nightLock .nldots span.on{width:20px; height:20px;}
+#nightLock .nlpad{grid-template-columns:repeat(3, 1fr); width:100%; max-width:350px; gap:8px; margin-top:11px;}
+#nightLock .nlkey{height:56px; font-size:25px; border-radius:18px;}
+#nightLock .nlkey.nlkey-soft, #nightLock .nlkey.nlkey-del{font-size:13.5px;}
+#nightLock .nlpatbox{width:252px; height:252px; border-radius:28px;}
+#nightLock .nlpatint{margin-top:8px;}
+#nightLock .nl-err{margin-top:3px;}}
+@media (max-height:720px) and (min-width:901px){#nightLock .nlscene{padding:0 40px 0 44px; gap:24px; grid-template-columns:minmax(0,1fr) 430px;}
+#nightLock .nlbrand h1{font-size:35px;}
+#nightLock .nllogo{width:50px; height:50px; border-radius:15px;}
+#nightLock .nllogo svg{width:33px; height:33px;}
+#nightLock .nlart{width:520px; margin-top:0;}
+#nightLock .nlcopies h2{font-size:28px; margin-top:6px;}
+#nightLock .nlcopies p{font-size:14px; margin-top:4px; line-height:1.55;}
+#nightLock .nlframe{padding:9px; border-radius:40px;}
+#nightLock .nlpanel{padding:22px 28px 12px; border-radius:32px;}
+#nightLock .nlemblem{width:48px; height:48px;}
+#nightLock .nlemblem svg{width:22px; height:22px;}
+#nightLock .nlpanel h2{font-size:26px; margin-top:7px;}
+#nightLock .nltabs{margin-top:10px;}
+#nightLock .nltab{width:118px; height:36px;}
+#nightLock .nldots{margin-top:10px; height:24px;}
+#nightLock .nlpad{grid-template-columns:repeat(3, 106px); gap:8px 8px; margin-top:10px; width:334px;}
+#nightLock .nlkey{height:56px; font-size:26px; border-radius:18px;}
+#nightLock .nl-err{margin-top:3px;}}
+@media (max-width:600px){#nightLock .nlscene{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:14px 14px 16px;}
+#nightLock .nlwelcome{max-width:420px;}
+#nightLock .nlbrand{gap:9px;}
+#nightLock .nllogo{width:42px; height:42px; border-radius:13px; border-width:2.5px;}
+#nightLock .nllogo svg{width:28px; height:28px;}
+#nightLock .nlbrand h1{font-size:27px; gap:7px;}
+#nightLock .nlbrand h1 i{width:7px; height:7px;}
+#nightLock .nlart{width:300px; margin-top:2px;}
+#nightLock .nlcopies{margin-top:0;}
+#nightLock .nleyebrow{height:26px; font-size:12px; padding:0 11px 0 8px;}
+#nightLock .nlcopies h2{font-size:22px; margin-top:5px;}
+#nightLock .nlcopies p{font-size:12.5px; line-height:1.5; margin-top:3px;}
+#nightLock .nlstudio{width:100%; max-width:420px;}
+#nightLock .nlframe{padding:7px; border-radius:36px;}
+#nightLock .nlpanel{padding:18px 14px 10px; border-radius:30px;}
+#nightLock .nlemblem{width:44px; height:44px;}
+#nightLock .nlemblem svg{width:20px; height:20px;}
+#nightLock .nlpanel h2{font-size:22px; margin-top:5px;}
+#nightLock .nlpanelsub{font-size:12px;}
+#nightLock .nltabs{margin-top:9px; padding:3px;}
+#nightLock .nltab{width:108px; height:34px; font-size:13.5px;}
+#nightLock .nldots{height:22px; margin-top:10px; gap:15px;}
+#nightLock .nldots span{width:17px; height:17px;}
+#nightLock .nldots span.on{width:19px; height:19px;}
+#nightLock .nlpad{grid-template-columns:repeat(3, 1fr); width:100%; max-width:330px; gap:8px 7px; margin-top:10px;}
+#nightLock .nlkey{height:52px; font-size:23px; border-radius:17px;}
+#nightLock .nlkey.nlkey-soft, #nightLock .nlkey.nlkey-del{font-size:13px;}
+#nightLock .nlkey.nlkey-del svg{width:16px; height:16px;}
+#nightLock .nlpatbox{width:240px; height:240px; border-radius:28px;}
+#nightLock .nlpatint{margin-top:7px;}
+#nightLock .nl-err{margin-top:2px; min-height:18px;}}
+/* ── 앱에 넣으며 더한 잠금 화면 보정 (r6 · 2026-12-26) ──
+   #nightLock 은 화면 전체를 덮는 스크롤 가능한 고정 레이어, 안의 .nlscene 이 시안의 무대다. */
+#nightLock{position:fixed; inset:0; z-index:200; display:none; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;}
+body.night-lock #nightLock{display:block;}
+#nightLock .nlscene{position:relative; width:100%; min-height:100%;}
+/* 왼쪽 안내 아래 '지금 HH:MM · 아침 9시까지 …' 한 줄 — 글자가 없으면 자리도 차지하지 않는다 */
+#nightLock .nlclock{display:block; margin-top:5px; font-size:12.5px; font-weight:700; color:var(--foot-ink); letter-spacing:-.1px; font-family:'Pretendard','Noto Sans CJK KR',sans-serif !important;}
+#nightLock .nlclock:empty{display:none;}
+#nightLock .nlframe.shake, #nightLock .nlpatbox.bad{animation:nlshake .32s;}
+@keyframes nlshake{0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 60%{transform:translateX(8px)}}
+/* 비밀번호를 확인할 시트가 이 기기에 없을 때만 오류 줄 아래에 나타나는 작은 연결 고리 */
+#nightLock .nl-sheetlink{font-family:'TMW',sans-serif !important; font-size:11.5px; font-weight:800; color:var(--foot-ink); text-decoration:underline; padding:2px 2px; line-height:1.2;}
+/* 휴대폰(≤600)에서는 안내 아래 시계 한 줄이 더 들어가므로 그림을 살짝 줄여 412×915 한 화면에 담는다 */
+@media (max-width:600px){
+  #nightLock .nlart{width:270px;}
+}
+
 </style>
 </head>
 <body>
@@ -2117,14 +2347,282 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
   </div>
 </div>
 
-<!-- 🌙 밤 9시 ~ 아침 9시 자동 잠금 — 아이가 앱의 어느 것도 누를 수 없다 -->
+<!-- 🌙 밤 9시 ~ 아침 9시 자동 잠금 · 부모님이 직접 OFF — 2단 스튜디오 잠금 화면 (r6 · 2026-12-26)
+     아이가 앱의 어느 것도 누를 수 없고, 부모님이 오른쪽 키패드·패턴으로 바로 잠금을 푼다 -->
 <div class="nightlock" id="nightLock" role="dialog" aria-modal="true"
-     aria-labelledby="nightLockTitle" aria-hidden="true">
-  <div class="nl-ico" aria-hidden="true">🔒</div>
-  <h2 id="nightLockTitle">지금은 사용 시간이 아니에요</h2>
-  <p id="nightLockMsg">🌙 밤 9시 ~ 아침 9시는 잠금 시간이에요<br>아침 9시가 되면 저절로 열려요</p>
-  <button class="nl-btn" id="nightUnlockBtn" type="button">부모님 확인</button>
-  <div class="nl-clock" id="nightLockClock"></div>
+     aria-labelledby="nightLockTitle" aria-describedby="nightLockMsg" aria-hidden="true">
+<div class="nlscene">
+
+  <!-- 왼쪽: 웰컴 패널 -->
+  <section class="nlwelcome" aria-label="오늘의 경기장">
+    <div class="nlbrand">
+      <div class="nllogo" aria-hidden="true">
+        <svg viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="15.5" fill="#fff" stroke="#3f8f55" stroke-width="2.6"/>
+          <clipPath id="lgClip"><circle cx="20" cy="20" r="14.2"/></clipPath>
+          <g clip-path="url(#lgClip)">
+            <path d="M20 13.4 l5.6 4.1 -2.1 6.6 h-7 l-2.1 -6.6z" fill="#2f6a45"/>
+            <g fill="#2f6a45">
+              <path d="M20 2 l4 5 -4 4 -4 -4z"/>
+              <path d="M34 14 l-5.5 3.5 1 5.5 -5.5 -1.2 1.5 -5.5z"/>
+              <path d="M6 14 l4.5 2.3 -1 5.5 5.5 -1.2 -1.5 -5.5z"/>
+              <path d="M12 34 l1.8 -4.2 4.2 1 -1 -4.3 -5 1z"/>
+              <path d="M28 34 l-1.8 -4.2 -4.2 1 1 -4.3 5 1z"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <h1>오늘의 경기장 <i class="nld1"></i><i class="nld2"></i><i class="nld3"></i></h1>
+    </div>
+
+    <!-- 아기자기한 스타디움 그라운드 일러스트 -->
+    <svg class="nlart" viewBox="0 0 640 440" aria-hidden="true">
+      <defs>
+        <linearGradient id="spLawn" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#93d488"/><stop offset=".55" stop-color="#74bf72"/><stop offset="1" stop-color="#5caa62"/>
+        </linearGradient>
+        <linearGradient id="spGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe596"/><stop offset=".5" stop-color="#f8be4a"/><stop offset="1" stop-color="#e59a26"/>
+        </linearGradient>
+        <linearGradient id="spGoldRim" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ffe9a6"/><stop offset="1" stop-color="#f3b23c"/>
+        </linearGradient>
+        <linearGradient id="spBat" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#f3d3a6"/><stop offset=".5" stop-color="#e7bb83"/><stop offset="1" stop-color="#cf9a5f"/>
+        </linearGradient>
+        <radialGradient id="spBall" cx=".36" cy=".3" r=".85">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".62" stop-color="#fbfcfb"/><stop offset="1" stop-color="#dfe7e4"/>
+        </radialGradient>
+        <radialGradient id="spBase" cx=".36" cy=".3" r=".85">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#fdfbf4"/><stop offset="1" stop-color="#e9e0d0"/>
+        </radialGradient>
+        <linearGradient id="spBoard" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2b5646"/><stop offset="1" stop-color="#1b3c30"/>
+        </linearGradient>
+        <linearGradient id="spScreen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#173b2f"/><stop offset="1" stop-color="#0f2c23"/>
+        </linearGradient>
+        <clipPath id="spLawnClip"><rect x="44" y="274" width="552" height="124" rx="34"/></clipPath>
+        <clipPath id="spBallClip"><circle cx="0" cy="0" r="63"/></clipPath>
+        <polygon id="spPent" points="0,-20 19.02,-6.18 11.76,16.18 -11.76,16.18 -19.02,-6.18"/>
+        <g id="spSpark"><path d="M0 -11 Q1.4 -1.4 11 0 Q1.4 1.4 0 11 Q-1.4 1.4 -11 0 Q-1.4 -1.4 0 -11 Z"/></g>
+      </defs>
+
+      <!-- 부드러운 배경 블롭 -->
+      <path d="M52 262 C34 130 168 26 328 30 C486 34 612 122 592 266 C576 374 476 426 326 426 C176 426 68 366 52 262 Z" fill="#e2f1d4"/>
+      <path d="M96 252 C84 154 190 68 322 70 C452 72 560 144 548 258 C536 346 452 388 326 390 C198 392 108 342 96 252 Z" fill="#edf7e2" opacity=".85"/>
+      <g fill="#fff" opacity=".8">
+        <circle cx="132" cy="238" r="5"/><circle cx="104" cy="300" r="3.5"/><circle cx="586" cy="206" r="4"/>
+        <circle cx="556" cy="288" r="3.5"/><circle cx="400" cy="44" r="3.5"/>
+      </g>
+
+      <!-- 미니 스코어보드 (뒤쪽 오른쪽) -->
+      <g transform="translate(486 112) rotate(3)">
+        <rect x="-7" y="42" width="14" height="136" rx="5" fill="#c18d55"/>
+        <rect x="-3" y="42" width="4" height="136" fill="#fff" opacity=".22"/>
+        <rect x="-86" y="-54" width="172" height="106" rx="20" fill="#d9c49a"/>
+        <rect x="-86" y="-60" width="172" height="106" rx="20" fill="url(#spBoard)"/>
+        <rect x="-76" y="-28" width="152" height="56" rx="12" fill="url(#spScreen)"/>
+        <circle cx="-58" cy="-44" r="5" fill="#ffd166"/><circle cx="-40" cy="-44" r="5" fill="#ff8d7a"/><circle cx="-22" cy="-44" r="5" fill="#8fe09a"/>
+        <circle cx="52" cy="-42" r="11" fill="#ef5b4f"/>
+        <text x="52" y="-37.6" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="800" fill="#fff">LIVE</text>
+        <text x="0" y="13" text-anchor="middle" font-family="Joseon, Pretendard, sans-serif" font-size="38" fill="#fff6d8" letter-spacing="1">3 : 2</text>
+        <text x="-54" y="40" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="800" fill="#cfe6d6">홈</text>
+        <text x="54" y="40" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="800" fill="#cfe6d6">원정</text>
+      </g>
+
+      <!-- 트로피 (뒤쪽 왼쪽) -->
+      <g transform="translate(116 190)">
+        <path d="M-40 -46 C-70 -46 -70 -8 -38 -4" fill="none" stroke="#f0aa34" stroke-width="9" stroke-linecap="round"/>
+        <path d="M40 -46 C70 -46 70 -8 38 -4" fill="none" stroke="#f0aa34" stroke-width="9" stroke-linecap="round"/>
+        <path d="M-40 -58 H40 C40 -10 22 10 0 10 C-22 10 -40 -10 -40 -58 Z" fill="url(#spGold)"/>
+        <rect x="-47" y="-66" width="94" height="14" rx="7" fill="url(#spGoldRim)"/>
+        <path d="M-27 -48 C-27 -26 -20 -10 -10 -1" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+        <path d="M0 -44 l4.1 8.3 9.2 1.3 -6.7 6.5 1.6 9.1 -8.2 -4.3 -8.2 4.3 1.6 -9.1 -6.7 -6.5 9.2 -1.3z" fill="#fff6cf"/>
+        <rect x="-8" y="10" width="16" height="20" fill="#e8a128"/>
+        <rect x="-32" y="28" width="64" height="14" rx="6" fill="url(#spGoldRim)"/>
+        <rect x="-42" y="40" width="84" height="18" rx="8" fill="#d9961f"/>
+        <rect x="-28" y="44" width="56" height="4" rx="2" fill="#fff" opacity=".35"/>
+      </g>
+
+      <!-- 그라운드 잔디 -->
+      <ellipse cx="320" cy="418" rx="272" ry="13" fill="#35633a" opacity=".18"/>
+      <g clip-path="url(#spLawnClip)">
+        <rect x="44" y="274" width="552" height="124" fill="url(#spLawn)"/>
+        <g fill="#fff" opacity=".08">
+          <rect x="44" y="274" width="46" height="124"/><rect x="136" y="274" width="46" height="124"/>
+          <rect x="228" y="274" width="46" height="124"/><rect x="320" y="274" width="46" height="124"/>
+          <rect x="412" y="274" width="46" height="124"/><rect x="504" y="274" width="46" height="124"/>
+        </g>
+        <!-- 경기장 라인 -->
+        <g fill="none" stroke="#ffffff" stroke-width="4" opacity=".6" stroke-linecap="round">
+          <path d="M78 342 H562"/>
+          <ellipse cx="320" cy="342" rx="62" ry="26"/>
+          <circle cx="320" cy="342" r="5" fill="#fff" stroke="none"/>
+        </g>
+        <rect x="58" y="281" width="524" height="9" rx="4.5" fill="#fff" opacity=".22"/>
+      </g>
+      <rect x="52" y="386" width="536" height="26" rx="13" fill="#4f9754"/>
+      <rect x="52" y="386" width="536" height="26" rx="13" fill="none" stroke="#3f8448" stroke-width="2" opacity=".5"/>
+      <!-- 풀숲 포인트 -->
+      <g stroke="#4f9a55" stroke-width="3.4" stroke-linecap="round" fill="none" opacity=".8">
+        <path d="M92 362 l0 -10 M98 362 l4 -9 M86 362 l-4 -8"/>
+        <path d="M548 372 l0 -10 M554 372 l4 -9 M542 372 l-4 -8"/>
+        <path d="M386 390 l0 -9 M392 390 l4 -8 M380 390 l-4 -7"/>
+      </g>
+
+      <!-- 야구 방망이 -->
+      <g transform="translate(404 378) rotate(-43)">
+        <path d="M-9 0 L-15 -16 C-20 -84 -25 -152 -20 -212 C-19 -232 19 -232 20 -212 C25 -152 20 -84 15 -16 L9 0 Z" fill="url(#spBat)" stroke="#c48e54" stroke-width="2.6"/>
+        <ellipse cx="0" cy="2" rx="15" ry="6.5" fill="#bf874c" stroke="#a8743f" stroke-width="2"/>
+        <g stroke="#9b6a3f" stroke-width="2.8" opacity=".7" stroke-linecap="round">
+          <path d="M-11 -14 H11"/><path d="M-12 -24 H12"/><path d="M-13 -34 H13"/>
+        </g>
+        <path d="M-10 -196 C-11 -160 -9 -120 -6 -88" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+        <circle cx="3" cy="-130" r="7" fill="#b9814a" opacity=".55"/>
+      </g>
+
+      <!-- 축구공 (앞쪽 왼쪽) -->
+      <g transform="translate(212 312)">
+        <ellipse cx="6" cy="68" rx="58" ry="10" fill="#24512e" opacity=".24"/>
+        <circle cx="0" cy="0" r="64" fill="url(#spBall)" stroke="#c9d5cf" stroke-width="2.5"/>
+        <g clip-path="url(#spBallClip)">
+          <g fill="#2e4f50">
+            <use href="#spPent"/>
+            <use href="#spPent" transform="rotate(72) translate(0 -58)"/>
+            <use href="#spPent" transform="rotate(144) translate(0 -58)"/>
+            <use href="#spPent" transform="rotate(216) translate(0 -58)"/>
+            <use href="#spPent" transform="rotate(288) translate(0 -58)"/>
+            <use href="#spPent" transform="rotate(0) translate(0 -58)"/>
+          </g>
+          <g stroke="#2e4f50" stroke-width="3.2" fill="none" stroke-linecap="round">
+            <path d="M0 -19 L0 -40"/>
+            <path d="M0 -19 L0 -40" transform="rotate(72)"/>
+            <path d="M0 -19 L0 -40" transform="rotate(144)"/>
+            <path d="M0 -19 L0 -40" transform="rotate(216)"/>
+            <path d="M0 -19 L0 -40" transform="rotate(288)"/>
+          </g>
+        </g>
+        <ellipse cx="-25" cy="-30" rx="19" ry="10" fill="#fff" opacity=".65" transform="rotate(-32 -25 -30)"/>
+        <circle cx="0" cy="0" r="64" fill="none" stroke="#c9d5cf" stroke-width="2.5"/>
+      </g>
+
+      <!-- 야구공 (앞쪽 오른쪽) -->
+      <g transform="translate(470 344)">
+        <ellipse cx="4" cy="50" rx="42" ry="8" fill="#24512e" opacity=".22"/>
+        <circle cx="0" cy="0" r="43" fill="url(#spBase)" stroke="#ded5c4" stroke-width="2.5"/>
+        <g fill="none" stroke="#e0524b" stroke-width="3" stroke-linecap="round">
+          <path d="M-24 -36 C2 -20 2 20 -24 36" stroke-dasharray="1 7"/>
+          <path d="M24 -36 C-2 -20 -2 20 24 36" stroke-dasharray="1 7"/>
+        </g>
+        <g fill="none" stroke="#f0a49d" stroke-width="2" stroke-linecap="round" opacity=".9">
+          <path d="M-20 -34 C4 -18 4 18 -20 34"/>
+          <path d="M20 -34 C-4 -18 -4 18 20 34"/>
+        </g>
+        <ellipse cx="-16" cy="-20" rx="13" ry="7" fill="#fff" opacity=".8" transform="rotate(-32 -16 -20)"/>
+      </g>
+
+      <!-- 훈련용 콘 -->
+      <g transform="translate(566 322)">
+        <ellipse cx="2" cy="22" rx="24" ry="5.5" fill="#24512e" opacity=".22"/>
+        <path d="M0 -26 L17 18 H-17 Z" fill="#ff9b5e"/>
+        <path d="M0 -26 L7 18 H-7 Z" fill="#ffb47f" opacity=".7"/>
+        <rect x="-11.5" y="-4" width="23" height="8" rx="3" fill="#fff" opacity=".9"/>
+        <ellipse cx="0" cy="19" rx="19" ry="5" fill="#f0834a"/>
+      </g>
+
+      <!-- 반짝이 -->
+      <use href="#spSpark" transform="translate(302 78) scale(1)" fill="#ffc94d"/>
+      <use href="#spSpark" transform="translate(410 108) scale(.62)" fill="#ffffff"/>
+      <use href="#spSpark" transform="translate(560 214) scale(.6)" fill="#ff9f88"/>
+      <use href="#spSpark" transform="translate(78 126) scale(.66)" fill="#63b56e"/>
+      <use href="#spSpark" transform="translate(618 262) scale(.55)" fill="#ffc94d"/>
+      <use href="#spSpark" transform="translate(248 52) scale(.46)" fill="#ffffff"/>
+      <use href="#spSpark" transform="translate(356 196) scale(.5)" fill="#ffc94d"/>
+      <use href="#spSpark" transform="translate(134 322) scale(.5)" fill="#ffffff"/>
+    </svg>
+
+    <!-- 차분한 안내 문구 -->
+    <div class="nlcopies">
+      <span class="nleyebrow">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 7.2V5.4a3.4 3.4 0 0 1 6.8 0v1.8" fill="none" stroke="#3c7a4a" stroke-width="1.9" stroke-linecap="round"/><rect x="2.6" y="7" width="10.8" height="7.2" rx="2.6" fill="#3c7a4a"/><circle cx="8" cy="10.4" r="1.3" fill="#e8f3da"/><rect x="7.3" y="10.8" width="1.4" height="2.2" rx=".7" fill="#e8f3da"/></svg>
+        부모님 확인
+      </span>
+      <h2 id="nightLockTitle">지금은 사용 시간이 아니에요</h2>
+      <p id="nightLockMsg">밤 9시 ~ 아침 9시는 잠금 시간이에요. 아침 9시가 되면 저절로 열려요.<br>부모님이 오른쪽에서 비밀번호나 패턴으로 잠금을 풀어 주세요.</p>
+      <div class="nlclock" id="nightLockClock"></div>
+    </div>
+  </section>
+
+  <!-- 오른쪽: 잔디·우드 프레임 키패드 -->
+  <section class="nlstudio" aria-label="부모님 확인 입력">
+    <div class="nlframe">
+      <div class="nlpanel">
+        <div class="nlemblem" aria-hidden="true">
+          <svg viewBox="0 0 26 26"><path d="M7.4 11.4V8.8a5.6 5.6 0 0 1 11.2 0v2.6" fill="none" stroke="#3a8a4f" stroke-width="3" stroke-linecap="round"/><rect x="4.2" y="11" width="17.6" height="12.2" rx="4.4" fill="#3a8a4f"/><circle cx="13" cy="16.6" r="2.1" fill="#ecf6e0"/><rect x="11.9" y="17.2" width="2.2" height="3.6" rx="1.1" fill="#ecf6e0"/></svg>
+        </div>
+        <h2 id="nlPanelTitle">부모님 확인</h2>
+        <p class="nlpanelsub">비밀번호나 패턴으로 열 수 있어요</p>
+
+        <!-- 비밀번호 | 패턴 세그먼트 -->
+        <div class="nltabs" role="tablist" aria-label="잠금 방식">
+          <button type="button" role="tab" class="nltab on" data-tab="pin" aria-selected="true" aria-controls="nlPanePin">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="5" cy="5" r="2.1" fill="currentColor"/><circle cx="13" cy="5" r="2.1" fill="currentColor"/><circle cx="5" cy="13" r="2.1" fill="currentColor"/><circle cx="13" cy="13" r="2.1" fill="currentColor"/></svg>
+            비밀번호
+          </button>
+          <button type="button" role="tab" class="nltab" data-tab="pat" aria-selected="false" aria-controls="nlPanePat">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 13 L4 5 L13 5 L13 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4" cy="13" r="2.3" fill="currentColor"/><circle cx="13" cy="13" r="2.3" fill="currentColor"/><circle cx="4" cy="5" r="2.3" fill="currentColor"/><circle cx="13" cy="5" r="2.3" fill="currentColor"/></svg>
+            패턴
+          </button>
+        </div>
+
+        <!-- 비밀번호 입력 -->
+        <section class="nlpane" id="nlPanePin" data-pane="pin" role="tabpanel" aria-label="비밀번호 입력">
+          <div class="nldots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <div class="nlpad">
+            <button type="button" class="nlkey" data-k="1">1</button>
+            <button type="button" class="nlkey" data-k="2">2</button>
+            <button type="button" class="nlkey" data-k="3">3</button>
+            <button type="button" class="nlkey" data-k="4">4</button>
+            <button type="button" class="nlkey" data-k="5">5</button>
+            <button type="button" class="nlkey" data-k="6">6</button>
+            <button type="button" class="nlkey" data-k="7">7</button>
+            <button type="button" class="nlkey" data-k="8">8</button>
+            <button type="button" class="nlkey" data-k="9">9</button>
+            <button type="button" class="nlkey nlkey-soft" data-k="clear">전체삭제</button>
+            <button type="button" class="nlkey" data-k="0">0</button>
+            <button type="button" class="nlkey nlkey-del" data-k="del" aria-label="지우기">
+              <svg viewBox="0 0 20 18" aria-hidden="true"><path d="M8 2.6 H15.8 a2.5 2.5 0 0 1 2.5 2.5 v7.8 a2.5 2.5 0 0 1 -2.5 2.5 H8 L2.6 9 Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M10.8 6.5 L14.8 10.5 M14.8 6.5 L10.8 10.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+              지우기
+            </button>
+          </div>
+        </section>
+
+        <!-- 패턴 입력 -->
+        <section class="nlpane" id="nlPanePat" data-pane="pat" role="tabpanel" aria-label="패턴 입력" hidden>
+          <div class="nlpatbox" id="nlPatbox">
+            <svg class="nlpatsvg" viewBox="0 0 292 292" aria-hidden="true">
+              <polyline id="nlPatLine" points="" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>
+            </svg>
+            <div class="nlpatgrid" id="nlPatGrid">
+              <div class="nlpatdot"><i></i></div><div class="nlpatdot"><i></i></div><div class="nlpatdot"><i></i></div>
+              <div class="nlpatdot"><i></i></div><div class="nlpatdot"><i></i></div><div class="nlpatdot"><i></i></div>
+              <div class="nlpatdot"><i></i></div><div class="nlpatdot"><i></i></div><div class="nlpatdot"><i></i></div>
+            </div>
+          </div>
+          <p class="nlpatint" id="nlPatHint">점 4개 이상을 이어 그려 주세요</p>
+        </section>
+
+        <div class="nl-err" id="nlErr" role="status" aria-live="polite"></div>
+        <div class="nl-foot">
+          <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12.4 C3 9.6 1.4 7.6 1.4 5.4 A2.9 2.9 0 0 1 7 3.8 A2.9 2.9 0 0 1 12.6 5.4 C12.6 7.6 11 9.6 7 12.4 Z" fill="#8fd28e"/></svg>
+          부모님만 여실 수 있어요
+          <button type="button" class="nl-sheetlink" id="nlSheetLink" hidden>🔗 시트 연결</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
 </div>
 
 <!-- 부모님 확인 (비밀번호 4자리) -->
@@ -5535,7 +6033,10 @@ function loadNightUnlockKey(){
 /* ── 🟢 ON / 🔴 OFF — 부모님이 직접 켜고 끄는 사용 스위치 (기본 ON) ── */
 const APP_ON_KEY = "sports.appEnabled";
 function loadAppEnabled(){
-  try { return (localStorage.getItem(APP_ON_KEY) || "1") !== "0"; } catch { return true; }
+  /* 문자열을 그대로 쓴다 — state 초기화(위쪽)가 APP_ON_KEY 선언(아래쪽)보다 먼저 돌아
+     const 를 쓰면 TDZ 오류가 catch 에 묻혀 늘 true 로 읽히고, 부모님이 OFF 한 뒤 새로고침해도
+     잠금이 풀려 있었다 (2026-12-26 고침). */
+  try { return (localStorage.getItem("sports.appEnabled") || "1") !== "0"; } catch { return true; }
 }
 function saveAppEnabled(on){
   state.appEnabled = !!on;
@@ -5697,6 +6198,7 @@ function renderNightLock(){
   const opened = !locked && !!nightWindowKey();      // 부모님이 이번 밤을 열어 준 상태
   document.body.classList.toggle("night-lock", locked);
   document.body.classList.toggle("night-open", opened);
+  if (locked !== nlShown){ nlResetLock(); nlShown = locked; }   // 잠금 화면이 열리고 닫힐 때 입력칸을 비운다
   const el = $("#nightLock");
   if (el) el.setAttribute("aria-hidden", locked ? "false" : "true");
   if (locked){ stopTimers(); closeArticle(); tacFlush(); }   // 잠금 화면이 덮기 전에 감독실 배치를 기기에 쓴다
@@ -5749,9 +6251,9 @@ function updateNightClock(){
   if (title) title.textContent = manual ? "지금은 사용할 수 없어요" : "지금은 사용 시간이 아니에요";
   if (msg){
     msg.innerHTML = manual
-      ? "🔴 부모님이 사용을 잠갔어요<br>부모님 확인을 누르면 다시 켤 수 있어요"
-      : `🌙 ${esc(friendlyClock(range.from))} ~ ${esc(friendlyClock(range.to))}는 잠금 시간이에요<br>`
-        + `${esc(friendlyClock(range.to))}가 되면 저절로 열려요`;
+      ? "부모님이 사용을 잠갔어요.<br>부모님이 오른쪽에서 비밀번호나 패턴으로 잠금을 풀어 주세요."
+      : `${esc(friendlyClock(range.from))} ~ ${esc(friendlyClock(range.to))}는 잠금 시간이에요. ${esc(friendlyClock(range.to))}가 되면 저절로 열려요.<br>`
+        + "부모님이 오른쪽에서 비밀번호나 패턴으로 잠금을 풀어 주세요.";
   }
   if (!el) return;
   const now = kstNow();
@@ -6005,13 +6507,14 @@ function tryPatternUnlock(seq){
   setPinError("패턴이 맞지 않아요");
   if (wrap){ wrap.classList.remove("bad"); void wrap.offsetWidth; wrap.classList.add("bad"); }
 }
-function bindPatPad(gridSel, lineSel, onDone){
+function bindPatPad(gridSel, lineSel, onDone, dotSel){
   const grid = $(gridSel), line = $(lineSel);
   if (!grid || !line || grid.dataset.bound === "1") return;
   grid.dataset.bound = "1";
   const box = grid.parentElement;
-  const dots = Array.from(grid.querySelectorAll(".pat-dot"));
-  const W = 236;
+  const dots = Array.from(grid.querySelectorAll(dotSel || ".pat-dot"));
+  /* 선 좌표는 선이 든 SVG 의 viewBox 기준 — 잠금 화면 패턴판(292)과 창 안 패턴판(236) 모두 맞게 */
+  const W = (line.ownerSVGElement && line.ownerSVGElement.viewBox && line.ownerSVGElement.viewBox.baseVal && line.ownerSVGElement.viewBox.baseVal.width) || 236;
   let seq = [], drawing = false;
   const centerOf = (i) => {
     const br = box.getBoundingClientRect(), dr = dots[i].getBoundingClientRect();
@@ -6069,6 +6572,146 @@ function bindPatPad(gridSel, lineSel, onDone){
   box.addEventListener("pointerleave", () => { if (drawing) redraw(); });
 }
 
+/* ── 🔐 잠금 화면(#nightLock) 안의 스텔스 키패드 · 3×3 패턴 (r6 · 2026-12-26) ──
+   잠금 화면이 열리면 오른쪽에서 곧바로 비밀번호나 패턴을 누를 수 있다.
+   · 비밀번호: 비상 비밀번호(EMERGENCY_PIN) · 이 기기 비밀번호(state.localLock) · 시트 비밀번호(submitPin 과 같은 순서)
+   · 패턴: 이 기기에 등록한 3×3 패턴(state.localLock.type === 'pattern')
+   · 비상 비밀번호는 코드 안의 EMERGENCY_PIN 으로만 통과하고 화면·힌트·aria-label 어디에도 적지 않는다. */
+let nlPin = "";
+let nlPinBusy = false;
+let nlShown = false;
+function nlSetErr(msg){ const e = $("#nlErr"); if (e) e.textContent = msg || ""; }
+function nlShake(){ const f = $("#nightLock .nlframe"); if (!f) return; f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
+function nlPaintDots(){
+  const n = nlPin.length;
+  document.querySelectorAll("#nightLock .nldots span").forEach((d, i) => d.classList.toggle("on", i < n));
+}
+function nlHasPattern(){
+  const l = state.localLock;
+  return !!(l && l.type === "pattern" && Array.isArray(l.seq) && l.seq.length >= 4);
+}
+function nlPaintPatHint(){
+  const p = $("#nlPatHint");
+  if (p) p.textContent = nlHasPattern() ? "점 4개 이상을 이어 그려 주세요" : "등록된 패턴이 없어요 · 비밀번호로 열어 주세요";
+}
+function nlClearPat(){
+  const box = $("#nlPatbox");
+  if (!box) return;
+  box.classList.remove("bad");
+  box.querySelectorAll(".nlpatdot").forEach(d => d.classList.remove("on"));
+  const line = $("#nlPatLine");
+  if (line) line.setAttribute("points", "");
+}
+function nlSetTab(name){
+  const pat = name === "pat";
+  document.querySelectorAll("#nightLock .nltab").forEach(t => {
+    const on = t.dataset.tab === (pat ? "pat" : "pin");
+    t.classList.toggle("on", on);
+    t.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  const pinPane = $("#nlPanePin"), patPane = $("#nlPanePat");
+  if (pinPane) pinPane.hidden = pat;
+  if (patPane) patPane.hidden = !pat;
+  nlPin = ""; nlPinBusy = false; nlPaintDots(); nlSetErr(""); nlClearPat(); nlPaintPatHint();
+}
+function nlResetLock(){
+  nlPin = ""; nlPinBusy = false;
+  nlSetTab(nlHasPattern() ? "pat" : "pin");
+  const link = $("#nlSheetLink");
+  if (link) link.hidden = true;
+  const f = $("#nightLock .nlframe");
+  if (f) f.classList.remove("shake");
+}
+function nlPinFail(msg){
+  nlSetErr(msg);
+  nlShake();
+  nlPin = "";
+  nlPaintDots();
+}
+function nlPushKey(k){
+  if (nlPinBusy) return;
+  if (k === "clear") nlPin = "";
+  else if (k === "del") nlPin = nlPin.slice(0, -1);
+  else if (/^\d$/.test(k) && nlPin.length < 4) nlPin += k;
+  else return;
+  nlSetErr("");
+  nlPaintDots();
+  if (nlPin.length === 4) nlSubmitPin();
+}
+function nlUnlock(){
+  nlPin = ""; nlPinBusy = false; nlSetErr("");
+  unlockNight();
+}
+async function nlSubmitPin(){
+  if (nlPinBusy || nlPin.length < 4) return;
+  const entered = nlPin;
+  /* 🔑 비상 비밀번호 — 시트를 읽지 않고 곧바로 통과한다 */
+  if (entered === EMERGENCY_PIN){ nlUnlock(); return; }
+  /* 🔒 이 기기에 등록한 4자리 비밀번호도 바로 통과 */
+  const local = state.localLock;
+  if (local && local.type === "pin" && entered === local.value){ nlUnlock(); return; }
+  nlPinBusy = true;
+  nlSetErr("확인 중…");
+  const cached = state.parentPin;
+  const fresh = await Promise.race([
+    fetchSheetPin().catch(() => null),
+    new Promise(r => setTimeout(() => r(null), 4000)),
+  ]);
+  nlPinBusy = false;
+  const pin = fresh || cached;
+  if (!pin){
+    const hasSheet = !!loadSheetId();
+    nlPinFail(hasSheet ? "비밀번호를 확인할 수 없어요. 인터넷을 확인해 주세요." : "이 기기에 시트가 연결되지 않았어요");
+    const link = $("#nlSheetLink");
+    if (link) link.hidden = hasSheet;        // 시트가 없을 때만 연결할 길을 연다
+    return;
+  }
+  if (entered === pin){ nlUnlock(); return; }
+  nlPinFail("비밀번호가 맞지 않아요");
+}
+function nlTryPattern(seq){
+  const lock = state.localLock;
+  if (!lock || lock.type !== "pattern"){ nlSetErr("등록된 패턴이 없어요 · 비밀번호로 열어 주세요"); nlShake(); return; }
+  if (!seq || seq.length < 4){ nlSetErr("4개 이상 점을 이어 그려 주세요"); return; }
+  if (patternKey(seq) === patternKey(lock.seq)){ nlSetErr(""); nlUnlock(); return; }
+  nlSetErr("패턴이 맞지 않아요");
+  nlShake();
+  const box = $("#nlPatbox");
+  if (box){ box.classList.remove("bad"); void box.offsetWidth; box.classList.add("bad"); }
+}
+/* 이 기기에 시트가 없어 비밀번호를 확인할 수 없을 때 — 예전 부모님 확인 창의 '시트 연결' 길로 */
+function nlOpenSheetConnect(){
+  pinPurpose = "night";
+  openPin("night");
+  const title = $("#pinTitle"), sub = $("#pinSub");
+  if (title) title.textContent = "시트 연결";
+  if (sub) sub.innerHTML = "부모 비밀번호를 읽어 올 구글 시트를 연결해요";
+  showPinSheet(true);
+  const input = $("#pinSheetInput");
+  if (input) setTimeout(() => input.focus({preventScroll:true}), 40);
+}
+function nlBindLock(){
+  document.querySelectorAll("#nightLock .nltab").forEach(t => {
+    t.addEventListener("click", () => nlSetTab(t.dataset.tab));
+  });
+  const pad = $("#nightLock .nlpad");
+  if (pad) pad.addEventListener("click", (e) => {
+    const b = e.target && e.target.closest ? e.target.closest("button[data-k]") : null;
+    if (b) nlPushKey(b.dataset.k);
+  });
+  bindPatPad("#nlPatGrid", "#nlPatLine", nlTryPattern, ".nlpatdot");
+  const link = $("#nlSheetLink");
+  if (link) link.addEventListener("click", nlOpenSheetConnect);
+  /* 컴퓨터 키보드 숫자·백스페이스도 같은 키패드로 들어온다 */
+  document.addEventListener("keydown", (e) => {
+    if (!appLocked()) return;
+    if ($("#pinModal")?.classList.contains("show")) return;
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (e.key === "Backspace"){ e.preventDefault(); nlPushKey("del"); return; }
+    if (/^\d$/.test(e.key)){ e.preventDefault(); nlPushKey(e.key); }
+  });
+}
 /* 모달 안에서 시트 주소를 저장하고 바로 비밀번호 입력으로 돌아간다 */
 function saveSheetFromModal(){
   const input = $("#pinSheetInput");
@@ -6176,15 +6819,19 @@ async function submitPin(){
 }
 /* 부모님이 이번 밤을 열어 준다 (잠금 화면의 '부모님 확인') */
 function unlockNight(){
+  const wasLocked = appLocked();
   const k = nightWindowKey();
   saveAppEnabled(true);
-  if (!k){ closePin(); renderNightLock(); return; }   // 잠금 시간이 이미 지났다
-  state.nightUnlockKey = k;
-  try { localStorage.setItem(NIGHT_KEY, k); } catch {}
+  if (k){
+    state.nightUnlockKey = k;                          // 야간 잠금 시간이면 그 밤만 열어 준다
+    try { localStorage.setItem(NIGHT_KEY, k); } catch {}
+  }
   closePin();
   nightWasLocked = appLocked();
   renderNightLock();
-  toast(`🔓 부모님 확인 — ${friendlyClock(nightRange().to)}까지 사용할 수 있어요`);
+  if (!(wasLocked && !nightWasLocked)) return;
+  toast(k ? `🔓 부모님 확인 — ${friendlyClock(nightRange().to)}까지 사용할 수 있어요`
+          : "🟢 사용 ON — 이제 사용할 수 있어요!");
   loadAll().catch(()=>{});
   setupTimer(); setupLive(); if (state.liveMode) probeDirect();
   applyRestoredView();
@@ -8994,7 +9641,7 @@ function bind(){
     else if ($("#favModal").classList.contains("show")) closeFavPicker();
   });
   /* 🌙 잠금 화면 · 부모님 확인 */
-  $("#nightUnlockBtn").onclick = openPin;
+  nlBindLock();                      // 잠금 화면(#nightLock) 안의 키패드·패턴 바인딩
   $("#pinCancel").onclick = closePin;
   $("#pinPad").querySelectorAll("button").forEach(b => { b.onclick = () => pushPinKey(b.dataset.k); });
   $("#pinModal").addEventListener("click", (e) => {
