@@ -6318,7 +6318,9 @@ function remoteUnlockSports(){
 function remoteTick(force){
   if (remoteBusy || !remoteExec || document.hidden) return;
   const now = Date.now();
-  if (!force && now - remoteLastAt < REMOTE_POLL_MS - 300) return;
+  /* setInterval(5초) 호출은 그대로 확인하고, visibilitychange·online 같은 강제 호출만
+     방금 확인한 직후(0.8초 안)면 거른다 — 강제 호출이 시각을 당겨 다음 5초 확인을 건너뛰지 않게. */
+  if (force && now - remoteLastAt < 800) return;
   remoteLastAt = now;
   remoteBusy = true;
   remoteJsonp({ action:"backupGet", day:REMOTE_SIGNAL_DAY }, (ok, res) => {
@@ -6360,10 +6362,10 @@ function saveRemoteExecFromSettings(){
   const input = $("#remoteExecInput");
   const v = String(input ? input.value : "").trim();
   if (!remoteUrlLooksOk(v)){ toast("📡 script.google.com 으로 시작하는 웹앱 주소를 넣어 주세요"); if (input) input.focus({preventScroll:true}); return; }
+  remoteLastAt = 0;
   remoteSaveUrl(v);
   if (input) input.value = "";
   renderRemoteExecPanel();
-  remoteLastAt = 0;
   toast("📡 원격 제어 주소를 저장했어요");
   remoteTick(true);
 }
