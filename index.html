@@ -6,7 +6,8 @@
 <title>오늘의 경기장</title>
 <meta name="description" content="오늘의 경기장 — 오늘 경기, 순위, 주요 소식을 우리 아이 눈높이로.">
 <meta name="theme-color" content="#2563eb">
-<link rel="preload" href="./assets/fonts/ChosunSg.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="./assets/fonts/busanM.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/fonts/busanB.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./app-icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="./app-icon-180.png">
@@ -25,15 +26,21 @@
     font-style:normal;
     font-display:swap;
   }
-  /* ── 조선가는고딕 — 화면 전체 글꼴 (2026-12-03 요청) ──
-     표지처럼 가는 획의 맛을 살린다. 이 글꼴은 굵기가 400 한 가지뿐이라
-     600·700은 브라우저가 합성 굵기로 그린다. 그래서 본문·라벨은 400,
-     보조 제목·버튼은 600, 팀 이름·점수·큰 제목은 700으로 두고
-     크기와 자간으로 위계를 더한다(합성 굵기가 번지지 않게 다듬는 규칙은 파일 끝). */
+  /* ── 부산단디고딕 — 화면 전체 글꼴 (2026-12-26 요청, 조선가는고딕에서 교체) ──
+     굵기 파일 두 가지를 함께 둔다: Medium(400~500)과 Bold(600~800).
+     본문·라벨은 500, 보조 제목·버튼은 700, 팀 이름·점수·큰 제목은 700~800으로 두고
+     크기와 자간으로 위계를 더한다(다듬는 규칙은 아래 '부산단디고딕 다듬기' 절). */
   @font-face{
-    font-family:"JoseonGaneGothic";
-    src:url("./assets/fonts/ChosunSg.woff") format("woff");
-    font-weight:400;
+    font-family:"BusanDandi";
+    src:url("./assets/fonts/busanM.woff2") format("woff2");
+    font-weight:400 500;
+    font-style:normal;
+    font-display:swap;
+  }
+  @font-face{
+    font-family:"BusanDandi";
+    src:url("./assets/fonts/busanB.woff2") format("woff2");
+    font-weight:600 800;
     font-style:normal;
     font-display:swap;
   }
@@ -53,10 +60,10 @@
      삼성 인터넷 ‘기기 글꼴을 웹페이지에 사용’(설정 → 실험실)이 켜진 갤럭시탭에서는
      html·body 에만 적어 두면 아래 요소들로 기기 글꼴이 상속돼 들어오기 때문이다. */
   *, *::before, *::after{
-    font-family:"JoseonGaneGothic","Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif !important;
+    font-family:"BusanDandi","Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif !important;
   }
   body, button, input, select, textarea{
-    font-family:"JoseonGaneGothic","Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    font-family:"BusanDandi","Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
     font-variant-numeric: tabular-nums;   /* 점수·순위 숫자 폭을 똑같이 맞춘다 */
   }
   body{
@@ -1489,14 +1496,13 @@
   /* placeholder tone */
 input::placeholder,textarea::placeholder{color:#e5e5e5 !important;opacity:1 !important;}
 
-/* ── 조선가는고딕 다듬기 ─────────────────────────────────────────
-   굵기 파일이 400 하나뿐이라 600·700은 합성 굵기로 그려진다.
-   합성 굵기가 번져 보이지 않게 안티에일리어싱을 켜고,
-   큰 글씨일수록 자간을 조여 한 덩어리로 읽히게 한다. */
+/* ── 부산단디고딕 다듬기 ─────────────────────────────────────────
+   Medium(400~500)·Bold(600~800) 두 굵기 파일을 쓰므로 합성 굵기 없이
+   위계를 낸다. 안티에일리어싱을 켜고 큰 글씨일수록 자간을 조여 읽히게 한다. */
 body{-webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; text-rendering:optimizeLegibility;}
 body, button, input, select, textarea{font-weight:400;}
 h1, h2, h3, h4, .brand, .sectitle, .sec-title, .team .name, .score,
-.psum .k b, .badge, .tab, .chip, .pcard .phead .nm, strong, b{font-family:"JoseonGaneGothic","Pretendard",sans-serif;}
+.psum .k b, .badge, .tab, .chip, .pcard .phead .nm, strong, b{font-family:"BusanDandi","Pretendard",sans-serif;}
 h1, .brand h1, .sectitle, .sec-title{letter-spacing:-.045em;}
 h2, h3, h4, .tac-bhead h2{letter-spacing:-.035em;}
 .team .name, .score, .score.wide, .num, .big-num, td.rank, .psum .k b{letter-spacing:-.03em; font-variant-numeric:tabular-nums;}
@@ -1565,7 +1571,7 @@ header{padding:20px 0 6px;}
 .card .hd{gap:8px;}
 .league{font-size:18px; gap:7px; letter-spacing:-.01em;}
 .match{margin:14px 0 6px; gap:10px;}
-.team .name{font-size:19px; font-weight:700; line-height:1.3; letter-spacing:-.02em;}
+.team .name{font-size:19px; font-weight:700; line-height:1.42; letter-spacing:-.02em;}
 .team .logo{width:58px; height:58px;}
 .score{font-size:clamp(40px, 4.6vw, 46px);}
 .score .vs{font-size:25px;}
@@ -1708,8 +1714,6 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
      모든 규칙을 #nightLock 으로 스코프해 앱의 다른 .tab · .panel · .key 등과 충돌하지 않게 한다.
      키패드는 눌러도 색·배경·크기가 바뀌지 않고 미세한 translateY 눌림만 있다(스텔스).
      ========================================================= */
-@font-face{font-family:'TMW'; src:url('./assets/fonts/TmoneyRoundWindRegular.woff') format('woff'); font-weight:400; font-display:swap;}
-@font-face{font-family:'TMW'; src:url('./assets/fonts/TmoneyRoundWindExtraBold.woff') format('woff'); font-weight:800; font-display:swap;}
 #nightLock{--ink:#26432f; --sub:#55744f;
   --focus:#3f9a55;
   --scene-bg:
@@ -1748,7 +1752,7 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
   --accent:#3f9c58;
   --foot-ink:#8aa17a; --err:#c9503f;}
 #nightLock *{box-sizing:border-box; min-width:0;}
-#nightLock{font-family:'Pretendard','Noto Sans CJK KR',sans-serif !important; color:var(--ink); font-size:15px; line-height:1.3;
+#nightLock{font-family:'BusanDandi','Pretendard','Noto Sans CJK KR',sans-serif !important; color:var(--ink); font-size:15px; line-height:1.3;
   -webkit-font-smoothing:antialiased; user-select:none; -webkit-user-select:none;
   background:#fbf6e9;}
 #nightLock button{font-family:inherit !important; color:inherit; border:0; background:none; cursor:pointer; padding:0; -webkit-tap-highlight-color:transparent;}
@@ -1774,7 +1778,7 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
   box-shadow:0 4px 0 #8fc077, 0 10px 18px rgba(55,110,60,.25);
   display:flex; align-items:center; justify-content:center;}
 #nightLock .nllogo svg{width:38px; height:38px;}
-#nightLock .nlbrand h1{font-family:'JoseonGaneGothic','Pretendard',sans-serif !important; font-weight:400; font-size:40px; line-height:1.05;
+#nightLock .nlbrand h1{font-family:'BusanDandi','Pretendard',sans-serif !important; font-weight:700; font-size:40px; line-height:1.22;
   color:#22422f; letter-spacing:-.4px; display:flex; align-items:center; gap:10px; white-space:nowrap;}
 #nightLock .nlbrand h1 i{width:9px; height:9px; border-radius:50%; display:inline-block; flex:none;}
 #nightLock .nlbrand h1 i.nld1{background:#4fb165;}
@@ -1783,10 +1787,10 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
 #nightLock .nlart{width:640px; max-width:100%; height:auto; margin-top:4px;}
 #nightLock .nlcopies{display:flex; flex-direction:column; align-items:center; max-width:660px; margin-top:0;}
 #nightLock .nleyebrow{display:inline-flex; align-items:center; gap:6px; height:31px; padding:0 15px 0 11px; border-radius:999px;
-  background:#e8f3da; color:#3c7a4a; font-family:'TMW',sans-serif !important; font-size:13.5px; font-weight:800; letter-spacing:.1px;
+  background:#e8f3da; color:#3c7a4a; font-family:'BusanDandi','Pretendard',sans-serif !important; font-size:13.5px; font-weight:800; letter-spacing:.1px;
   box-shadow:inset 0 0 0 1.5px #cfe3bb;}
 #nightLock .nleyebrow svg{width:14px; height:14px;}
-#nightLock .nlcopies h2{font-family:'JoseonGaneGothic','Pretendard',sans-serif !important; font-weight:400; font-size:33px; line-height:1.2;
+#nightLock .nlcopies h2{font-family:'BusanDandi','Pretendard',sans-serif !important; font-weight:700; font-size:33px; line-height:1.42;
   color:#22422f; margin-top:9px; letter-spacing:-.4px;}
 #nightLock .nlcopies p{margin-top:7px; font-size:15.5px; font-weight:700; color:var(--sub); line-height:1.62; letter-spacing:-.1px;}
 #nightLock .nlstudio{position:relative; z-index:2; justify-self:end; width:452px;}
@@ -1808,13 +1812,13 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
   background:var(--emblem-bg);
   box-shadow:var(--emblem-shadow);}
 #nightLock .nlemblem svg{width:26px; height:26px;}
-#nightLock .nlpanel h2{font-family:'JoseonGaneGothic','Pretendard',sans-serif !important; font-weight:400; font-size:30px; line-height:1.2; color:#22422f; margin-top:10px; letter-spacing:-.3px;}
+#nightLock .nlpanel h2{font-family:'BusanDandi','Pretendard',sans-serif !important; font-weight:700; font-size:30px; line-height:1.42; color:#22422f; margin-top:10px; letter-spacing:-.4px;}
 #nightLock .nlpanelsub{margin-top:3px; font-size:13.5px; font-weight:800; color:#7d9682;}
 #nightLock .nltabs{display:inline-flex; margin-top:14px; padding:4px; gap:3px; border-radius:999px;
   background:var(--tab-bg); box-shadow:inset 0 0 0 1.5px var(--tab-line), inset 0 2px 4px rgba(60,100,50,.09);}
 #nightLock .nltab{display:inline-flex; align-items:center; justify-content:center; gap:6px;
   width:126px; height:40px; border-radius:999px; white-space:nowrap;
-  font-family:'TMW',sans-serif !important; font-size:15px; font-weight:800; color:var(--tab-ink); letter-spacing:-.1px;}
+  font-family:'BusanDandi','Pretendard',sans-serif !important; font-size:15px; font-weight:800; color:var(--tab-ink); letter-spacing:-.1px;}
 #nightLock .nltab svg{width:17px; height:17px; flex:none;}
 #nightLock .nltab.on{background:var(--tab-on-bg); color:#fff; box-shadow:var(--tab-on-shadow);}
 #nightLock .nltab:active:not(.on){transform:translateY(1px);}
@@ -1826,14 +1830,14 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
   margin:14px auto 0; width:360px;}
 #nightLock .nlkey{position:relative; height:66px; border-radius:21px;
   background:var(--key-bg); color:var(--key-ink);
-  font-family:'JoseonGaneGothic','Pretendard',sans-serif !important; font-size:29px; line-height:1;
+  font-family:'BusanDandi','Pretendard',sans-serif !important; font-weight:700; font-size:29px; line-height:1;
   box-shadow:var(--key-shadow);}
 #nightLock .nlkey:active{transform:translateY(3px); box-shadow:0 1px 0 var(--key-edge), inset 0 1px 0 #fff;}
-#nightLock .nlkey.nlkey-soft{font-family:'TMW',sans-serif !important; font-size:14.5px; font-weight:800; letter-spacing:-.2px; color:var(--soft-ink);
+#nightLock .nlkey.nlkey-soft{font-family:'BusanDandi','Pretendard',sans-serif !important; font-size:14.5px; font-weight:800; letter-spacing:-.2px; color:var(--soft-ink);
   background:var(--soft-bg); box-shadow:0 4px 0 var(--soft-edge), 0 9px 16px -6px rgba(95,120,60,.2);}
 #nightLock .nlkey.nlkey-soft:active{box-shadow:0 1px 0 var(--soft-edge);}
 #nightLock .nlkey.nlkey-del{display:inline-flex; align-items:center; justify-content:center; gap:4px;
-  font-family:'TMW',sans-serif !important; font-size:14.5px; font-weight:800; letter-spacing:-.2px; color:var(--del-ink);
+  font-family:'BusanDandi','Pretendard',sans-serif !important; font-size:14.5px; font-weight:800; letter-spacing:-.2px; color:var(--del-ink);
   background:var(--del-bg); box-shadow:0 4px 0 var(--del-edge), 0 9px 16px -6px rgba(190,100,60,.2);}
 #nightLock .nlkey.nlkey-del svg{width:19px; height:19px; flex:none;}
 #nightLock .nlkey.nlkey-del:active{box-shadow:0 1px 0 var(--del-edge);}
@@ -1850,7 +1854,7 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
 #nightLock .nlpatint{margin-top:10px; font-size:13px; font-weight:800; color:#8ba27d;}
 #nightLock .nl-err{min-height:20px; margin-top:5px; font-size:13.5px; font-weight:800; color:var(--err);}
 #nightLock .nl-foot{display:flex; align-items:center; justify-content:center; gap:5px; min-height:18px;
-  font-family:'TMW',sans-serif !important; font-size:12.5px; font-weight:800; color:var(--foot-ink); letter-spacing:-.1px;}
+  font-family:'BusanDandi','Pretendard',sans-serif !important; font-size:12.5px; font-weight:800; color:var(--foot-ink); letter-spacing:-.1px;}
 #nightLock .nl-foot svg{width:13px; height:13px;}
 @media (max-width:900px){#nightLock .nlscene{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:18px 18px 20px;}
 #nightLock .nlwelcome{max-width:560px;}
@@ -1935,12 +1939,12 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
 body.night-lock #nightLock{display:block;}
 #nightLock .nlscene{position:relative; width:100%; min-height:100%;}
 /* 왼쪽 안내 아래 '지금 HH:MM · 아침 9시까지 …' 한 줄 — 글자가 없으면 자리도 차지하지 않는다 */
-#nightLock .nlclock{display:block; margin-top:5px; font-size:12.5px; font-weight:700; color:var(--foot-ink); letter-spacing:-.1px; font-family:'Pretendard','Noto Sans CJK KR',sans-serif !important;}
+#nightLock .nlclock{display:block; margin-top:5px; font-size:12.5px; font-weight:700; color:var(--foot-ink); letter-spacing:-.1px; font-family:'BusanDandi','Pretendard','Noto Sans CJK KR',sans-serif !important;}
 #nightLock .nlclock:empty{display:none;}
 #nightLock .nlframe.shake, #nightLock .nlpatbox.bad{animation:nlshake .32s;}
 @keyframes nlshake{0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 60%{transform:translateX(8px)}}
 /* 비밀번호를 확인할 시트가 이 기기에 없을 때만 오류 줄 아래에 나타나는 작은 연결 고리 */
-#nightLock .nl-sheetlink{font-family:'TMW',sans-serif !important; font-size:11.5px; font-weight:800; color:var(--foot-ink); text-decoration:underline; padding:2px 2px; line-height:1.2;}
+#nightLock .nl-sheetlink{font-family:'BusanDandi','Pretendard',sans-serif !important; font-size:11.5px; font-weight:800; color:var(--foot-ink); text-decoration:underline; padding:2px 2px; line-height:1.2;}
 /* 휴대폰(≤600)에서는 안내 아래 시계 한 줄이 더 들어가므로 그림을 살짝 줄여 412×915 한 화면에 담는다 */
 @media (max-width:600px){
   #nightLock .nlart{width:270px;}
@@ -2426,7 +2430,7 @@ body.night-lock #nightLock{display:block;}
         <circle cx="-58" cy="-44" r="5" fill="#ffd166"/><circle cx="-40" cy="-44" r="5" fill="#ff8d7a"/><circle cx="-22" cy="-44" r="5" fill="#8fe09a"/>
         <circle cx="52" cy="-42" r="11" fill="#ef5b4f"/>
         <text x="52" y="-37.6" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="10.5" font-weight="800" fill="#fff">LIVE</text>
-        <text x="0" y="13" text-anchor="middle" font-family="Joseon, Pretendard, sans-serif" font-size="38" fill="#fff6d8" letter-spacing="1">3 : 2</text>
+        <text x="0" y="13" text-anchor="middle" font-family="BusanDandi, Pretendard, sans-serif" font-size="38" fill="#fff6d8" letter-spacing="1">3 : 2</text>
         <text x="-54" y="40" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="800" fill="#cfe6d6">홈</text>
         <text x="54" y="40" text-anchor="middle" font-family="Pretendard, sans-serif" font-size="11.5" font-weight="800" fill="#cfe6d6">원정</text>
       </g>
@@ -3717,7 +3721,7 @@ function pcJerseySVG(row, t){
     <path d="M16 122 L60 150" stroke="rgba(255,255,255,.55)" stroke-width="5" fill="none" stroke-linecap="round"/>
     <path d="M284 122 L240 150" stroke="rgba(255,255,255,.55)" stroke-width="5" fill="none" stroke-linecap="round"/>
     <path d="M74 340 L74 300 L226 300 L226 340" fill="rgba(0,0,0,.18)"/>
-    ${num ? `<text x="150" y="252" text-anchor="middle" font-family="JoseonGaneGothic, Pretendard, sans-serif" font-size="132"
+    ${num ? `<text x="150" y="252" text-anchor="middle" font-family="BusanDandi, Pretendard, sans-serif" font-size="132"
           font-weight="700" fill="#ffffff" opacity=".96" letter-spacing="-6">${num}</text>` : ""}
     ${crest ? `<image href="${crest}" x="104" y="96" width="46" height="46" preserveAspectRatio="xMidYMid meet" opacity=".95"/>` : ""}
     ${flag ? `<image href="${flag}" x="152" y="104" width="30" height="20" preserveAspectRatio="xMidYMid slice" opacity=".95"/>` : ""}

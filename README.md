@@ -129,6 +129,14 @@
 - 글꼴: 시안의 TMW(Tmoney Round Wind) 2종을 `assets/fonts/` 에 추가하고 `@font-face` 로 붙였습니다(외부 URL 없음, 그림은 전부 인라인 SVG).
 - 화면 표시 버전은 `v4.7.0` 그대로이고 `sw.js` 캐시만 `sports-v4.7.0-r6` 로 올렸습니다(프리캐시에 TMW 글꼴 2종 추가).
 
+## 🔤 글꼴 — 부산단디고딕 (v4.7.0-r7, 2026-12-26)
+
+화면 전체 글꼴을 **조선가는고딕**에서 **부산단디고딕**으로 바꿨습니다(제목·본문·숫자·잠금 화면 `#nightLock` 까지 통일).
+
+- `assets/fonts/busanM.woff2`(Medium, 400~500) · `busanB.woff2`(Bold, 600~800) 두 굵기를 `@font-face` 로 붙였고, 굵기가 실제로 나뉘어 합성 굵기 없이 위계가 잡힙니다.
+- 잠금 화면(`#nightLock`)도 시안의 TMW 대신 부산단디고딕으로 통일하고 제목·문구의 줄 간격을 부산단디고딕에 맞춰 조정했습니다.
+- 프리캐시에서 `ChosunSg.woff`·TMW 글꼴 2종을 빼고 `busanM.woff2`·`busanB.woff2` 를 넣었습니다. 화면 표시 버전은 `v4.7.0` 그대로, `sw.js` 캐시만 `sports-v4.7.0-r7` 로 올렸습니다.
+
 ## 설치 (삼성 인터넷 / 안드로이드)
 
 1. 태블릿에서 https://yuuunjk.github.io/clean-sports/ 열기
@@ -142,7 +150,7 @@ index.html                앱 (단일 파일)
 manifest.webmanifest      PWA 매니페스트
 sw.js                     오프라인 캐시
 app-icon-*.png            앱 아이콘 (512/192/180)
-assets/fonts/             글꼴 (조선가는고딕 ChosunSg.woff · Pretendard 가변)
+assets/fonts/             글꼴 (부산단디고딕 busanM·busanB.woff2 · Pretendard 가변)
 scripts/fetch_espn.py      데이터 수집기(ESPN)
 scripts/make_icons.py     아이콘 생성기
 data/                     자동 생성 데이터
