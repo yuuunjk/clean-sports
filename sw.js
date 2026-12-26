@@ -3,7 +3,8 @@
    - data/*.json: 네트워크 먼저 (늘 새 데이터), 실패할 때만 캐시
 */
 /* r4 — 🏠 2026-12-18 — 보던 탭·화면 기억(localStorage)을 sessionStorage 로 옮겨, 앱을 끝까지 닫았다 새로 열면 기본 홈 화면부터 연다 (같은 창 새로고침은 그대로). 화면 버전 그대로, 캐시만 올림 */
-const VERSION = "sports-v4.7.0-r4";
+/* r5 — 📡 2026-12-26 — 루틴 확인(routine-check) 앱의 원격 잠금 해제 수신부: 5초 폴링(잠금 화면에서도 계속)으로 드라이브 신호(2099-12-31)의 state.ctl.cmds 에서 sports_unlock 을 읽어 새로고침 없이 잠금을 풀고, 확인 파일(2099-12-30)의 ctl 에 적용한 id 를 합쳐 적는다. 설정에 '원격 제어 주소' 칸(?exec= 자동 저장). 화면 버전 그대로, 캐시만 올림 */
+const VERSION = "sports-v4.7.0-r5";
 const SHELL = [
   "./",
   "./index.html",

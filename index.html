@@ -1974,6 +1974,18 @@ table.rank th{font-size:17px; letter-spacing:-.01em;}
         <button class="ghost" id="sheetClearBtn" type="button" style="margin-top:10px">시트 연결 지우기</button>
       </div>
       <div class="panel">
+        <h3>📡 원격 제어 주소</h3>
+        <p class="hint">루틴 확인 앱과 같은 구글 드라이브 주소를 넣으면, 엄마 폰에서 원격으로 잠금을 풀 수 있어요. 주소는 <b>이 기기에만</b> 저장하고, 백업 파일에도 담지 않아요.</p>
+        <div class="sheetrow">
+          <input class="sheetinput" id="remoteExecInput" type="url" inputmode="url"
+                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                 placeholder="https://script.google.com/…/exec" aria-label="원격 제어 주소">
+          <button class="teambtn" id="remoteExecSave" type="button">저장</button>
+        </div>
+        <p class="hint" id="remoteExecState" style="margin:11px 0 0"></p>
+        <button class="ghost" id="remoteExecClear" type="button" style="margin-top:10px">원격 제어 주소 지우기</button>
+      </div>
+      <div class="panel">
         <h3>🔒 이 기기 부모님 잠금</h3>
         <p class="hint">이 기기에만 저장돼요. <b>4자리 비밀번호</b>나 <b>3×3 패턴</b> 중 하나를 골라 쓰면 되고,
           <b>비상 비밀번호 1004</b>는 어떤 경우에도 늘 통해요. 구글 시트 비밀번호도 함께 인정해요.</p>
@@ -4769,6 +4781,7 @@ function renderSettings(){
   /* 🔑 부모 비밀번호 시트 */
   renderSheetPanel();
   renderLocalLockPanel();
+  renderRemoteExecPanel();
 }
 
 /* 🌙 잠금 시간 저장 — 바로 그 판단에 반영한다 */
@@ -6175,6 +6188,218 @@ function unlockNight(){
   loadAll().catch(()=>{});
   setupTimer(); setupLive(); if (state.liveMode) probeDirect();
   applyRestoredView();
+}
+
+/* =========================================================
+   📡 원격 잠금 해제 (루틴 확인 앱 → 구글 드라이브 신호) — 2026-12-26 · v4.7.0-r5
+   · 부모 폰의 루틴 확인(routine-check) 앱이 루틴 앱과 같은 드라이브 신호 파일
+     (2099-12-31)의 state.ctl.cmds 에 { id, ts, at, targetDate:'YYYY-MM-DD', kind:'sports_unlock' } 를 남긴다.
+   · 이 앱은 5초마다 신호를 읽고(잠금 화면이 떠 있어도 계속 · 화면 복귀·online 때 즉시)
+     targetDate 가 오늘인 것 중 아직 처리하지 않은 id 이면 곧바로 잠금을 푼다 —
+     새로고침 없이 잠금 화면이 사라지고 정상 화면이 보인다.
+   · 부모님 확인(unlockNight)과 같은 결과: 사용 ON + (야간 잠금 시간이면) 그 밤 구간 열기.
+   · 적용한 id 는 확인 파일(2099-12-30)의 state.ctl 배열에 합쳐 적는다(기존 ack·totals 보존).
+   · 주소는 ⚙️ 설정의 '원격 제어 주소'에서 저장하거나 주소창 ?exec=… 로 열면 자동 저장.
+     이 기기의 localStorage(cleanSports.remoteExec.v1)에만 두고 백업 파일에는 담지 않는다. */
+const REMOTE_EXEC_KEY = "cleanSports.remoteExec.v1";
+const REMOTE_SEEN_KEY = "cleanSports.remoteSeen.v1";
+const REMOTE_PEND_KEY = "cleanSports.remoteAckPending.v1";
+const REMOTE_SIGNAL_DAY = "2099-12-31";
+const REMOTE_ACK_DAY = "2099-12-30";
+const REMOTE_POLL_MS = 5000;
+const REMOTE_KIND = "sports_unlock";
+let remoteExec = "";
+let remoteBusy = false;
+let remoteAckBusy = false;
+let remoteLastAt = 0;
+let remoteCbSeq = 0;
+
+const remoteUrlLooksOk = (u) => /^https:\/\/script\.google\.com\//i.test(String(u || ""));
+function remoteLoadUrl(){
+  try {
+    const v = String(localStorage.getItem(REMOTE_EXEC_KEY) || "").trim();
+    remoteExec = /^https?:\/\//i.test(v) ? v : "";
+  } catch { remoteExec = ""; }
+}
+function remoteSaveUrl(u){
+  remoteExec = String(u || "").trim();
+  try { if (remoteExec) localStorage.setItem(REMOTE_EXEC_KEY, remoteExec); else localStorage.removeItem(REMOTE_EXEC_KEY); } catch {}
+  renderRemoteExecPanel();
+}
+function remoteEndpoint(params){
+  const q = Object.keys(params || {}).map(k => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`).join("&");
+  if (!q) return remoteExec;
+  return remoteExec + (remoteExec.indexOf("?") >= 0 ? "&" : "?") + q;
+}
+/* JSONP — 루틴 앱·루틴 확인 앱과 같은 방식 (script 태그라 CORS·리디렉터 문제가 없다) */
+function remoteJsonp(params, done){
+  const cb = "__sportsRemoteCb" + (++remoteCbSeq);
+  let s = null, timer = null, closed = false;
+  const finish = (ok, res, err) => {
+    if (closed) return;
+    closed = true;
+    clearTimeout(timer);
+    try { delete window[cb]; } catch { window[cb] = undefined; }
+    if (s && s.parentNode) s.parentNode.removeChild(s);
+    done(ok, res, err);
+  };
+  window[cb] = (res) => finish(true, res);
+  s = document.createElement("script");
+  s.src = remoteEndpoint(Object.assign({ callback: cb, _: Date.now() }, params || {}));
+  s.async = true;
+  s.onerror = () => finish(false, null, "net");
+  timer = setTimeout(() => finish(false, null, "timeout"), 12000);
+  document.head.appendChild(s);
+}
+function remoteSeenLoad(){
+  try { const a = JSON.parse(localStorage.getItem(REMOTE_SEEN_KEY) || "[]"); return Array.isArray(a) ? a.map(String) : []; } catch { return []; }
+}
+function remoteSeenSave(a){ try { localStorage.setItem(REMOTE_SEEN_KEY, JSON.stringify(a.slice(-100))); } catch {} }
+function remotePendLoad(){
+  try { const a = JSON.parse(localStorage.getItem(REMOTE_PEND_KEY) || "[]"); return Array.isArray(a) ? a.map(String) : []; } catch { return []; }
+}
+function remotePendSave(a){
+  try { if (a && a.length) localStorage.setItem(REMOTE_PEND_KEY, JSON.stringify(a.slice(-40))); else localStorage.removeItem(REMOTE_PEND_KEY); } catch {}
+}
+/* 적용 확인 — 확인 파일(2099-12-30)을 먼저 읽어 기존 ack·totals·ctl 을 지키고 ctl 에 id 를 합친다 */
+function remoteAckPost(ids, done){
+  if (!remoteExec || !ids || !ids.length){ if (done) done(false); return; }
+  remoteJsonp({ action:"backupGet", day:REMOTE_ACK_DAY }, (ok, res) => {
+    if (!ok || !res || res.ok === false){ if (done) done(false); return; }
+    const cur = (res.data && res.data.state && typeof res.data.state === "object") ? res.data.state : null;
+    const st = cur ? Object.assign({}, cur) : {};
+    const prev = Array.isArray(st.ctl) ? st.ctl.map(String) : [];
+    const all = [], has = {};
+    prev.concat(ids.map(String)).forEach(id => { id = String(id || ""); if (!id || has[id]) return; has[id] = 1; all.push(id); });
+    st.ctl = all.slice(-80);
+    if (!Array.isArray(st.ack)) st.ack = [];
+    st.at = new Date().toISOString();
+    const body = JSON.stringify({ app:"luka-reward-ack", version:1, savedAt:st.at, state:st });
+    try {
+      fetch(remoteEndpoint({ action:"backupSave", day:REMOTE_ACK_DAY, _:Date.now() }), {
+        method:"POST", mode:"no-cors", cache:"no-store", keepalive:true,
+        headers:{ "Content-Type":"text/plain;charset=utf-8" }, body,
+      }).then(() => { if (done) done(true); }, () => { if (done) done(false); });
+    } catch { if (done) done(false); }
+  });
+}
+function remoteAckDrain(){
+  if (remoteAckBusy || !remoteExec) return;
+  const pend = remotePendLoad();
+  if (!pend.length) return;
+  remoteAckBusy = true;
+  remoteAckPost(pend, (ok) => {
+    remoteAckBusy = false;
+    if (ok) remotePendSave(remotePendLoad().filter(id => pend.indexOf(id) < 0));
+  });
+}
+/* 잠금을 푼다 — 잠금 화면의 '부모님 확인'(unlockNight)과 같은 결과.
+   수동 OFF(부모님이 잠금)였으면 사용 ON 으로 되돌리고, 야간 잠금 시간이면 그 밤 구간을 연다. */
+function remoteUnlockSports(){
+  const wasLocked = appLocked();
+  saveAppEnabled(true);
+  const k = nightWindowKey();
+  if (k){
+    state.nightUnlockKey = k;
+    try { localStorage.setItem(NIGHT_KEY, k); } catch {}
+  }
+  if ($("#pinModal")?.classList.contains("show")) closePin();
+  nightWasLocked = appLocked();
+  renderNightLock();
+  if (wasLocked && !nightWasLocked){
+    toast(k ? `🔓 원격으로 잠금을 풀었어요 — ${friendlyClock(nightRange().to)}까지 사용할 수 있어요`
+            : "🔓 원격으로 잠금을 풀었어요 — 이제 사용할 수 있어요!");
+    loadAll().catch(()=>{});
+    setupTimer(); setupLive(); if (state.liveMode) probeDirect();
+    applyRestoredView();
+  }
+  return wasLocked && !nightWasLocked;
+}
+function remoteTick(force){
+  if (remoteBusy || !remoteExec || document.hidden) return;
+  const now = Date.now();
+  if (!force && now - remoteLastAt < REMOTE_POLL_MS - 300) return;
+  remoteLastAt = now;
+  remoteBusy = true;
+  remoteJsonp({ action:"backupGet", day:REMOTE_SIGNAL_DAY }, (ok, res) => {
+    let st = null;
+    if (ok && res && res.ok !== false){
+      const data = res.data || {};
+      st = (data.state && typeof data.state === "object") ? data.state : null;
+    }
+    const cmds = (st && st.ctl && Array.isArray(st.ctl.cmds)) ? st.ctl.cmds : [];
+    const today = isoDate(kstNow());
+    const seen = remoteSeenLoad();
+    const todo = cmds.filter(c => c && typeof c.id === "string" && c.id && c.kind === REMOTE_KIND
+      && c.targetDate === today && seen.indexOf(String(c.id)) < 0)
+      .sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+    if (todo.length){
+      const ids = todo.map(c => String(c.id));
+      ids.forEach(id => seen.push(id));
+      remoteSeenSave(seen);
+      try { remoteUnlockSports(); } catch {}
+      const pend = remotePendLoad();
+      ids.forEach(id => { if (pend.indexOf(id) < 0) pend.push(id); });
+      remotePendSave(pend);
+    }
+    remoteBusy = false;
+    remoteAckDrain();
+  });
+}
+function renderRemoteExecPanel(){
+  const label = $("#remoteExecState");
+  if (label) label.textContent = remoteExec
+    ? "저장됨 — 5초마다 새 원격 명령을 확인해요."
+    : "아직 연결하지 않았어요 — 루틴 확인 앱과 같은 /exec 주소를 넣어 주세요.";
+  const clearBtn = $("#remoteExecClear");
+  if (clearBtn) clearBtn.disabled = !remoteExec;
+  const input = $("#remoteExecInput");
+  if (input && document.activeElement !== input) input.value = "";
+}
+function saveRemoteExecFromSettings(){
+  const input = $("#remoteExecInput");
+  const v = String(input ? input.value : "").trim();
+  if (!remoteUrlLooksOk(v)){ toast("📡 script.google.com 으로 시작하는 웹앱 주소를 넣어 주세요"); if (input) input.focus({preventScroll:true}); return; }
+  remoteSaveUrl(v);
+  if (input) input.value = "";
+  renderRemoteExecPanel();
+  remoteLastAt = 0;
+  toast("📡 원격 제어 주소를 저장했어요");
+  remoteTick(true);
+}
+function clearRemoteExecFromSettings(){
+  if (!remoteExec){ toast("지울 원격 제어 주소가 없어요"); return; }
+  if (!confirm("이 기기에서 원격 제어 주소를 지울까요?\n지우면 엄마 폰에서 이 앱의 잠금을 원격으로 열 수 없어요.")) return;
+  remoteSaveUrl("");
+  toast("원격 제어 주소를 지웠어요");
+}
+function remoteInit(){
+  remoteLoadUrl();
+  /* 주소창 ?exec=… 로 열면 자동 저장 — 주소의 열쇠가 기록에 남지 않게 주소에서 exec 만 뺀다 */
+  try {
+    const sp = new URLSearchParams(location.search || "");
+    const q = sp.get("exec");
+    if (q && remoteUrlLooksOk(q)){
+      remoteSaveUrl(q);
+      sp.delete("exec");
+      const rest = sp.toString();
+      try { history.replaceState(null, "", location.pathname + (rest ? "?" + rest : "") + location.hash); } catch {}
+    }
+  } catch {}
+  renderRemoteExecPanel();
+  const saveBtn = $("#remoteExecSave");
+  if (saveBtn) saveBtn.onclick = saveRemoteExecFromSettings;
+  const clearBtn = $("#remoteExecClear");
+  if (clearBtn) clearBtn.onclick = clearRemoteExecFromSettings;
+  const input = $("#remoteExecInput");
+  if (input) input.addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); saveRemoteExecFromSettings(); } });
+  setInterval(() => remoteTick(false), REMOTE_POLL_MS);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) remoteTick(true); });
+  window.addEventListener("online", () => remoteTick(true));
+  window.addEventListener("pageshow", () => remoteTick(true));
+  window.__sportsRemote = { pollMs: REMOTE_POLL_MS, kind: REMOTE_KIND, url: () => remoteExec,
+    seen: remoteSeenLoad, pending: remotePendLoad, tick: remoteTick };
+  remoteTick(true);
 }
 
 /* 🔄 웹앱 새로고침 — 서비스 워커·캐시를 비우고 새 버전을 받아 다시 연다.
@@ -8825,6 +9050,7 @@ function applyRestoredView(){
     applyRestoredView();                 // 새로고침 전에 보던 탭으로 (잠금 중이면 열린 뒤에 올린다)
   }
   setInterval(nightTick, 20000);
+  remoteInit();                         // 📡 5초마다 원격 잠금 해제 신호 확인 (잠금 화면에서도 계속)
   setInterval(tacTick, 15000);          // 감독실 닫힘 전 알림과 8시 55분 자동 닫힘
   if ("serviceWorker" in navigator){
     navigator.serviceWorker.register("./sw.js", {scope: "./"}).catch(()=>{});
