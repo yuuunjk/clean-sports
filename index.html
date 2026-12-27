@@ -6842,13 +6842,14 @@ function unlockNight(){
 }
 
 /* =========================================================
-   📡 원격 잠금 해제 (루틴 확인 앱 → 구글 드라이브 신호) — 2026-12-26 · v4.7.0-r5
+   📡 원격 잠금 · 해제 (루틴 확인 앱 → 구글 드라이브 신호) — 2026-12-26 · v4.7.0-r5 → 2026-12-27 원격 잠금 추가(r8)
    · 부모 폰의 루틴 확인(routine-check) 앱이 루틴 앱과 같은 드라이브 신호 파일
-     (2099-12-31)의 state.ctl.cmds 에 { id, ts, at, targetDate:'YYYY-MM-DD', kind:'sports_unlock' } 를 남긴다.
+     (2099-12-31)의 state.ctl.cmds 에 { id, ts, at, targetDate:'YYYY-MM-DD', kind:'sports_unlock' | 'sports_lock' } 를 남긴다.
    · 이 앱은 5초마다 신호를 읽고(잠금 화면이 떠 있어도 계속 · 화면 복귀·online 때 즉시)
-     targetDate 가 오늘인 것 중 아직 처리하지 않은 id 이면 곧바로 잠금을 푼다 —
-     새로고침 없이 잠금 화면이 사라지고 정상 화면이 보인다.
-   · 부모님 확인(unlockNight)과 같은 결과: 사용 ON + (야간 잠금 시간이면) 그 밤 구간 열기.
+     targetDate 가 오늘인 것 중 아직 처리하지 않은 id 이면(시각 순 · 마지막 명령이 이김) 곧바로 반영한다.
+     - sports_unlock — 부모님 확인(unlockNight)과 같은 결과: 사용 ON + (야간 잠금 시간이면) 그 밤 구간 열기.
+     - sports_lock — 사용 OFF(saveAppEnabled(false)) + 이번 밤 해제 표시 비우기 → 새로고침 없이 잠금 화면을 덮는다.
+       부모님 확인(비번)이나 sports_unlock 으로 다시 열린다.
    · 적용한 id 는 확인 파일(2099-12-30)의 state.ctl 배열에 합쳐 적는다(기존 ack·totals 보존).
    · 주소는 ⚙️ 설정의 '원격 제어 주소'에서 저장하거나 주소창 ?exec=… 로 열면 자동 저장.
      이 기기의 localStorage(cleanSports.remoteExec.v1)에만 두고 백업 파일에는 담지 않는다. */
@@ -6859,6 +6860,7 @@ const REMOTE_SIGNAL_DAY = "2099-12-31";
 const REMOTE_ACK_DAY = "2099-12-30";
 const REMOTE_POLL_MS = 5000;
 const REMOTE_KIND = "sports_unlock";
+const REMOTE_KINDS = { sports_unlock: 1, sports_lock: 1 };
 let remoteExec = "";
 let remoteBusy = false;
 let remoteAckBusy = false;
@@ -6966,6 +6968,21 @@ function remoteUnlockSports(){
   }
   return wasLocked && !nightWasLocked;
 }
+/* 잠근다 — 사용 OFF(saveAppEnabled(false)) 로 바꾸고 이번 밤 해제 표시를 지운 뒤
+   잠금 화면을 바로 덮는다(새로고침 없음 · 새로고침해도 유지). 부모님 확인·sports_unlock 으로 다시 열린다. */
+function remoteLockSports(){
+  const wasLocked = appLocked();
+  saveAppEnabled(false);
+  state.nightUnlockKey = null;
+  try { localStorage.setItem(NIGHT_KEY, ""); } catch {}
+  if ($("#pinModal")?.classList.contains("show")) closePin();
+  nightWasLocked = appLocked();
+  renderNightLock();
+  if (!wasLocked && nightWasLocked){
+    toast("🔒 원격으로 잠갔어요 — 부모님 확인으로 열 수 있어요");
+  }
+  return !wasLocked && nightWasLocked;
+}
 function remoteTick(force){
   if (remoteBusy || !remoteExec || document.hidden) return;
   const now = Date.now();
@@ -6983,14 +7000,15 @@ function remoteTick(force){
     const cmds = (st && st.ctl && Array.isArray(st.ctl.cmds)) ? st.ctl.cmds : [];
     const today = isoDate(kstNow());
     const seen = remoteSeenLoad();
-    const todo = cmds.filter(c => c && typeof c.id === "string" && c.id && c.kind === REMOTE_KIND
+    const todo = cmds.filter(c => c && typeof c.id === "string" && c.id && REMOTE_KINDS[c.kind]
       && c.targetDate === today && seen.indexOf(String(c.id)) < 0)
       .sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
     if (todo.length){
       const ids = todo.map(c => String(c.id));
       ids.forEach(id => seen.push(id));
       remoteSeenSave(seen);
-      try { remoteUnlockSports(); } catch {}
+      const last = todo[todo.length - 1].kind;          /* 시각 순 마지막 명령이 이긴다 */
+      try { if (last === "sports_lock") remoteLockSports(); else remoteUnlockSports(); } catch {}
       const pend = remotePendLoad();
       ids.forEach(id => { if (pend.indexOf(id) < 0) pend.push(id); });
       remotePendSave(pend);
@@ -7050,8 +7068,8 @@ function remoteInit(){
   document.addEventListener("visibilitychange", () => { if (!document.hidden) remoteTick(true); });
   window.addEventListener("online", () => remoteTick(true));
   window.addEventListener("pageshow", () => remoteTick(true));
-  window.__sportsRemote = { pollMs: REMOTE_POLL_MS, kind: REMOTE_KIND, url: () => remoteExec,
-    seen: remoteSeenLoad, pending: remotePendLoad, tick: remoteTick };
+  window.__sportsRemote = { pollMs: REMOTE_POLL_MS, kind: REMOTE_KIND, kinds: Object.keys(REMOTE_KINDS), url: () => remoteExec,
+    seen: remoteSeenLoad, pending: remotePendLoad, tick: remoteTick, locked: appLocked };
   remoteTick(true);
 }
 
